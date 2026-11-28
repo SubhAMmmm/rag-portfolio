@@ -1,5 +1,6 @@
-# Python deps for the Vercel function api/ask.py (the Docker backend uses server/requirements.txt)
-fastapi==0.115.6
-httpx==0.28.1
-numpy==2.1.3
-pydantic==2.10.3
+# Python deps for the Vercel function api/ask.py (Vercel builds with Python 3.14).
+# The Docker backend (Python 3.12) uses server/requirements.txt.
+fastapi==0.165.0
+httpx==0.29.0
+numpy==2.5.5
+pydantic==2.14.4
