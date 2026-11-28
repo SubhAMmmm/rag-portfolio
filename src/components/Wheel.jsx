@@ -73,7 +73,7 @@ export default function Wheel() {
   // opening turn, auto-advance, clock
   useEffect(() => {
     if (reduceMotion) apply(0); else { apply(225); requestAnimationFrame(() => animateTo(0, 1900)); }
-    if (!reduceMotion) auto.current = setInterval(() => { if (inView.current && !document.hidden && !drag.current.on && Date.now() > pausedUntil.current) goTo(activeRef.current + 1); }, 5200);
+    if (!reduceMotion) auto.current = setInterval(() => { if (inView.current && !document.hidden && !drag.current.on && Date.now() > pausedUntil.current) goTo(activeRef.current + 1); }, 3500);
     const io = new IntersectionObserver(es => { inView.current = es[0].isIntersecting; }, { threshold: .15 });
     io.observe(svgRef.current);
     return () => { clearInterval(auto.current); io.disconnect(); cancelAnimationFrame(anim.current); };
