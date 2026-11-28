@@ -901,3 +901,73 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .wk-stack li{font-size:.78rem;padding:.2rem .6rem;border-radius:999px;border:1px solid var(--line);color:var(--muted);transition:border-color .2s,color .2s}
 .wk-body:hover .wk-stack li{border-color:color-mix(in srgb,var(--sea) 35%,var(--line));color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.wk-body,.wk-node,.wk-node svg,.wk-list::after,.wk-pipe-bar i{transition:none}.wk-live i{animation:none}}
+
+/* ===== RAG pipeline tracker ===== */
+.rp{position:relative;padding:1.1rem 1.1rem .9rem;border-bottom:1px solid var(--line);background:radial-gradient(120% 100% at 50% 0%,color-mix(in srgb,var(--sea) 7%,transparent),transparent 70%)}
+.rp-body{position:relative}
+.rp-rail{position:absolute;left:10%;right:10%;top:20.5px;height:3px;border-radius:3px;background:var(--line);overflow:hidden}
+.rp-rail i{position:absolute;inset:0 auto 0 0;border-radius:3px;background:linear-gradient(90deg,var(--sea),#326CE5);transition:width .45s cubic-bezier(.3,.8,.3,1)}
+.rp-rail i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);background-size:40px 100%;animation:rp-flow 1s linear infinite}
+.rp-rail i.bad{background:var(--red)}
+.rp.complete .rp-rail i::after,.rp.idle .rp-rail i::after{animation:none;opacity:0}
+@keyframes rp-flow{from{background-position:-40px 0}to{background-position:200px 0}}
+.rp-steps{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.rp-step{padding:0 .15rem}
+.rp-step{display:flex;flex-direction:column;align-items:center;text-align:center;min-width:0}
+.rp-node{position:relative;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);color:var(--muted);transition:border-color .3s,background .3s,color .3s,transform .35s cubic-bezier(.3,1.6,.5,1),box-shadow .3s}
+.rp-node svg{position:absolute;width:20px;height:20px;transition:opacity .25s,transform .3s}
+.rp-ok{opacity:0;transform:scale(.4)}
+.rp-num{position:absolute;top:-5px;right:-5px;width:17px;height:17px;border-radius:50%;display:grid;place-items:center;font:700 .6rem var(--mono);background:var(--surface);border:1.5px solid var(--line);color:var(--muted);transition:background .3s,color .3s,border-color .3s}
+.rp-label{margin-top:.45rem;font-size:.82rem;font-weight:650;line-height:1.2;color:var(--muted);transition:color .3s}
+.rp-note{margin-top:.15rem;font:400 .7rem var(--mono);color:var(--muted);min-height:1.2em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* running */
+.rp-step.run .rp-node{border-color:var(--gold);color:var(--gold);transform:scale(1.1);box-shadow:0 0 0 6px var(--gold-soft)}
+.rp-step.run .rp-node::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid transparent;border-top-color:var(--gold);animation:rp-spin .8s linear infinite}
+.rp-step.run .rp-label{color:var(--ink)}
+@keyframes rp-spin{to{transform:rotate(360deg)}}
+/* done */
+.rp-step.done .rp-node,.rp-step.warn .rp-node{background:var(--sea);border-color:var(--sea);color:#fff}
+.rp-step.warn .rp-node{background:var(--gold);border-color:var(--gold)}
+.rp-step.done .rp-ico,.rp-step.warn .rp-ico,.rp-step.fail .rp-ico{opacity:0;transform:scale(.4)}
+.rp-step.done .rp-ok,.rp-step.warn .rp-ok,.rp-step.fail .rp-ok{opacity:1;transform:none}
+.rp-step.done .rp-num,.rp-step.warn .rp-num{background:#fff;color:var(--sea);border-color:var(--sea)}
+.rp-step.done .rp-label,.rp-step.warn .rp-label{color:var(--ink)}
+.rp-step.done .rp-node{animation:rp-pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rp-pop{50%{transform:scale(1.18)}}
+/* failed */
+.rp-step.fail .rp-node{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 0 6px var(--red-soft)}
+.rp-step.fail .rp-label,.rp-step.fail .rp-note{color:var(--red)}
+/* complete: little celebratory glow on the last node */
+.rp.complete .rp-step:last-child .rp-node{box-shadow:0 0 0 6px var(--sea-soft),0 0 18px color-mix(in srgb,var(--sea) 55%,transparent)}
+/* live caption (main readout on phones) */
+.rp-now{display:flex;align-items:center;justify-content:center;gap:.5rem;margin:.75rem 0 0;font:500 .78rem var(--mono);color:var(--muted);text-align:center}
+.rp-dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none}
+.rp:not(.idle):not(.complete) .rp-dot{background:var(--gold);animation:dot 1s ease-in-out infinite}
+.rp.complete .rp-dot{background:var(--sea)}
+.rp.idle .rp-dot{background:var(--muted);opacity:.5}
+@media (min-width:641px){.rp-now{display:none}}
+/* phones: all five nodes in one row, no scrolling; captions carry the detail */
+@media (max-width:640px){
+  .rp{padding:.9rem .8rem .75rem}
+  .rp-rail{top:15.5px}
+  .rp-node{width:34px;height:34px}
+  .rp-node svg{width:16px;height:16px}
+  .rp-num{width:14px;height:14px;font-size:.5rem;top:-4px;right:-4px}
+  .rp-label{font-size:.62rem;font-weight:600}
+  .rp-note{display:none}
+  .rp-step.run .rp-node{transform:scale(1.08);box-shadow:0 0 0 4px var(--gold-soft)}
+}
+@media (max-width:380px){.rp-label{display:none}.rp-step.cur .rp-label{display:block}}
+@media (prefers-reduced-motion:reduce){.rp-rail i,.rp-node,.rp-node svg{transition:none}.rp-rail i::after,.rp-step.run .rp-node::after,.rp-step.done .rp-node,.rp-dot{animation:none!important}}
+
+/* pipeline: green ticks (light mint node, green check) */
+:root{--ok:#16A34A;--ok-soft:#E3F8EA;--ok-ring:rgba(22,163,74,.18)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ok:#4ADE80;--ok-soft:#173A2C;--ok-ring:rgba(74,222,128,.18)}}
+:root[data-theme="dark"]{--ok:#4ADE80;--ok-soft:#173A2C;--ok-ring:rgba(74,222,128,.18)}
+.rp-step.done .rp-node{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.rp-step.done .rp-num{background:var(--ok);color:#fff;border-color:var(--ok)}
+.rp-rail i{background:linear-gradient(90deg,var(--ok),var(--sea))}
+.rp.complete .rp-step:last-child .rp-node{box-shadow:0 0 0 6px var(--ok-ring),0 0 18px var(--ok-ring)}
+.rp.complete .rp-dot{background:var(--ok)}
+.cite-group{white-space:nowrap}
+.cite-group .cite+.cite{margin-left:2px}
