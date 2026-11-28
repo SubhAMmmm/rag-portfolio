@@ -6,8 +6,9 @@ const ToastCtx = createContext(() => {});
 export const useToast = () => useContext(ToastCtx);
 export function ToastProvider({ children }) {
   const [msg, setMsg] = useState(""); const [show, setShow] = useState(false); const t = useRef();
-  const toast = useCallback(m => { setMsg(m); setShow(true); clearTimeout(t.current); t.current = setTimeout(() => setShow(false), 2600); }, []);
-  return <ToastCtx.Provider value={toast}>{children}<div className={"toast" + (show ? " show" : "")} role="status">{msg}</div></ToastCtx.Provider>;
+  // longer messages stay up longer (2.6 s base + reading time, max 8 s); tap to dismiss
+  const toast = useCallback(m => { setMsg(m); setShow(true); clearTimeout(t.current); t.current = setTimeout(() => setShow(false), Math.min(8000, 2600 + String(m).length * 45)); }, []);
+  return <ToastCtx.Provider value={toast}>{children}<div className={"toast" + (show ? " show" : "")} role="status" onClick={() => setShow(false)}>{msg}</div></ToastCtx.Provider>;
 }
 
 /* One shared bus so the wheel, terminal, palette and easter eggs can trigger each other */

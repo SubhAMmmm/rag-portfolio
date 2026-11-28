@@ -315,7 +315,7 @@ export default function AskResume() {
 
           <form className="console-form" autoComplete="off" onSubmit={e => { e.preventDefault(); ask(q); }}>
             <label htmlFor="askInput" className="sr-only">Your question</label>
-            <input id="askInput" type="text" value={q} maxLength={500} onChange={e => setQ(e.target.value)} placeholder={listening ? "Listening…" : "Ask anything about Subham"} />
+            <input id="askInput" type="text" value={q} maxLength={500} onChange={e => setQ(e.target.value)} placeholder={listening ? "Listening…" : "Ask about Subham…"} />
             {dictation && <button type="button" className={"mic" + (listening ? " on" : "")} onClick={mic} aria-pressed={listening} aria-label={listening ? "Stop dictation" : "Ask by voice"}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>}
             <button className="btn btn-solid" type="submit" disabled={busy || !q.trim()}>{busy ? "Answering…" : "Ask"}</button>
