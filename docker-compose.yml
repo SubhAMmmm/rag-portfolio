@@ -1,0 +1,18 @@
+services:
+  api:
+    build: { context: ., dockerfile: server/Dockerfile }
+    env_file: .env
+    environment:
+      ALLOWED_ORIGINS: http://localhost:8080
+    restart: unless-stopped
+  mailer:
+    build: { context: ., dockerfile: mailer/Dockerfile }
+    env_file: .env
+    environment:
+      ALLOWED_ORIGINS: http://localhost:8080
+    restart: unless-stopped
+  web:
+    build: { context: ., args: { VITE_RAG_API: "/" } }
+    ports: ["8080:80"]
+    depends_on: [api, mailer]
+    restart: unless-stopped

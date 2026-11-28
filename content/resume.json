@@ -1,0 +1,129 @@
+{
+ "name": "Subham Sahu",
+ "role": "DevOps & GenAI Engineer",
+ "location": "Bhubaneswar, Odisha, India",
+ "email": "subham.jobs7@gmail.com",
+ "phone": "+91 84579 64939",
+ "chunks": [
+  {
+   "id": "summary",
+   "title": "Summary",
+   "text": "Subham Sahu is a DevOps and GenAI engineer based in Bhubaneswar, Odisha, India, with 2+ years of experience in CI/CD, Terraform, Azure and AWS cloud infrastructure, and deployment. He has built production-grade GenAI and LLM applications using RAG and agentic architectures for Coca-Cola, Johnson & Johnson, and VISA."
+  },
+  {
+   "id": "role",
+   "title": "Current role",
+   "text": "Since October 2024 Subham has worked as a DevOps & GenAI Engineer at Brandscapes Consultancy Pvt. Ltd., where he builds GenAI platforms, CI/CD pipelines, and cloud infrastructure on Azure and AWS for enterprise clients."
+  },
+  {
+   "id": "klarifai-1",
+   "title": "Klarifai Notebook",
+   "text": "Klarifai Notebook is a production B2B multimodal agentic RAG platform Subham developed at Brandscapes, built with Python, Django, LangGraph and Azure. It answers questions across documents, audio, and video and serves Johnson & Johnson, VISA, and Coca-Cola. He built LangGraph workflows using Azure OpenAI, Gemini, pgvector and FAISS retrieval, and AI guardrails."
+  },
+  {
+   "id": "klarifai-2",
+   "title": "Klarifai Notebook results",
+   "text": "On Klarifai Notebook Subham optimized LlamaParse document processing, reducing parsing costs by about 70%. He also developed GenAI-powered Notebook features and deployed the platform on Azure using CI/CD pipelines for scalable production workloads."
+  },
+  {
+   "id": "rcg-1",
+   "title": "Coca-Cola RCG Platform",
+   "text": "For The Coca-Cola Company's RCG Platform, Subham built end-to-end GitHub Actions CI/CD for an Angular 17 and .NET 10 application on Azure App Services, reducing release lead time to under 30 minutes per deployment, measured by pipeline run time. The work also covered Azure observability."
+  },
+  {
+   "id": "rcg-2",
+   "title": "Coca-Cola RCG governance and security",
+   "text": "On the Coca-Cola RCG Platform every DEV to UAT to PROD promotion is gated, and 100% of releases pass pull-request and GitHub Environment approvals. Subham implemented GitFlow, self-hosted runners for private-network deployments with Service Principal authentication, and least-privilege RBAC."
+  },
+  {
+   "id": "visa-1",
+   "title": "VISA Process Automation infrastructure",
+   "text": "For the VISA Process Automation System Subham codified the Azure infrastructure as code with Terraform: VNet, Container Apps, Functions, ADLS Gen2, Service Bus, ACR and Event Grid. The full stack provisions from one terraform apply, giving a reproducible environment."
+  },
+  {
+   "id": "visa-2",
+   "title": "VISA microservices",
+   "text": "In the VISA system Subham dockerized 7+ FastAPI microservices for ETL, translation, weighting and open-ended (OE) coding. Each deploys independently, traffic is isolated to private endpoints, and orchestration is decoupled through Azure Functions and Service Bus events in an event-driven architecture."
+  },
+  {
+   "id": "marinkai",
+   "title": "MarinkAI User Management Platform",
+   "text": "For the MarinkAI User Management Platform Subham took a .NET 10 and Angular 17 app from no cloud footprint to automated delivery. He designed the AWS architecture from scratch: Elastic Beanstalk for API hosting, S3 and CloudFront for frontend delivery, SES for notifications, and Secrets Manager with scoped IAM roles, plus GitHub Actions CI/CD. Every merge deploys with zero manual effort and no secrets in code."
+  },
+  {
+   "id": "gitops",
+   "title": "GitOps CI/CD pipeline project",
+   "text": "As a project Subham built a GitOps CI/CD pipeline on AWS with Jenkins and Argo CD. He containerized with Docker and paired Jenkins CI with Argo CD GitOps across segregated Kubernetes namespaces, so cluster state reconciles from Git with no manual kubectl steps."
+  },
+  {
+   "id": "ml",
+   "title": "Lead conversion prediction project",
+   "text": "Subham built a lead conversion prediction model in Python using logistic regression, with data preprocessing and feature selection, evaluated on precision, recall and ROC-AUC to sharpen sales targeting."
+  },
+  {
+   "id": "skills-azure",
+   "title": "Azure skills",
+   "text": "Azure skills: App Services, Container Apps, Functions, Service Bus, Event Grid, ADLS Gen2, ACR, Azure Monitor, Application Insights, Log Analytics, VNet, Private DNS, RBAC."
+  },
+  {
+   "id": "skills-aws",
+   "title": "AWS skills",
+   "text": "AWS skills: Elastic Beanstalk, S3, CloudFront, SES, IAM, Secrets Manager, Security Groups, VPC."
+  },
+  {
+   "id": "skills-devops",
+   "title": "DevOps and CI/CD skills",
+   "text": "DevOps and CI/CD skills: GitHub Actions, Jenkins, Argo CD, Docker, Kubernetes, Terraform (infrastructure as code), GitFlow, GitOps."
+  },
+  {
+   "id": "skills-ai",
+   "title": "GenAI and ML skills",
+   "text": "GenAI and AI/ML skills: agentic RAG, LangGraph, LangChain, LlamaIndex, Azure OpenAI, Gemini, multimodal Q&A, semantic retrieval, embeddings, pgvector, FAISS, prompt engineering, AI guardrails, machine learning."
+  },
+  {
+   "id": "skills-lang",
+   "title": "Languages and data skills",
+   "text": "Languages and data: Python, FastAPI, Django, SQL, JavaScript, React.js, PostgreSQL, ETL, microservices, event-driven architecture."
+  },
+  {
+   "id": "education",
+   "title": "Education",
+   "text": "Subham holds a B.Tech in Computer Science and Engineering from Siksha 'O' Anusandhan University (2020 to 2024) with a CGPA of 8.54 out of 10."
+  },
+  {
+   "id": "certs",
+   "title": "Certifications",
+   "text": "Certifications: Microsoft Certified: Fabric Data Engineer Associate; Machine Learning from NPTEL, IIT Kharagpur; Certification in DevOps (internal); Artificial Intelligence and Machine Learning from upGrad."
+  },
+  {
+   "id": "contact",
+   "title": "Contact",
+   "text": "Contact Subham at subham.jobs7@gmail.com or +91 84579 64939. He is based in Bhubaneswar, Odisha, India. LinkedIn: https://www.linkedin.com/in/subhamsahu21. GitHub: https://github.com/SubhAMmmm."
+  },
+  {
+   "id": "overview",
+   "title": "Resume at a glance",
+   "text": "Subham Sahu's resume at a glance: DevOps & GenAI Engineer at Brandscapes Consultancy since October 2024, with 2+ years of experience. Work: Klarifai Notebook (multimodal agentic RAG platform for Johnson & Johnson, VISA and Coca-Cola, ~70% lower parsing costs), Coca-Cola RCG Platform (GitHub Actions CI/CD on Azure, releases under 30 minutes, 100% gated promotions), VISA Process Automation System (Azure infrastructure from one Terraform apply, 7+ FastAPI microservices), MarinkAI User Management Platform (AWS architecture from scratch with zero-touch deploys). Projects: GitOps CI/CD on AWS with Jenkins and Argo CD, and a lead conversion prediction ML model. Education: B.Tech CSE, Siksha 'O' Anusandhan University, CGPA 8.54. Skills span Azure, AWS, Terraform, Kubernetes, Docker, CI/CD, LangGraph, RAG and Python."
+  },
+  {
+   "id": "clients",
+   "title": "Clients and companies",
+   "text": "Subham's clients include The Coca-Cola Company (RCG Platform CI/CD and the Klarifai Notebook platform), VISA (Process Automation System infrastructure and microservices, and Klarifai Notebook), Johnson & Johnson (Klarifai Notebook) and MarinkAI (User Management Platform on AWS). He works with these clients through his employer, Brandscapes Consultancy Pvt. Ltd."
+  },
+  {
+   "id": "timeline",
+   "title": "Career timeline",
+   "text": "Timeline: 2020 to 2024, B.Tech in Computer Science and Engineering at Siksha 'O' Anusandhan University. October 2024 to present, DevOps & GenAI Engineer at Brandscapes Consultancy Pvt. Ltd. In total Subham has 2+ years of hands-on experience in DevOps, cloud and GenAI engineering."
+  },
+  {
+   "id": "projects-overview",
+   "title": "All projects",
+   "text": "Subham's projects and products: Klarifai Notebook (agentic RAG, LangGraph, Azure), Coca-Cola RCG Platform (Azure CI/CD and observability), VISA Process Automation System (Terraform IaC and event-driven microservices), MarinkAI User Management Platform (AWS infrastructure and CI/CD), a GitOps CI/CD pipeline on AWS with Jenkins and Argo CD, a lead conversion prediction machine learning model in Python, and this portfolio website built with React and a RAG backend."
+  },
+  {
+   "id": "profiles",
+   "title": "LinkedIn, GitHub and resume download",
+   "text": "Subham's LinkedIn is https://www.linkedin.com/in/subhamsahu21 and his GitHub is https://github.com/SubhAMmmm. His full resume (CV) can be downloaded as a PDF using the Download resume button on this site, or directly at /Subham_Sahu_Resume.pdf."
+  }
+ ]
+}
