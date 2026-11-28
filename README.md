@@ -55,3 +55,11 @@ CI (`.github/workflows/ci.yml`) builds the frontend, runs backend tests, and pus
 - API keys live only on the server. The browser never sees them.
 - Per-IP rate limiting (`RATE_LIMIT_PER_5MIN`), input length limits, and a prompt-injection guardrail run before any model call.
 - The model is told to answer only from retrieved passages and to treat the question and job descriptions as untrusted data.
+
+## Deploy on Vercel (everything in one project)
+
+The site, the RAG backend (`api/ask.py` → `server/app.py`) and the contact mailer (`api/contact.js` → `mailer/contact.js`) all run on Vercel. `vercel.json` sets the build.
+
+1. vercel.com → Add New → Project → import this repo (framework: Vite, detected automatically).
+2. Settings → Environment Variables: `GEMINI_API_KEY`, `SMTP_USER`, `SMTP_PASS`, `MAIL_TO` (optional: `GEMINI_MODEL`, `MAIL_FROM`, `EMBED_*`).
+3. Deploy. Rate limits are in-memory per function instance, so they are softer than in Docker.

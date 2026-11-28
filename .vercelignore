@@ -1,0 +1,7 @@
+server/.venv
+server/tests
+server/Dockerfile
+mailer/node_modules
+mailer/Dockerfile
+dist
+dist-single

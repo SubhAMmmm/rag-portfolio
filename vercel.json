@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "buildCommand": "VITE_RAG_API=/ npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/ask.py": { "includeFiles": "{server/app.py,content/resume.json}", "maxDuration": 60 },
+    "api/contact.js": { "maxDuration": 20 }
+  }
+}
