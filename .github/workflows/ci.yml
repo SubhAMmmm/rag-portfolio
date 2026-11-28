@@ -34,11 +34,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # image names must be lowercase, but the GitHub username has capitals
+      - run: echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       - uses: docker/login-action@v3
         with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ secrets.GITHUB_TOKEN }}" }
       - uses: docker/build-push-action@v6
-        with: { context: ., file: server/Dockerfile, push: true, tags: "ghcr.io/${{ github.repository }}/api:${{ github.sha }}" }
+        with: { context: ., file: server/Dockerfile, push: true, tags: "${{ env.IMAGE }}/api:${{ github.sha }}" }
       - uses: docker/build-push-action@v6
-        with: { context: ., file: mailer/Dockerfile, push: true, tags: "ghcr.io/${{ github.repository }}/mailer:${{ github.sha }}" }
+        with: { context: ., file: mailer/Dockerfile, push: true, tags: "${{ env.IMAGE }}/mailer:${{ github.sha }}" }
       - uses: docker/build-push-action@v6
-        with: { context: ., push: true, build-args: "VITE_RAG_API=/", tags: "ghcr.io/${{ github.repository }}/web:${{ github.sha }}" }
+        with: { context: ., push: true, build-args: "VITE_RAG_API=/", tags: "${{ env.IMAGE }}/web:${{ github.sha }}" }
