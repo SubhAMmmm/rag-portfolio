@@ -1,5 +1,5 @@
 import React from "react";
-/* A carved band between sections, after the friezes that run around the Konark plinth */
+/* A decorative band between sections */
 export default function Frieze() {
   return (
     <div className="frieze" aria-hidden="true">

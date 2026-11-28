@@ -33,7 +33,7 @@ const ORBIT_PODS = [0, 120, 240].map(a => pt(a, 301));
 export default function Wheel() {
   const toast = useToast();
   const svgRef = useRef(null), rotorRef = useRef(null), nodes = useRef(null);
-  const rot = useRef(0), activeRef = useRef(-1), notch = useRef(0), anim = useRef(0), auto = useRef(0), inView = useRef(true);
+  const rot = useRef(0), activeRef = useRef(-1), notch = useRef(0), anim = useRef(0), auto = useRef(0), pausedUntil = useRef(0), inView = useRef(true);
   const [active, setActive] = useState(0);
   const [hubHover, setHubHover] = useState(false);
   const [hubDrag, setHubDrag] = useState(false);
@@ -66,29 +66,31 @@ export default function Wheel() {
     anim.current = requestAnimationFrame(step);
   }, [apply]);
   const goTo = useCallback(i => { const t = -i * 45, d = ((t - rot.current) % 360 + 540) % 360 - 180; animateTo(rot.current + d); }, [animateTo]);
-  const stopAuto = () => { clearInterval(auto.current); auto.current = 0; };
+  // Interacting pauses the auto-turn; it resumes by itself after a quiet spell
+  // (on phones a finger scrolling past the wheel counts as a touch, so it must not stop for good).
+  const stopAuto = (ms = 9000) => { pausedUntil.current = Date.now() + ms; };
 
   // opening turn, auto-advance, clock
   useEffect(() => {
     if (reduceMotion) apply(0); else { apply(225); requestAnimationFrame(() => animateTo(0, 1900)); }
-    if (!reduceMotion) auto.current = setInterval(() => { if (inView.current && !document.hidden) goTo(activeRef.current + 1); }, 5200);
-    const io = new IntersectionObserver(es => { inView.current = es[0].isIntersecting; }, { threshold: .3 });
+    if (!reduceMotion) auto.current = setInterval(() => { if (inView.current && !document.hidden && !drag.current.on && Date.now() > pausedUntil.current) goTo(activeRef.current + 1); }, 5200);
+    const io = new IntersectionObserver(es => { inView.current = es[0].isIntersecting; }, { threshold: .15 });
     io.observe(svgRef.current);
-    return () => { stopAuto(); io.disconnect(); cancelAnimationFrame(anim.current); };
+    return () => { clearInterval(auto.current); io.disconnect(); cancelAnimationFrame(anim.current); };
   }, [apply, animateTo, goTo]);
 
   // loop + spin requested from elsewhere
   useEffect(() => {
     let timer;
     const loop = () => {
-      stopAuto(); clearTimeout(timer);
+      stopAuto(15000); clearTimeout(timer);
       svgRef.current.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
       let n = 0; const start = activeRef.current;
       const step = () => { n++; goTo(start + n); if (n < 8) timer = setTimeout(step, reduceMotion ? 900 : 1100); else toast("Loop complete. Back to where it started."); };
       timer = setTimeout(step, 500);
     };
     const offA = bus.on("wheel:loop", loop);
-    const offB = bus.on("wheel:spin", () => { stopAuto(); animateTo(rot.current - 720, 2200); });
+    const offB = bus.on("wheel:spin", () => { stopAuto(4000); animateTo(rot.current - 720, 2200); });
     return () => { offA(); offB(); clearTimeout(timer); };
   }, [goTo, animateTo, toast]);
 
@@ -126,7 +128,7 @@ export default function Wheel() {
   };
   const onUp = () => {
     const d = drag.current; if (!d.on) return; d.on = false; setHubDrag(false);
-    if (d.moved < 3 && d.hub) { toast(`Konark’s wheels are sundials. This one reads ${istTime()} in Bhubaneswar. Sunrise ${fmtH(sun.rise)}, sunset ${fmtH(sun.set)} today.`); return; }
+    if (d.moved < 3 && d.hub) { toast(`The hand follows the sun: it’s ${istTime()} IST here. Sunrise ${fmtH(sun.rise)}, sunset ${fmtH(sun.set)} today. Drag it to move the sky.`); return; }
     if (d.moved < 3 && d.spoke != null) { goTo(d.spoke); return; }
     animateTo(Math.round((rot.current + d.vel * 220) / 45) * 45, 700);
   };

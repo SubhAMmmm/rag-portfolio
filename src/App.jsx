@@ -88,7 +88,7 @@ export default function App() {
       </main>
       <footer data-component="Footer">
         <div className="wrap">
-          <p>The wheel is drawn after the stone chariot wheels of the Konark Sun Temple, an hour from home. They were carved to tell time, and they’ve kept turning ever since.</p>
+          <p>The wheel is a ship’s helm on a Kubernetes plate: eight stages, one loop. Every release steers the next one, and the wheel never stops turning.</p>
           <p className="foot-tricks">Type “hire” anywhere. Press X for x-ray. <button className="play-btn" type="button" onClick={() => bus.emit("chaos")}>Release the chaos monkey</button></p>
           <p>© {new Date().getFullYear()} Subham Sahu</p>
         </div>
