@@ -17,28 +17,74 @@ const DARK_MOODS = [
   ["#2E1020", "#3D1529", "#F472B6"], ["#0A2236", "#0F2F49", "#38BDF8"], ["#16260C", "#1F3412", "#A3E635"], ["#2B2208", "#3A2E0C", "#FACC15"]
 ];
 
-/** The Docker-style whale (my own drawing) with `n` containers stacked on its back. Origin: bottom-left of the body. */
-function drawWhale(ctx, x, y, n, t, tint) {
+/** The Docker-style whale (my own drawing) with `n` containers on its back. Origin: bottom-left of the body.
+    It upgrades with each version: v2 gold containers + version flag, v3 glowing aura + speed trail, v4+ crown + rainbow cargo. */
+const RAINBOW = ["#EF4444", "#F59E0B", "#22C55E", "#3B82F6", "#A855F7", "#EC4899"];
+function drawWhale(ctx, x, y, n, t, tint, v = 0) {
   ctx.save(); ctx.translate(x, y);
-  // body
-  ctx.fillStyle = tint;
+  // v3+: speed trail and aura
+  if (v >= 2) {
+    ctx.strokeStyle = "rgba(36,150,237,.35)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+    for (let i = 0; i < 4; i++) { const yy = -26 + i * 8, len = 18 + 10 * Math.sin(t * 14 + i * 1.7); ctx.beginPath(); ctx.moveTo(-6, yy); ctx.lineTo(-6 - len, yy); ctx.stroke(); }
+    const aura = ctx.createRadialGradient(34, -14, 8, 34, -14, 52);
+    aura.addColorStop(0, `rgba(${v >= 3 ? "250,204,21" : "56,189,248"},${.28 + .12 * Math.sin(t * 6)})`); aura.addColorStop(1, "rgba(56,189,248,0)");
+    ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(34, -14, 52, 0, Math.PI * 2); ctx.fill();
+  }
+  // body (gets a subtle metallic sheen from v2)
+  if (v >= 1) { const gr = ctx.createLinearGradient(0, -31, 0, 6); gr.addColorStop(0, "#5FB8FF"); gr.addColorStop(1, tint); ctx.fillStyle = gr; } else ctx.fillStyle = tint;
   ctx.beginPath();
   ctx.moveTo(0, -20); ctx.lineTo(50, -20);
   ctx.bezierCurveTo(54, -27, 60, -31, 66, -29); ctx.bezierCurveTo(70, -28, 71, -24, 68, -21);
   ctx.bezierCurveTo(64, -18, 60, -19, 57, -19);
   ctx.bezierCurveTo(52, 2, 36, 6, 22, 6); ctx.bezierCurveTo(6, 6, -2, -4, 0, -20); ctx.closePath(); ctx.fill();
-  // eye + smile
-  ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(12, -11, 2.6, 0, Math.PI * 2); ctx.fill();
+  if (v >= 1) { ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 1.2; ctx.stroke(); }
+  // eye + smile (v3+: cool shades)
+  if (v >= 2) { ctx.fillStyle = "#0F172A"; ctx.beginPath(); ctx.ellipse(12, -11, 5, 3.2, -.1, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = "rgba(255,255,255,.7)"; ctx.fillRect(9, -13, 3, 1.2); }
+  else { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(12, -11, 2.6, 0, Math.PI * 2); ctx.fill(); }
   ctx.strokeStyle = "rgba(255,255,255,.75)"; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(16, -6, 4, 0.2, Math.PI - 1.2); ctx.stroke();
-  // containers: 5 per row, stacked like the logo
+  // containers stacked like the logo
   const pos = [[6, -30], [16, -30], [26, -30], [36, -30], [16, -40], [26, -40]];
   for (let i = 0; i < Math.min(n, pos.length); i++) {
     const [cx, cy] = pos[i], bob = Math.sin(t * 6 + i) * 0.6;
-    ctx.fillStyle = tint; ctx.fillRect(cx, cy + bob, 9, 9);
-    ctx.fillStyle = "rgba(255,255,255,.35)"; ctx.fillRect(cx + 1.5, cy + 1.5 + bob, 6, 1.6);
+    if (v >= 3) ctx.fillStyle = RAINBOW[(i + Math.floor(t * 4)) % RAINBOW.length];
+    else if (v >= 1) { const gg = ctx.createLinearGradient(cx, cy, cx, cy + 9); gg.addColorStop(0, "#FDE68A"); gg.addColorStop(1, "#D97706"); ctx.fillStyle = gg; }
+    else ctx.fillStyle = tint;
+    ctx.fillRect(cx, cy + bob, 9, 9);
+    ctx.fillStyle = "rgba(255,255,255,.4)"; ctx.fillRect(cx + 1.5, cy + 1.5 + bob, 6, 1.6);
+  }
+  // v2+: version flag on a little mast
+  if (v >= 1) {
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(46, -30); ctx.lineTo(46, -52); ctx.stroke();
+    const wave = Math.sin(t * 9) * 1.5;
+    ctx.fillStyle = v >= 3 ? "#A855F7" : v >= 2 ? "#0EA5E9" : "#F59E0B";
+    ctx.beginPath(); ctx.moveTo(46, -52); ctx.lineTo(64, -48 + wave); ctx.lineTo(46, -42); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "800 7px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(`v${v + 1}`, 53, -47 + wave / 2);
+  }
+  // v4+: crown
+  if (v >= 3) {
+    ctx.fillStyle = "#FACC15"; ctx.strokeStyle = "#A16207"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(8, -22); ctx.lineTo(9, -30); ctx.lineTo(13, -25); ctx.lineTo(16, -32); ctx.lineTo(19, -25); ctx.lineTo(23, -30); ctx.lineTo(24, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   ctx.restore();
 }
+
+/** Firewall: a tall brick wall with a padlock. */
+function drawWall(ctx, x, top, w, h, dark) {
+  ctx.save();
+  ctx.fillStyle = dark ? "#7C2D12" : "#C2410C"; ctx.fillRect(x, top, w, h);
+  ctx.strokeStyle = dark ? "#431407" : "#7C2D12"; ctx.lineWidth = 1.5;
+  for (let yy = top, row = 0; yy < top + h; yy += 10, row++) {
+    ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x + w, yy); ctx.stroke();
+    const off = row % 2 ? w / 2 : 0;
+    for (let xx = x + off; xx < x + w; xx += w) { ctx.beginPath(); ctx.moveTo(xx, yy); ctx.lineTo(xx, Math.min(yy + 10, top + h)); ctx.stroke(); }
+  }
+  ctx.strokeRect(x, top, w, h);
+  ctx.font = "16px system-ui, \"Apple Color Emoji\", sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("🔒", x + w / 2, top - 10);
+  ctx.restore();
+}
+
+/** Confetti for version-ups. */
+function burst(n, W) { return Array.from({ length: n }, () => ({ x: Math.random() * W, y: -10 - Math.random() * 60, vx: (Math.random() - .5) * 120, vy: 60 + Math.random() * 140, c: RAINBOW[Math.floor(Math.random() * RAINBOW.length)], r: Math.random() * 6.28, life: 2.2 })); }
 
 export default function ShipIt() {
   const toast = useToast();
@@ -78,7 +124,7 @@ export default function ShipIt() {
     const io = new IntersectionObserver(es => { visible.current = es[0].isIntersecting; }, { threshold: .2 });
     io.observe(cv);
     const clouds = Array.from({ length: 6 }, (_, i) => ({ x: i * 180 + Math.random() * 80, y: 20 + Math.random() * 70, s: .5 + Math.random() * .7 }));
-    let uiTick = 0, lastPhase = "", drawnStill = null;
+    let uiTick = 0, lastPhase = "", drawnStill = null, confetti = [];
 
     const frame = now => {
       raf.current = requestAnimationFrame(frame);
@@ -99,6 +145,8 @@ export default function ShipIt() {
         else if (e === "pickup") blip(1320, .05, .07);
         else if (e === "block") blip(520, .07, .1);
         else if (e === "stage") blip(990, .06, .18);
+        else if (e === "version") { confetti = burst(90, W); [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => blip(f, .07, .16), i * 110)); }
+        else if (e === "blackout") blip(110, .08, .4);
         else if (e === "over") {
           const sc = Math.round(gm.score);
           if (sc > readBest()) { saveBest(sc); setBest(sc); gm.newBest = true; }
@@ -132,6 +180,7 @@ export default function ShipIt() {
         if (it.hit) ctx.globalAlpha = .35;
         if (it.kind === "test") { ctx.fillStyle = dark ? "#3a1620" : "#FEE2E2"; ctx.strokeStyle = "#DC2626"; ctx.lineWidth = 2; roundRect(ctx, it.x, ground - it.h, it.w, it.h, 6); ctx.fill(); ctx.stroke(); }
         if (it.kind === "skull") { if (!it.hit) drawSkull(ctx, cx, cy, it.w / 2, gm.t); ctx.globalAlpha = 1; return; }
+        if (it.kind === "wall") { drawWall(ctx, it.x, ground - it.h, it.w, it.h, dark); ctx.globalAlpha = 1; return; }
         ctx.font = `${Math.round(it.h * (it.kind === "test" ? .5 : .95))}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
         ctx.fillText(it.icon, cx, it.kind === "test" ? ground - it.h * .55 : cy + (it.bad ? 0 : Math.sin(gm.t * 5 + it.x * .02) * 3));
         ctx.globalAlpha = 1;
@@ -142,23 +191,49 @@ export default function ShipIt() {
         if (gm.shield > 0) { ctx.strokeStyle = "#22C55E"; ctx.lineWidth = 3; ctx.globalAlpha = .55 + .3 * Math.sin(gm.t * 10); ctx.beginPath(); ctx.arc(WHALE.x + 34, wy - 18, 46, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
         const tilt = gm.phase === "play" ? Math.max(-.35, Math.min(.25, -gm.vy / 2400)) : 0;
         ctx.save(); ctx.translate(WHALE.x + 34, wy - 10); ctx.rotate(tilt); ctx.translate(-(WHALE.x + 34), -(wy - 10));
-        drawWhale(ctx, WHALE.x, wy - 6, gm.lives, gm.t, "#2496ED");
+        drawWhale(ctx, WHALE.x, wy - 6, gm.lives, gm.t, "#2496ED", gm.version || 0);
         ctx.restore();
       }
       // floating text
       ctx.font = "700 13px system-ui, sans-serif";
       gm.fx.forEach(f => { ctx.globalAlpha = 1 - f.t / .9; ctx.fillStyle = f.kind === "bad" ? "#DC2626" : "#16A34A"; ctx.fillText(f.text, f.x + 10, ground - f.y - 16 - f.t * 40); });
       ctx.globalAlpha = 1;
-      // stage banner
+      // confetti (version-ups)
+      if (confetti.length) {
+        confetti.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 120 * dt; p.r += dt * 8; p.life -= dt; });
+        confetti = confetti.filter(p => p.life > 0 && p.y < H + 20);
+        confetti.forEach(p => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r); ctx.fillStyle = p.c; ctx.globalAlpha = Math.min(1, p.life); ctx.fillRect(-4, -2, 8, 4); ctx.restore(); });
+      }
+      // v4+ blackout: darkness with a spotlight around the whale
+      if (gm.blackout > 0 && gm.phase === "play") {
+        const a = Math.min(1, gm.blackout * 3, (1.8 - gm.blackout) * 6 + .2);
+        const sp = ctx.createRadialGradient(WHALE.x + 34, wy - 20, 60, WHALE.x + 34, wy - 20, 210);
+        sp.addColorStop(0, "rgba(2,6,23,0)"); sp.addColorStop(1, `rgba(2,6,23,${.93 * a})`);
+        ctx.fillStyle = sp; ctx.fillRect(-10, 0, W + 20, H);
+        ctx.fillStyle = `rgba(250,204,21,${.9 * a})`; ctx.font = "800 13px system-ui, sans-serif"; ctx.fillText("⚡ BLACKOUT", W - 70, 22);
+      }
+      // stage / version banner
       if (gm.banner && gm.t < gm.banner.until && gm.phase === "play") {
         const a = Math.min(1, (gm.banner.until - gm.t) * 2);
-        ctx.globalAlpha = a; ctx.fillStyle = mood[2]; ctx.font = "800 22px system-ui, sans-serif";
-        ctx.fillText(`${gm.banner.text.toUpperCase()} stage`, W / 2, 34); ctx.globalAlpha = 1;
+        ctx.globalAlpha = a;
+        if (gm.banner.big) {
+          const pop = 1 + Math.max(0, .25 - (3 - (gm.banner.until - gm.t))) * 1.6;
+          ctx.save(); ctx.translate(W / 2, 40); ctx.scale(pop, pop);
+          ctx.fillStyle = "rgba(15,23,42,.78)"; roundRect(ctx, -170, -22, 340, gm.banner.sub ? 56 : 40, 14); ctx.fill();
+          const tg = ctx.createLinearGradient(-120, 0, 120, 0); tg.addColorStop(0, "#FACC15"); tg.addColorStop(.5, "#F472B6"); tg.addColorStop(1, "#60A5FA");
+          ctx.fillStyle = tg; ctx.font = "900 20px system-ui, sans-serif"; ctx.fillText(`🚀 ${gm.banner.text.toUpperCase()}`, 0, -3);
+          if (gm.banner.sub) { ctx.fillStyle = "#E2E8F0"; ctx.font = "600 11px system-ui, sans-serif"; ctx.fillText(gm.banner.sub, 0, 20); }
+          ctx.restore();
+        } else {
+          ctx.fillStyle = mood[2]; ctx.font = "800 22px system-ui, sans-serif";
+          ctx.fillText(`${gm.banner.text.toUpperCase()} stage`, W / 2, 34);
+        }
+        ctx.globalAlpha = 1;
       }
       // throttle React HUD updates to ~10/s
       if ((uiTick += dt) > .1 || gm.phase !== lastPhase) {
         uiTick = 0; lastPhase = gm.phase;
-        setUi({ phase: gm.phase, score: Math.round(gm.score), stage: gm.stage, lives: gm.lives, shield: gm.shield, checks: gm.checks, failedAt: gm.failedAt, newBest: gm.newBest });
+        setUi({ phase: gm.phase, score: Math.round(gm.score), stage: gm.stage, version: gm.version || 0, lives: gm.lives, shield: gm.shield, checks: gm.checks, failedAt: gm.failedAt, newBest: gm.newBest });
       }
     };
     raf.current = requestAnimationFrame(frame);
@@ -174,7 +249,8 @@ export default function ShipIt() {
   return (
     <div className="shipit" ref={boxRef} tabIndex={0} aria-label="Ship It game. Press space or tap to jump.">
       <div className="si-hud">
-        <div className="si-stages" aria-label={`Stage: ${stageName}`}>
+        <div className="si-stages" aria-label={`Stage: ${stageName}, version ${(ui.version || 0) + 1}`}>
+          <span className={"si-ver v" + Math.min(4, (ui.version || 0) + 1)}>v{(ui.version || 0) + 1}</span>
           {STAGES.map((s, i) => <span key={s} className={i < ui.stage % 8 ? "done" : i === ui.stage % 8 ? "now" : ""}>{s}</span>)}
         </div>
         <div className="si-stats">
@@ -190,6 +266,7 @@ export default function ShipIt() {
           {ui.phase === "ready" ? (
             showRules ? (
               <div className="si-card si-rules-card">
+                <button type="button" className="si-close" onClick={() => setShowRules(false)} aria-label="Close rules">✕</button>
                 <h3>📖 How to play</h3>
                 <div className="si-rules">
                   <section>
@@ -210,6 +287,15 @@ export default function ShipIt() {
                       <li><span className="ri">✅</span><span><b>Checks</b>: +25 points</span></li>
                       <li><span className="ri">📦</span><span><b>Containers</b>: +1 life (max 4)</span></li>
                       <li><span className="ri">🛡️</span><span><b>Rollback shield</b>: 4 s of invincibility</span></li>
+                    </ul>
+                  </section>
+                  <section>
+                    <h4>Versions</h4>
+                    <p>Finish all 8 stages to ship a new <b>version</b>. Every stage is faster, every version faster still, and each version upgrades your whale and adds a new hazard:</p>
+                    <ul className="si-vers">
+                      <li><span className="si-ver v2">v2</span><span>Gold cargo · <b>🦠 viruses</b> bounce: jump when low, run under when high</span></li>
+                      <li><span className="si-ver v3">v3</span><span>Aura &amp; shades · <b>🧱 firewalls</b>: jump high or double-jump</span></li>
+                      <li><span className="si-ver v4">v4+</span><span>Crown &amp; rainbow cargo · <b>⚡ blackouts</b>: only a spotlight stays on</span></li>
                     </ul>
                   </section>
                   <section>
@@ -240,7 +326,7 @@ export default function ShipIt() {
               <h3>Pipeline failed at <span>{ui.failedAt}</span></h3>
               <dl className="si-result">
                 <div><dt>Score</dt><dd>{ui.score.toLocaleString("en-IN")}</dd></div>
-                <div><dt>Stage reached</dt><dd>{ui.stage + 1}/8{ui.stage >= 8 ? "+" : ""}</dd></div>
+                <div><dt>Reached</dt><dd>v{(ui.version || 0) + 1} · {STAGES[ui.stage % 8]}</dd></div>
                 <div><dt>Checks</dt><dd>{ui.checks}</dd></div>
               </dl>
               {ui.newBest ? <p className="si-best new">New personal best!</p> : best > 0 && <p className="si-best">Best: <b>{best.toLocaleString("en-IN")}</b></p>}

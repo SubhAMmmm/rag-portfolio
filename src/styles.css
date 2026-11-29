@@ -1121,3 +1121,16 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
   .si-rules section{padding:.45rem .55rem}
   .si-rules p,.si-rules li{font-size:.78rem}
 }
+
+/* Ship It: versions + rules close */
+.si-ver{flex:none;font:800 .62rem var(--mono);padding:.12rem .45rem;border-radius:999px;color:#fff;background:#2496ED}
+.si-ver.v2{background:linear-gradient(90deg,#F59E0B,#D97706)}
+.si-ver.v3{background:linear-gradient(90deg,#0EA5E9,#6366F1)}
+.si-ver.v4{background:linear-gradient(90deg,#A855F7,#EC4899,#F59E0B)}
+.si-rules-card{position:relative}
+.si-close{position:absolute;top:.55rem;right:.55rem;z-index:1;width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:700 .95rem system-ui,sans-serif;line-height:1;cursor:pointer;display:grid;place-items:center;transition:background .2s,transform .2s}
+.si-close:hover{background:var(--red-soft);color:var(--red);transform:rotate(90deg)}
+.si-vers{margin-top:.45rem!important}
+.si-vers li{align-items:flex-start!important}
+.si-vers .si-ver{margin-top:.1rem;min-width:2.4rem;text-align:center}
+@media (max-width:640px){.si-close{width:28px;height:28px;top:.4rem;right:.4rem}}
