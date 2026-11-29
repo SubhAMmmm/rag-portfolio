@@ -138,7 +138,8 @@ export default function Wheel() {
   };
 
   const s = STAGES[active];
-  const hourDeg = (minutes % 720) / 2;          // 12-hour hand
+  const hourDeg = (minutes % 720) / 2;          // 12-hour hand (the sun/moon hand)
+  const minDeg = (minutes % 60) * 6;             // minute hand
   const day = solarElevation(minutes) > 0;
 
   return (
@@ -219,6 +220,7 @@ export default function Wheel() {
                 <circle cx="-19" cy="6" r="1.7" className="docker-eye" />
               </g>
             </g>
+            <g transform={`rotate(${minDeg})`}><line x1="0" y1="12" x2="0" y2="-96" className="min-hand" /></g>
             <g transform={`rotate(${hourDeg})`}>
               <polygon points="-5,0 0,-72 5,0" className="gnomon" />
               <circle cx="0" cy="-72" r="7" className={"sun-dot" + (day ? "" : " moon")} />
