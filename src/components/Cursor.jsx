@@ -1,77 +1,59 @@
 import { useEffect, useRef } from "react";
 
-/* Custom cursor: a tiny colour-inverting dot inside a slim gradient ring, both exactly on the pointer (no trail).
-   Over a button or link the ring jumps off the pointer and wraps the element ("magnetic" outline).
-   Gives way to the native I-beam in text fields; only on devices with a real mouse/trackpad. */
-const CLICKABLE = "a,button,[role=button],[role=tab],summary,label,select,.knob-g,[data-cursor=hover]";
+/* Custom cursor: a small rocket. Its nose is the hotspot and points up-left like a normal arrow.
+   - follows the pointer exactly every frame (no easing, no trail)
+   - the exhaust flickers; over clickable things it boosts and the window glows gold; a click flares it
+   - gives way to the native I-beam in text fields; only on devices with a real mouse/trackpad */
+const CLICKABLE = "a,button,[role=button],[role=tab],summary,label,select,.knob-g,.spoke,.hub-g,[data-cursor=hover]";
 const TEXT = "input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable=true]";
-const RING = 22, PAD = 5;
 
 export default function Cursor() {
-  const dotRef = useRef(null), ringRef = useRef(null);
+  const el = useRef(null);
   useEffect(() => {
     if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    const dot = dotRef.current, ring = ringRef.current, root = document.documentElement;
+    const c = el.current, root = document.documentElement;
     root.classList.add("has-cursor");
-    let x = -100, y = -100, raf = 0, target = null, morphT = 0;
-
-    const radiusOf = (el, w, h) => {
-      const r = parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
-      return Math.min(r + PAD, Math.min(w, h) / 2);
-    };
-    const paint = () => {
-      raf = 0;
-      dot.style.transform = `translate3d(${x}px,${y}px,0)`;
-      if (target && target.isConnected) {
-        const b = target.getBoundingClientRect();
-        const w = b.width + PAD * 2, h = b.height + PAD * 2;
-        ring.style.width = w + "px"; ring.style.height = h + "px";
-        ring.style.borderRadius = radiusOf(target, w, h) + "px";
-        ring.style.transform = `translate3d(${b.left - PAD}px,${b.top - PAD}px,0)`;
-      } else {
-        ring.style.width = ring.style.height = RING + "px";
-        ring.style.borderRadius = "50%";
-        ring.style.transform = `translate3d(${x - RING / 2}px,${y - RING / 2}px,0)`;
-      }
-    };
-    const queue = () => { if (!raf) raf = requestAnimationFrame(paint); };
-    // the ring animates only while switching between "on the pointer" and "wrapping an element"
-    const morph = () => { ring.classList.add("morph"); clearTimeout(morphT); morphT = setTimeout(() => ring.classList.remove("morph"), 260); };
-
-    const move = e => { x = e.clientX; y = e.clientY; dot.classList.add("on"); ring.classList.add("on"); queue(); };
+    let x = -100, y = -100, raf = 0;
+    const paint = () => { raf = 0; c.style.transform = `translate3d(${x}px,${y}px,0)`; };
+    const move = e => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(paint); c.classList.add("on"); };
     const over = e => {
       const t = e.target instanceof Element ? e.target : null;
       const text = !!(t && t.closest(TEXT));
-      dot.classList.toggle("text", text); ring.classList.toggle("text", text);
-      let hit = !text && t ? t.closest(CLICKABLE) : null;
-      if (hit) { const b = hit.getBoundingClientRect(); if (b.width > 420 || b.height > 180 || hit instanceof SVGElement) hit = null; }   // big cards and wheel parts: ring stays on the pointer and grows
-      const big = !text && !hit && !!(t && t.closest(CLICKABLE));
-      ring.classList.toggle("grow", big); dot.classList.toggle("hover", !!hit || big);
-      if (hit !== target) { target = hit; ring.classList.toggle("wrap", !!hit); morph(); queue(); }
+      c.classList.toggle("text", text);
+      c.classList.toggle("hover", !text && !!(t && t.closest(CLICKABLE)));
     };
-    const down = () => { ring.classList.add("down"); dot.classList.add("down"); };
-    const up = () => { ring.classList.remove("down"); dot.classList.remove("down"); };
-    const leave = e => { if (!e.relatedTarget) { dot.classList.remove("on"); ring.classList.remove("on"); } };
-    const scroll = () => { if (target) queue(); };
+    const down = () => c.classList.add("down");
+    const up = () => c.classList.remove("down");
+    const leave = e => { if (!e.relatedTarget) c.classList.remove("on"); };
     addEventListener("pointermove", move, { passive: true });
     addEventListener("pointerover", over, { passive: true });
     addEventListener("pointerdown", down, { passive: true });
     addEventListener("pointerup", up, { passive: true });
-    addEventListener("scroll", scroll, { passive: true, capture: true });
     document.addEventListener("pointerout", leave);
     return () => {
-      root.classList.remove("has-cursor"); cancelAnimationFrame(raf); clearTimeout(morphT);
+      root.classList.remove("has-cursor"); cancelAnimationFrame(raf);
       removeEventListener("pointermove", move); removeEventListener("pointerover", over);
       removeEventListener("pointerdown", down); removeEventListener("pointerup", up);
-      removeEventListener("scroll", scroll, { capture: true });
       document.removeEventListener("pointerout", leave);
     };
   }, []);
 
   return (
-    <>
-      <i className="cur-ring" ref={ringRef} aria-hidden="true" />
-      <i className="cur-dot" ref={dotRef} aria-hidden="true" />
-    </>
+    <div className="cur" ref={el} aria-hidden="true">
+      {/* drawn pointing up with the nose at (0,0) = the hotspot, then tilted to point up-left */}
+      <svg className="cur-rocket" viewBox="-12 -2 24 34" width="19" height="27">
+        <defs>
+          <linearGradient id="cur-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="#CBD5E1" /></linearGradient>
+          <linearGradient id="cur-fire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FDE047" /><stop offset=".55" stopColor="#F97316" /><stop offset="1" stopColor="#EF4444" stopOpacity="0" /></linearGradient>
+        </defs>
+        <g className="cur-flame"><path d="M-3.2 19.5 Q-2.6 25 0 30 Q2.6 25 3.2 19.5 Z" fill="url(#cur-fire)" /><path d="M-1.4 19.5 Q-1 23 0 25.5 Q1 23 1.4 19.5 Z" fill="#FEF9C3" /></g>
+        <path d="M-5 12.5 L-9.5 19 L-9 20.5 L-4.6 18 Z" className="cur-fin" />
+        <path d="M5 12.5 L9.5 19 L9 20.5 L4.6 18 Z" className="cur-fin" />
+        <path d="M0 0 C4.6 3.6 6 10 5 18.6 L-5 18.6 C-6 10 -4.6 3.6 0 0 Z" className="cur-body" />
+        <path d="M0 0 C1.8 1.4 3 2.9 3.7 4.6 L-3.7 4.6 C-3 2.9 -1.8 1.4 0 0 Z" className="cur-nose" />
+        <circle cx="0" cy="9.6" r="2.4" className="cur-window" />
+        <rect x="-3.4" y="18.4" width="6.8" height="1.8" rx=".6" className="cur-nozzle" />
+      </svg>
+    </div>
   );
 }
