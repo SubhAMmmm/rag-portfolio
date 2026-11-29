@@ -1172,27 +1172,28 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 @media (max-width:640px){.steer{width:70px;height:45px}}
 @media (prefers-reduced-motion:reduce){.steer svg{animation:none!important;transition:none}.steer-flow{animation:none!important}}
 
-/* ---------- custom cursor (desktop only): a tiny Docker whale, no trail ---------- */
+/* ---------- custom cursor (desktop only): a glossy gradient arrow, no trail ---------- */
 html.has-cursor,html.has-cursor *{cursor:none!important}
 html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),html.has-cursor textarea,html.has-cursor [contenteditable=true]{cursor:text!important}
 .cur{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;width:0;height:0;opacity:0;transition:opacity .2s}
 .cur.on{opacity:1}
 .cur.text{opacity:0}
-/* the svg's (0,0) is the whale's nose: viewBox starts at -4,-36 and is drawn at half scale */
-.cur-whale{position:absolute;left:-2.4px;top:-21.4px;width:44px;height:38px;max-width:none;max-height:none;overflow:visible;transform-origin:2.4px 21.4px;rotate:24deg;transition:scale .25s cubic-bezier(.2,.8,.3,1.5);filter:drop-shadow(0 2px 3px rgba(8,20,60,.35))}
-.cur-swim{transform-origin:0 0;animation:cur-swim 1.6s ease-in-out infinite}
-@keyframes cur-swim{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg)}}
-.cur-body{fill:#2496ED;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
-.cur-eye{fill:#fff}
-.cur-belly{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.6;stroke-linecap:round}
-.cur-box{fill:#fff;stroke:#2496ED;stroke-width:1.6;transition:fill .25s,stroke .25s}
-.cur-spout path{fill:none;stroke:#38BDF8;stroke-width:3;stroke-linecap:round;stroke-dasharray:30;stroke-dashoffset:30;opacity:0}
-.cur.hover .cur-whale{scale:1.15}
-.cur.hover .cur-box{fill:#FACC15;stroke:#B45309}
-.cur.hover .cur-swim{animation-duration:.7s}
-.cur.hover .cur-spout path{animation:cur-spout 1s ease-out infinite}
-@keyframes cur-spout{0%{stroke-dashoffset:30;opacity:1}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-30;opacity:0}}
-.cur.down .cur-whale{scale:.85 1.1}
-.cur-bubble{position:fixed;z-index:2147483001;pointer-events:none;border-radius:50%;margin:-3px 0 0 -3px;border:1.5px solid #38BDF8;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(56,189,248,.25) 60%,transparent);animation:cur-bubble .75s ease-out forwards}
-@keyframes cur-bubble{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
-@media (prefers-reduced-motion:reduce){.cur-swim,.cur.hover .cur-spout path{animation:none}.cur-bubble{display:none}}
+/* svg (0,0) is the tip: viewBox starts at -2,-2 drawn 1:1 */
+.cur-arrow{position:absolute;left:-2px;top:-2px;width:24px;height:30px;max-width:none;max-height:none;overflow:visible;transform-origin:2px 2px;
+  transition:transform .25s cubic-bezier(.2,.8,.3,1.5);filter:drop-shadow(0 3px 4px rgba(12,18,50,.35)) drop-shadow(0 0 1px rgba(12,18,50,.4))}
+.cur-shape{fill:url(#cur-g);stroke:#fff;stroke-width:1.7;stroke-linejoin:round}
+.cur-shine{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.cur-s0{stop-color:#5B8DEF;transition:stop-color .25s}
+.cur-s1{stop-color:#7C3AED;transition:stop-color .25s}
+.cur-ring{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border-radius:50%;border:2px solid #F59E0B;opacity:0;transform:scale(.4);transition:opacity .2s,transform .3s cubic-bezier(.2,.8,.3,1.4)}
+.cur.hover .cur-arrow{transform:rotate(-12deg) scale(1.08)}
+.cur.hover .cur-s0{stop-color:#FCD34D}
+.cur.hover .cur-s1{stop-color:#F97316}
+.cur.hover .cur-ring{opacity:.85;transform:scale(1);animation:cur-pulse 1.3s ease-in-out infinite}
+@keyframes cur-pulse{50%{transform:scale(1.25);opacity:.35}}
+.cur.down .cur-arrow{transform:scale(.82)}
+.cur.hover.down .cur-arrow{transform:rotate(-12deg) scale(.85)}
+.cur-ripple{position:fixed;z-index:2147482999;pointer-events:none;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid #7C3AED;animation:cur-ripple .55s ease-out forwards}
+.cur-ripple.gold{border-color:#F59E0B}
+@keyframes cur-ripple{from{transform:scale(.2);opacity:.9}to{transform:scale(1.4);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cur.hover .cur-ring{animation:none}.cur-ripple{display:none}}
