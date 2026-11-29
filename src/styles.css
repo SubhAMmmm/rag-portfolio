@@ -1028,3 +1028,62 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .lc-mail span{max-width:16rem;overflow:hidden;text-overflow:ellipsis}
 .lc-link{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
 @media (max-width:600px){.lc-mail span{max-width:11rem}}
+
+/* ===== mode tabs (game / sandbox) ===== */
+.mode-tabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 1rem;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.mode-tabs button{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-size:.9rem;font-weight:650;padding:.45rem 1rem;border:none;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
+.mode-tabs button.on{background:var(--ink);color:var(--bg)}
+.tab-tag{font:700 .6rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.1rem .4rem;border-radius:999px;background:linear-gradient(90deg,#7C3AED,#EC4899);color:#fff}
+
+/* ===== Ship It! runner ===== */
+.shipit{position:relative;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--surface);box-shadow:0 30px 60px -40px rgba(10,14,40,.45);outline:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.shipit:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,#2496ED 45%,transparent),0 30px 60px -40px rgba(10,14,40,.45)}
+.si-hud{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 1rem;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.si-stages{display:flex;gap:.25rem;flex-wrap:wrap}
+.si-stages span{font:600 .66rem var(--mono);letter-spacing:.03em;padding:.18rem .45rem;border-radius:999px;border:1px solid var(--line);color:var(--muted);transition:all .3s}
+.si-stages span.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.si-stages span.now{background:#2496ED;border-color:#2496ED;color:#fff;transform:scale(1.08)}
+.si-stats{display:flex;align-items:center;gap:.9rem}
+.si-lives{display:inline-flex;gap:3px}
+.si-lives i{width:12px;height:12px;border-radius:3px;border:1.5px solid #2496ED;opacity:.35}
+.si-lives i.on{background:#2496ED;opacity:1}
+.si-shield{font:700 .75rem var(--mono);color:#16A34A}
+.si-score{display:grid;text-align:right;font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums;line-height:1.1}
+.si-score small{font:600 .6rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.si-canvas{display:block;width:100%;height:300px;cursor:pointer;touch-action:manipulation}
+.si-overlay{position:absolute;inset:0;top:0;z-index:2;display:grid;place-items:center;padding:1rem;background:color-mix(in srgb,var(--bg) 55%,transparent);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.si-card{max-width:31rem;width:100%;padding:1.3rem 1.5rem;border-radius:20px;background:var(--surface);border:1px solid var(--line);box-shadow:0 30px 70px -30px rgba(10,14,40,.6);text-align:center;animation:si-in .4s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes si-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.si-kicker{display:inline-block;font:700 .66rem var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:.2rem .6rem;border-radius:999px;background:linear-gradient(90deg,#2496ED,#7C3AED);color:#fff}
+.si-card h3{margin:.55rem 0 .35rem;font-size:1.5rem;font-weight:800;line-height:1.15}
+.si-card h3 span{color:var(--red)}
+.si-card p{margin:.35rem 0;color:var(--muted);font-size:.93rem}
+.si-keys{font-size:.82rem!important}
+.si-keys kbd{font:600 .75rem var(--mono);padding:.05rem .4rem;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;background:var(--bg);color:var(--ink)}
+.si-go{margin-top:.6rem;font-size:1rem;padding:.8rem 1.6rem}
+.si-best{font-size:.85rem}
+.si-best.new{color:#7C3AED;font-weight:700}
+.si-big{display:block;font-size:2.6rem;line-height:1}
+.si-result{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.8rem 0 .3rem}
+.si-result div{padding:.5rem .3rem;border-radius:12px;background:var(--bg)}
+.si-result dt{font:600 .6rem var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.si-result dd{margin:.1rem 0 0;font-size:1.15rem;font-weight:800;font-variant-numeric:tabular-nums}
+.si-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem;margin-top:.8rem}
+@media (max-width:640px){.si-canvas{height:240px}.si-stages span{font-size:.56rem;padding:.12rem .32rem}.si-card{padding:1rem}.si-card h3{font-size:1.2rem}.si-hud{padding:.6rem .7rem}}
+@media (prefers-reduced-motion:reduce){.si-card{animation:none}}
+.si-500{color:#EF4444}
+
+/* Ship It: start menu + rules */
+.si-menu{display:flex;justify-content:center;flex-wrap:wrap;gap:.6rem;margin-top:.9rem}
+.si-menu .si-go{min-width:9.5rem;justify-content:center}
+.si-rules-card{max-width:34rem;text-align:left;max-height:calc(100% - 1rem);overflow-y:auto}
+.si-rules-card h3{text-align:center}
+.si-rules{display:grid;gap:.7rem;margin-top:.6rem}
+.si-rules section{padding:.65rem .8rem;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.si-rules h4{margin:0 0 .35rem;font:700 .68rem var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.si-rules p{margin:0;font-size:.88rem;color:var(--ink)}
+.si-rules ul{list-style:none;margin:0;padding:0;display:grid;gap:.35rem}
+.si-rules li{display:flex;align-items:center;gap:.6rem;font-size:.88rem;color:var(--ink)}
+.si-rules .ri{flex:none;width:28px;display:grid;place-items:center;font-size:1.2rem}
+.si-rules-card .si-actions{justify-content:space-between}
+@media (max-width:640px){.si-canvas{height:300px}.si-rules-card{padding:.9rem}.si-rules section{padding:.55rem .65rem}}
