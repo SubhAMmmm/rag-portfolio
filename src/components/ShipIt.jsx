@@ -168,11 +168,17 @@ export default function ShipIt() {
         if (c.x < -120) { c.x = W + Math.random() * 100; c.y = 20 + Math.random() * 70; }
         ctx.beginPath(); ctx.ellipse(c.x, c.y, 34 * c.s, 13 * c.s, 0, 0, Math.PI * 2); ctx.ellipse(c.x + 22 * c.s, c.y - 7 * c.s, 22 * c.s, 12 * c.s, 0, 0, Math.PI * 2); ctx.fill();
       });
-      // ground: a pipeline track with moving dashes
-      ctx.fillStyle = mood[2]; ctx.globalAlpha = .14; ctx.fillRect(-10, ground, W + 20, H - ground); ctx.globalAlpha = 1;
-      ctx.strokeStyle = mood[2]; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-10, ground); ctx.lineTo(W + 10, ground); ctx.stroke();
-      ctx.setLineDash([14, 16]); ctx.lineDashOffset = (gm.dist % 30); ctx.globalAlpha = .5;
-      ctx.beginPath(); ctx.moveTo(-10, ground + 14); ctx.lineTo(W + 10, ground + 14); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      // ground: gently rolling water that scrolls with the run (visual only; the hitbox ground stays flat)
+      const wave = (x, o = 0) => Math.sin((x + gm.dist + o) * .035 + gm.t * 2.2) * 2.6 + Math.sin((x + gm.dist * .7 + o) * .012 - gm.t * 1.3) * 1.8;
+      const waterPath = (off, amp) => { ctx.beginPath(); for (let x = -10; x <= W + 10; x += 6) { const yy = ground + off + wave(x, off * 40) * amp; x === -10 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); } };
+      const sea = ctx.createLinearGradient(0, ground - 4, 0, H);
+      sea.addColorStop(0, dark ? "rgba(56,189,248,.30)" : "rgba(56,189,248,.32)"); sea.addColorStop(1, dark ? "rgba(14,116,144,.45)" : "rgba(2,132,199,.42)");
+      waterPath(0, 1); ctx.lineTo(W + 10, H + 2); ctx.lineTo(-10, H + 2); ctx.closePath(); ctx.fillStyle = sea; ctx.fill();
+      ctx.lineJoin = "round"; ctx.strokeStyle = dark ? "#7DD3FC" : "#0EA5E9"; ctx.lineWidth = 2.2; waterPath(0, 1); ctx.stroke();
+      ctx.strokeStyle = dark ? "rgba(186,230,253,.35)" : "rgba(255,255,255,.75)"; ctx.lineWidth = 1.5;
+      ctx.setLineDash([18, 22]); ctx.lineDashOffset = gm.dist % 40; waterPath(11, .7); ctx.stroke();
+      ctx.setLineDash([8, 26]); ctx.lineDashOffset = (gm.dist * .6) % 34; ctx.globalAlpha = .7; waterPath(22, .5); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1;
       // items
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       gm.items.forEach(it => {
@@ -186,7 +192,7 @@ export default function ShipIt() {
         ctx.globalAlpha = 1;
       });
       // whale (+ shield bubble, blink while invulnerable)
-      const wy = ground - gm.y;
+      const wy = ground - gm.y + (gm.y < 1 ? wave(WHALE.x + 34) * .8 : 0);   // bob on the waves while swimming
       if (!(gm.invuln > 0 && Math.floor(gm.t * 12) % 2)) {
         if (gm.shield > 0) { ctx.strokeStyle = "#22C55E"; ctx.lineWidth = 3; ctx.globalAlpha = .55 + .3 * Math.sin(gm.t * 10); ctx.beginPath(); ctx.arc(WHALE.x + 34, wy - 18, 46, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
         const tilt = gm.phase === "play" ? Math.max(-.35, Math.min(.25, -gm.vy / 2400)) : 0;
