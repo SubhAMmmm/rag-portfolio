@@ -220,7 +220,10 @@ export default function Wheel() {
                 <circle cx="-19" cy="6" r="1.7" className="docker-eye" />
               </g>
             </g>
-            <g transform={`rotate(${minDeg})`}><line x1="0" y1="12" x2="0" y2="-96" className="min-hand" /></g>
+            <g transform={`rotate(${minDeg})`} className="min-hand-g">
+              <path d="M-2.6,16 L-1.3,-80 L0,-92 L1.3,-80 L2.6,16 Z" className="min-hand" />
+              <circle cx="0" cy="16" r="4.2" className="min-hand-tail" />
+            </g>
             <g transform={`rotate(${hourDeg})`}>
               <polygon points="-5,0 0,-72 5,0" className="gnomon" />
               <circle cx="0" cy="-72" r="7" className={"sun-dot" + (day ? "" : " moon")} />

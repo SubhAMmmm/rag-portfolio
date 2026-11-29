@@ -590,7 +590,9 @@ footer .wrap{align-items:center}
 /* 12-hour dial */
 .tick-hour{stroke:var(--ink);stroke-width:2;opacity:.75}
 .tick-min{stroke:var(--muted);stroke-width:1;opacity:.45}
-.min-hand{stroke:var(--ink);stroke-width:2.5;stroke-linecap:round;opacity:.85}
+.min-hand{fill:var(--k8s);stroke:var(--k8s-deep);stroke-width:.8;stroke-linejoin:round}
+.min-hand-tail{fill:var(--k8s-deep)}
+.min-hand-g{filter:drop-shadow(0 1.5px 1.5px rgba(10,20,60,.28));pointer-events:none}
 .hero .tick-num{font-size:15px;font-weight:700;fill:var(--ink)}
 .hero .wheel-controls{gap:1rem}
 /* skyline only on PC */
