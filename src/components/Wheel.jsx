@@ -234,11 +234,36 @@ export default function Wheel() {
         </svg>
         <span className="portrait-tip">Drag the sundial’s hand to move the sky through the day</span>
       </div>
-      <div className="wheel-controls arrow-nav">
-        <button className="hn-btn prev" aria-label="Previous stage" onClick={() => { stopAuto(); goTo(activeRef.current - 1); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 6l-6 6 6 6" /></svg></button>
-        <button className="hn-btn next" aria-label="Next stage" onClick={() => { stopAuto(); goTo(activeRef.current + 1); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 6l6 6-6 6" /></svg></button>
+      <div className="wheel-controls steer-nav">
+        <SteerArrow dir="prev" onClick={() => { stopAuto(); goTo(activeRef.current - 1); }} />
+        <span className="steer-hub" aria-hidden="true"><i /></span>
+        <SteerArrow dir="next" onClick={() => { stopAuto(); goTo(activeRef.current + 1); }} />
       </div>
       <p className="sr-only" aria-live="polite">Stage {active + 1} of 8, {s.name}: {s.title}</p>
     </div>
+  );
+}
+
+/** Curved "steer the helm" arrow: an arc that follows the wheel's curve, ending in an arrowhead. */
+function SteerArrow({ dir, onClick }) {
+  const left = dir === "prev", id = `steer-${dir}`;
+  // arc from the bottom inner end out and up toward the wheel's side
+  const d = left ? "M58 34 A46 46 0 0 1 14 12" : "M14 34 A46 46 0 0 0 58 12";
+  return (
+    <button type="button" className={"steer " + dir} onClick={onClick} aria-label={left ? "Previous stage" : "Next stage"}>
+      <svg viewBox="0 0 72 46" aria-hidden="true">
+        <defs>
+          <linearGradient id={id} gradientUnits="userSpaceOnUse" x1={left ? 58 : 14} y1="34" x2={left ? 14 : 58} y2="12">
+            <stop offset="0" className="steer-s0" /><stop offset="1" className="steer-s1" />
+          </linearGradient>
+          <marker id={id + "-h"} viewBox="0 0 10 10" refX="5" refY="5" markerWidth="3.4" markerHeight="3.4" orient="auto-start-reverse">
+            <path d="M0 0 L10 5 L0 10 L3 5 Z" className="steer-head" />
+          </marker>
+        </defs>
+        <path d={d} className="steer-track" />
+        <path d={d} className="steer-flow" />
+        <path d={d} className="steer-arc" stroke={`url(#${id})`} markerEnd={`url(#${id}-h)`} />
+      </svg>
+    </button>
   );
 }

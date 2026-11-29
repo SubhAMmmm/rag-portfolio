@@ -1140,16 +1140,34 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
 
-/* ---------- arrows under the wheel ---------- */
-.wheel-controls.arrow-nav{gap:1.1rem;margin-top:.5rem}
-.hn-btn{flex:none;width:46px;height:46px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;color:#fff;position:relative;
-  background:linear-gradient(145deg,var(--k8s-hi,#6E9BF5),var(--k8s,#326CE5) 55%,var(--k8s-lo,#1D4AB0));
-  box-shadow:0 8px 18px -8px color-mix(in srgb,var(--k8s,#326CE5) 90%,transparent),inset 0 1px 0 rgba(255,255,255,.35),0 0 0 4px color-mix(in srgb,var(--k8s,#326CE5) 14%,transparent);
-  transition:transform .2s cubic-bezier(.2,.8,.3,1.4),box-shadow .25s}
-.hn-btn svg{width:20px;height:20px;transition:transform .2s cubic-bezier(.2,.8,.3,1.4)}
-.hn-btn:hover{transform:translateY(-2px);box-shadow:0 12px 24px -8px color-mix(in srgb,var(--k8s,#326CE5) 95%,transparent),inset 0 1px 0 rgba(255,255,255,.4),0 0 0 6px color-mix(in srgb,var(--k8s,#326CE5) 20%,transparent)}
-.hn-btn.prev:hover svg{transform:translateX(-3px)}
-.hn-btn.next:hover svg{transform:translateX(3px)}
-.hn-btn:active{transform:scale(.9)}
-@media (max-width:640px){.hn-btn{width:42px;height:42px}}
-@media (prefers-reduced-motion:reduce){.hn-btn,.hn-btn svg{transition:none}}
+/* ---------- steering arrows under the wheel ---------- */
+.wheel-controls.steer-nav{gap:.2rem;margin-top:.2rem;align-items:flex-start}
+.steer{width:78px;height:50px;padding:0;border:none;background:none;cursor:pointer;border-radius:16px;color:var(--k8s,#326CE5);-webkit-tap-highlight-color:transparent}
+.steer svg{width:100%;height:100%;overflow:visible;transition:transform .45s cubic-bezier(.2,.8,.3,1.3),filter .3s}
+.steer.prev svg{transform-origin:100% -120%}
+.steer.next svg{transform-origin:0% -120%}
+.steer-track{fill:none;stroke:color-mix(in srgb,var(--k8s,#326CE5) 16%,transparent);stroke-width:11;stroke-linecap:round}
+.steer-flow{fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round;stroke-dasharray:2 9;opacity:0;transition:opacity .3s}
+.steer-arc{fill:none;stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 3px 5px color-mix(in srgb,var(--k8s,#326CE5) 45%,transparent))}
+.steer-s0{stop-color:var(--k8s,#326CE5)}
+.steer-s1{stop-color:var(--k8s-hi,#6E9BF5)}
+.steer-head{fill:var(--k8s-hi,#6E9BF5)}
+.steer:hover .steer-s1,.steer:focus-visible .steer-s1{stop-color:var(--gold)}
+.steer:hover .steer-head,.steer:focus-visible .steer-head{fill:var(--gold)}
+.steer.prev:hover svg,.steer.prev:focus-visible svg{transform:rotate(14deg)}
+.steer.next:hover svg,.steer.next:focus-visible svg{transform:rotate(-14deg)}
+.steer:hover .steer-flow,.steer:focus-visible .steer-flow{opacity:.9;animation:steer-flow .6s linear infinite}
+.steer.prev:active svg{transform:rotate(24deg) scale(.94)}
+.steer.next:active svg{transform:rotate(-24deg) scale(.94)}
+.steer:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@keyframes steer-flow{to{stroke-dashoffset:-11}}
+/* idle hint: a gentle swing every few seconds so the arrows read as "turn the wheel" */
+.steer.prev svg{animation:steer-hint-l 5s ease-in-out 2s infinite}
+.steer.next svg{animation:steer-hint-r 5s ease-in-out 2.15s infinite}
+.steer:hover svg,.steer:focus-visible svg,.steer:active svg{animation:none}
+@keyframes steer-hint-l{0%,86%,100%{transform:none}92%{transform:rotate(9deg)}}
+@keyframes steer-hint-r{0%,86%,100%{transform:none}92%{transform:rotate(-9deg)}}
+.steer-hub{width:14px;height:14px;margin-top:30px;border-radius:50%;display:grid;place-items:center;background:var(--k8s,#326CE5);box-shadow:0 0 0 4px color-mix(in srgb,var(--k8s,#326CE5) 18%,transparent),0 0 14px color-mix(in srgb,var(--gold) 60%,transparent)}
+.steer-hub i{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+@media (max-width:640px){.steer{width:70px;height:45px}}
+@media (prefers-reduced-motion:reduce){.steer svg{animation:none!important;transition:none}.steer-flow{animation:none!important}}
