@@ -84,9 +84,11 @@ export default function ShipIt() {
       raf.current = requestAnimationFrame(frame);
       const dt = last.current ? (now - last.current) / 1000 : 0; last.current = now;
       if (!visible.current || document.hidden) return;
-      const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = r.width, H = r.height;
-      if (!W) return;
-      if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      if (!r.width) return;
+      // small screens draw the world zoomed out (same game, more of it visible); W/H are world units from here on
+      const k = Math.max(.72, Math.min(1, r.width / 700)), W = r.width / k, H = r.height / k;
+      if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
       const gm = g.current;
       // not playing (menu / game over): draw one still frame, then stop redrawing until something changes
       const still = gm.phase !== "play";
@@ -106,7 +108,7 @@ export default function ShipIt() {
       const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
       const mood = (dark ? DARK_MOODS : MOODS)[gm.stage % STAGES.length];
       const ground = H - 34;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
       const sh = !still && gm.shake > 0 ? (Math.random() - .5) * 8 * gm.shake * 4 : 0;
       ctx.translate(sh, 0);
       const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, mood[0]); sky.addColorStop(1, mood[1]);

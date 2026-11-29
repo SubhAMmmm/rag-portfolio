@@ -1087,3 +1087,37 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .si-rules .ri{flex:none;width:28px;display:grid;place-items:center;font-size:1.2rem}
 .si-rules-card .si-actions{justify-content:space-between}
 @media (max-width:640px){.si-canvas{height:300px}.si-rules-card{padding:.9rem}.si-rules section{padding:.55rem .65rem}}
+
+/* Ship It on phones: compact frame (the canvas itself draws zoomed out) */
+@media (max-width:640px){
+  .shipit{border-radius:18px}
+  .si-canvas{height:220px}
+  .si-hud{padding:.5rem .65rem;gap:.35rem .6rem;flex-wrap:nowrap}
+  .si-stages{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
+  .si-stages::-webkit-scrollbar{display:none}
+  .si-stages span{flex:none;font-size:.55rem;padding:.1rem .32rem}
+  .si-stages span.now{transform:none}
+  .si-stats{gap:.5rem;flex:none}
+  .si-lives i{width:9px;height:9px}
+  .si-shield{font-size:.65rem}
+  .si-score{font-size:.95rem}
+  .si-score small{font-size:.5rem}
+  .si-overlay{padding:.4rem}
+  .si-card{padding:.75rem .85rem;max-height:calc(100% - .8rem);overflow-y:auto;border-radius:16px}
+  .si-card h3{font-size:1.05rem;margin:.3rem 0 .2rem}
+  .si-card p{font-size:.8rem;margin:.25rem 0}
+  .si-kicker{font-size:.55rem}
+  .si-big{font-size:1.6rem}
+  .si-menu{margin-top:.55rem;gap:.45rem}
+  .si-menu .si-go{flex:1;min-width:0;padding:.6rem .8rem;font-size:.88rem}
+  .si-result{margin:.45rem 0 .15rem;gap:.35rem}
+  .si-result div{padding:.35rem .2rem}
+  .si-result dd{font-size:.95rem}
+  .si-actions{margin-top:.5rem;gap:.45rem}
+  .si-actions .btn{padding:.55rem .9rem;font-size:.85rem}
+  .si-best{font-size:.75rem!important}
+  .si-rules-card{padding:.7rem}
+  .si-rules{gap:.45rem}
+  .si-rules section{padding:.45rem .55rem}
+  .si-rules p,.si-rules li{font-size:.78rem}
+}
