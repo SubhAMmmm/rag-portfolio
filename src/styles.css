@@ -1172,21 +1172,27 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 @media (max-width:640px){.steer{width:70px;height:45px}}
 @media (prefers-reduced-motion:reduce){.steer svg{animation:none!important;transition:none}.steer-flow{animation:none!important}}
 
-/* ---------- custom cursor (desktop only): a tiny helm, no trail ---------- */
+/* ---------- custom cursor (desktop only): a tiny Docker whale, no trail ---------- */
 html.has-cursor,html.has-cursor *{cursor:none!important}
 html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),html.has-cursor textarea,html.has-cursor [contenteditable=true]{cursor:text!important}
 .cur{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;width:0;height:0;opacity:0;transition:opacity .2s}
 .cur.on{opacity:1}
 .cur.text{opacity:0}
-.cur-helm{position:absolute;left:-17px;top:-17px;width:34px;height:34px;overflow:visible;transition:transform .25s cubic-bezier(.2,.8,.3,1.4);animation:cur-spin 8s linear infinite}
-.cur-ring{fill:transparent;stroke:var(--k8s,#326CE5);stroke-width:2;transition:fill .25s,stroke .25s;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.7))}
-.cur-knob{fill:var(--k8s,#326CE5);transition:fill .25s}
-.cur-dot{position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1.5px rgba(255,255,255,.75),0 0 8px color-mix(in srgb,var(--gold) 70%,transparent);transition:transform .2s}
-.cur.hover .cur-helm{transform:scale(1.45);animation-duration:2.2s}
-.cur.hover .cur-ring{fill:color-mix(in srgb,var(--k8s,#326CE5) 14%,transparent);stroke:var(--gold)}
-.cur.hover .cur-knob{fill:var(--gold)}
-.cur.hover .cur-dot{transform:scale(.7)}
-.cur.down .cur-helm{transform:scale(.8) rotate(45deg)}
-.cur.down .cur-dot{transform:scale(1.4)}
-@keyframes cur-spin{to{rotate:360deg}}
-@media (prefers-reduced-motion:reduce){.cur-helm{animation:none}}
+/* the svg's (0,0) is the whale's nose: viewBox starts at -4,-36 and is drawn at half scale */
+.cur-whale{position:absolute;left:-2px;top:-18px;overflow:visible;transform-origin:2px 18px;rotate:24deg;transition:scale .25s cubic-bezier(.2,.8,.3,1.5);filter:drop-shadow(0 2px 3px rgba(8,20,60,.35))}
+.cur-swim{transform-origin:0 0;animation:cur-swim 1.6s ease-in-out infinite}
+@keyframes cur-swim{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg)}}
+.cur-body{fill:#2496ED;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
+.cur-eye{fill:#fff}
+.cur-belly{fill:none;stroke:rgba(255,255,255,.55);stroke-width:1.6;stroke-linecap:round}
+.cur-box{fill:#fff;stroke:#2496ED;stroke-width:1.6;transition:fill .25s,stroke .25s}
+.cur-spout path{fill:none;stroke:#38BDF8;stroke-width:3;stroke-linecap:round;stroke-dasharray:30;stroke-dashoffset:30;opacity:0}
+.cur.hover .cur-whale{scale:1.15}
+.cur.hover .cur-box{fill:#FACC15;stroke:#B45309}
+.cur.hover .cur-swim{animation-duration:.7s}
+.cur.hover .cur-spout path{animation:cur-spout 1s ease-out infinite}
+@keyframes cur-spout{0%{stroke-dashoffset:30;opacity:1}60%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:-30;opacity:0}}
+.cur.down .cur-whale{scale:.85 1.1}
+.cur-bubble{position:fixed;z-index:2147483001;pointer-events:none;border-radius:50%;margin:-3px 0 0 -3px;border:1.5px solid #38BDF8;background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.9),rgba(56,189,248,.25) 60%,transparent);animation:cur-bubble .75s ease-out forwards}
+@keyframes cur-bubble{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cur-swim,.cur.hover .cur-spout path{animation:none}.cur-bubble{display:none}}
