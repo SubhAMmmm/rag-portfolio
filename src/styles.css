@@ -1134,3 +1134,8 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .si-vers li{align-items:flex-start!important}
 .si-vers .si-ver{margin-top:.1rem;min-width:2.4rem;text-align:center}
 @media (max-width:640px){.si-close{width:28px;height:28px;top:.4rem;right:.4rem}}
+
+/* ---------- scroll reveal ---------- */
+.rv{opacity:0;transform:translateY(32px) scale(.985);transition:opacity .7s ease var(--rv-d,0s),transform .8s cubic-bezier(.2,.75,.2,1) var(--rv-d,0s)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}

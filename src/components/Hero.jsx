@@ -21,7 +21,7 @@ export default function Hero() {
           <p className="intro">DevOps and GenAI engineer with 2+ years of shipping Azure and AWS infrastructure, CI/CD, and agentic RAG platforms used by Coca-Cola, VISA, and Johnson & Johnson.</p>
           <div className="hero-actions">
             <a className="btn btn-solid" href="#ask">Ask my resume anything</a>
-            <a className="btn btn-ghost" href="#prod">Try to break my production</a>
+            <a className="btn btn-ghost" href="#prod">Chaos Engineering Lab</a>
           </div>
           <HeroTiles />
         </div>

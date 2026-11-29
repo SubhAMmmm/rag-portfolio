@@ -1,4 +1,4 @@
-/* The simulated cluster behind "Try to break my production": pods with liveness/readiness probes,
+/* The simulated cluster behind the "Chaos Engineering Lab": pods with liveness/readiness probes,
    an HPA, and Argo-style canary analysis. Pure logic (no React), so it can also be tested headless. */
 export const MAX = 12, MIN = 4, BASE = 2, HIST = 120;
 const rid = () => Math.random().toString(36).slice(2, 7);

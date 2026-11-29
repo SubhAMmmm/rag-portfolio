@@ -12,7 +12,7 @@ export default function Palette() {
     { t: "Ask my resume anything", h: "Real RAG", f: () => { scrollToId("ask"); focusLater("askInput"); } },
     { t: "Play 24 hours of sky", h: "Time-lapse over Bhubaneswar", f: () => { scrollToId("top"); setTimeout(clock.playDay, 400); } },
     { t: "Open the terminal", h: "Press ` anytime", f: () => bus.emit("term:open") },
-    { t: "Try to break production", h: "Live cluster simulation", f: () => scrollToId("prod") },
+    { t: "Chaos Engineering Lab", h: "Break a live cluster or play Ship It!", f: () => scrollToId("prod") },
     { t: "Run the whole DevOps loop", h: "Turns the wheel", f: () => bus.emit("wheel:loop") },
     { t: "X-ray mode", h: "See the React components", f: () => bus.emit("xray") },
     { t: "Read the 30-second version", h: "For busy recruiters", f: () => bus.emit("tldr:open") },

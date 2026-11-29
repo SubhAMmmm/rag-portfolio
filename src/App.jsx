@@ -62,6 +62,35 @@ function Effects() {
     return () => { offTheme(); offHire(); offChaos(); offX(); removeEventListener("keydown", onKey); };
   }, [toast]);
 
+  // scroll reveal: section headings and blocks fade + rise in as they enter the viewport
+  useEffect(() => {
+    if (reduceMotion || typeof IntersectionObserver === "undefined") return;
+    const els = [];
+    document.querySelectorAll("main > section:not(.hero) > .wrap").forEach(wrap => {
+      [...wrap.children].forEach(ch => {
+        if (ch.classList.contains("section-head")) els.push(...ch.children); else els.push(ch);
+      });
+    });
+    document.querySelectorAll("main > .frieze, footer .wrap > *").forEach(el => els.push(el));
+    const pending = els.filter(el => el.getBoundingClientRect().top > innerHeight * .92);   // don't hide what's already visible
+    const done = el => { el.classList.remove("rv", "in"); el.style.removeProperty("--rv-d"); };
+    pending.forEach(el => el.classList.add("rv"));
+    const io = new IntersectionObserver(entries => {
+      let n = 0;
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        const el = e.target; io.unobserve(el);
+        el.style.setProperty("--rv-d", `${Math.min(n++, 4) * 90}ms`);
+        el.classList.add("in");
+        const end = ev => { if (ev.target !== el || ev.propertyName !== "transform") return; el.removeEventListener("transitionend", end); done(el); };
+        el.addEventListener("transitionend", end);
+        setTimeout(() => done(el), 1600);   // safety net
+      });
+    }, { rootMargin: "0px 0px -8% 0px" });
+    pending.forEach(el => io.observe(el));
+    return () => { io.disconnect(); pending.forEach(done); };
+  }, []);
+
   useEffect(() => { document.body.classList.toggle("xray", xray); if (xray) toast("X-ray on: every section shows its React component. Press X again to turn it off."); }, [xray, toast]);
   return null;
 }

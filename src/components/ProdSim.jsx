@@ -92,8 +92,8 @@ export default function ProdSim() {
     <section className="section" id="prod" data-component="ProdSim">
       <div className="wrap">
         <div className="section-head">
-          <h2>Try to break my production</h2>
-          <p>A simulated cluster, wired the way I wire real ones: health checks that replace dead pods, an autoscaler that adds capacity under load, and canary releases that roll back on their own when errors climb. Throw anything at it and watch it heal, or switch to <b>Ship It!</b> and carry the containers through my delivery pipeline.</p>
+          <h2>Chaos Engineering Lab</h2>
+          <p>Break things on purpose, the way chaos engineers do. This is a simulated cluster wired the way I wire real ones: health checks that replace dead pods, an autoscaler that adds capacity under load, and canary releases that roll back on their own when errors climb. Throw anything at it and watch it heal, or switch to <b>Ship It!</b> and carry the containers through my delivery pipeline.</p>
         </div>
         <div className="mode-tabs" role="tablist" aria-label="Choose a mode">
           <button role="tab" aria-selected={tab === "sandbox"} className={tab === "sandbox" ? "on" : ""} onClick={() => setTab("sandbox")}>🧪 Break the cluster</button>
