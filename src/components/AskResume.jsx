@@ -16,15 +16,44 @@ const citeNums = group => group.split(/\s*,\s*/).flatMap(part => {
 });
 const allCites = text => [...(text || "").matchAll(CITE_RE)].flatMap(m => citeNums(m[1]));
 
+/* Links and emails inside answers become buttons instead of raw URLs. */
+const LINK_RE = /(https?:\/\/[^\s<>()"]+[^\s<>()".,;:!?'’)\]])|([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
+const ICON = {
+  linkedin: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21 11.2 21 14.5V21h-4v-5.8c0-1.4-.03-3.2-1.95-3.2-1.95 0-2.25 1.5-2.25 3.1V21H9z" /></svg>,
+  github: <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.42-2.7 5.39-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z" /></svg>,
+  mail: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>,
+  link: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" /></svg>
+};
+const ARROW = <svg className="lc-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>;
+function LinkChip({ url, email }) {
+  if (email) return <a className="lchip lc-mail" href={`mailto:${email}`} title={`Email ${email}`}>{ICON.mail}<span>{email}</span></a>;
+  let host = "";
+  try { host = new URL(url).hostname.replace(/^www\./, ""); } catch { return url; }
+  const kind = /linkedin\.com$/.test(host) ? "linkedin" : /github\.com$/.test(host) ? "github" : "link";
+  const label = kind === "linkedin" ? "LinkedIn" : kind === "github" ? "GitHub" : host;
+  return <a className={"lchip lc-" + kind} href={url} target="_blank" rel="noopener noreferrer" title={url}>{ICON[kind]}<span>{label}</span>{ARROW}</a>;
+}
+/** Plain text with any URLs/emails turned into LinkChips. */
+function Linked({ text }) {
+  const out = []; let last = 0, k = 0;
+  for (const m of text.matchAll(LINK_RE)) {
+    if (m.index > last) out.push(<React.Fragment key={k++}>{text.slice(last, m.index)}</React.Fragment>);
+    out.push(<LinkChip key={k++} url={m[1]} email={m[2]} />);
+    last = m.index + m[0].length;
+  }
+  if (last < text.length) out.push(<React.Fragment key={k++}>{text.slice(last)}</React.Fragment>);
+  return out;
+}
+
 function Cited({ text, onCite }) {
   const out = []; let last = 0, k = 0;
   for (const m of text.matchAll(CITE_RE)) {
-    if (m.index > last) out.push(<React.Fragment key={k++}>{text.slice(last, m.index)}</React.Fragment>);
+    if (m.index > last) out.push(<Linked key={k++} text={text.slice(last, m.index)} />);
     out.push(<sup key={k++} className="cite-group">{citeNums(m[1]).map(n =>
       <button key={n} type="button" className="cite" onClick={() => onCite(n - 1)} aria-label={`Source ${n}`}>{n}</button>)}</sup>);
     last = m.index + m[0].length;
   }
-  if (last < text.length) out.push(<React.Fragment key={k++}>{text.slice(last)}</React.Fragment>);
+  if (last < text.length) out.push(<Linked key={k++} text={text.slice(last)} />);
   return out;
 }
 
@@ -192,14 +221,14 @@ export default function AskResume() {
       abort.current = new AbortController();
       if (engine === "backend") text = await answerWithBackend(question, history, { onText: tx => typer.set(visible(tx)), onSources: src => push({ sources: src }), signal: abort.current.signal });
       else if (engine === "claude") text = await answerWithClaude(sample, question, hits, history, { onText: tx => typer.set(visible(tx)), signal: abort.current.signal });
-      else text = answerLocal(hits);
+      else text = answerLocal(hits, question);
       typer.set(visible(text));
       await typer.flush();
     } catch (e) {
       typer.stop();
       const code = e && e.code;
-      if (code === "not_granted") { text = answerLocal(hits); push({ a: text, note: "Claude access wasn’t allowed, so this answer is the best-matching passage." }); }
-      else if (engine === "backend" && code !== "rate_limited" && code !== "blocked") { text = answerLocal(hits); push({ a: text, sources: hits, note: "The live AI is unavailable right now, so this is the best-matching part of the resume." }); }
+      if (code === "not_granted") { text = answerLocal(hits, question); push({ a: text, note: "Claude access wasn’t allowed, so this answer is the best-matching passage." }); }
+      else if (engine === "backend" && code !== "rate_limited" && code !== "blocked") { text = answerLocal(hits, question); push({ a: text, sources: hits, note: "The live AI is unavailable right now, so this is the best-matching part of the resume." }); }
       else { setStep(3, "fail", code === "rate_limited" ? "rate limited" : "error"); push({ status: "", error: true, a: code === "rate_limited" ? "Too many questions at once. Wait a moment and ask again." : "The answer couldn’t be generated. Try again in a moment." }); setBusy(false); return; }
     }
     setStep(3, "done", `${((performance.now() - tg) / 1000).toFixed(1)} s`);
