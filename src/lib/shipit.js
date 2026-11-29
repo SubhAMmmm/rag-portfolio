@@ -95,7 +95,7 @@ export function step(g, dt, viewW) {
       it.hit = true; g.lives--; g.invuln = 1.2; g.shake = 0.25;
       g.fx.push({ text: `-1 container · ${it.label}`, x: it.x, y: it.y + it.h, t: 0, kind: "bad" });
       ev.push("hit");
-      if (g.lives <= 0) { g.phase = "over"; g.failedAt = STAGES[g.stage % STAGES.length]; ev.push("over"); }
+      if (g.lives <= 0) { g.phase = "over"; g.failedAt = STAGES[g.stage % STAGES.length]; g.shake = 0; g.invuln = 0; ev.push("over"); }
     } else {
       it.hit = true;
       if (it.kind === "check") { g.checks++; g.score += 25; }

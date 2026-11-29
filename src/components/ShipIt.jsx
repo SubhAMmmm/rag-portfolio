@@ -78,7 +78,7 @@ export default function ShipIt() {
     const io = new IntersectionObserver(es => { visible.current = es[0].isIntersecting; }, { threshold: .2 });
     io.observe(cv);
     const clouds = Array.from({ length: 6 }, (_, i) => ({ x: i * 180 + Math.random() * 80, y: 20 + Math.random() * 70, s: .5 + Math.random() * .7 }));
-    let uiTick = 0, lastPhase = "";
+    let uiTick = 0, lastPhase = "", drawnStill = null;
 
     const frame = now => {
       raf.current = requestAnimationFrame(frame);
@@ -88,6 +88,10 @@ export default function ShipIt() {
       if (!W) return;
       if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
       const gm = g.current;
+      // not playing (menu / game over): draw one still frame, then stop redrawing until something changes
+      const still = gm.phase !== "play";
+      if (still && drawnStill === gm && cv.dataset.w === String(W)) return;
+      drawnStill = still ? gm : null; cv.dataset.w = String(W);
       for (const e of step(gm, dt, W)) {
         if (e === "hit") blip(140, .12, .25);
         else if (e === "pickup") blip(1320, .05, .07);
@@ -103,7 +107,7 @@ export default function ShipIt() {
       const mood = (dark ? DARK_MOODS : MOODS)[gm.stage % STAGES.length];
       const ground = H - 34;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const sh = gm.shake > 0 ? (Math.random() - .5) * 8 * gm.shake * 4 : 0;
+      const sh = !still && gm.shake > 0 ? (Math.random() - .5) * 8 * gm.shake * 4 : 0;
       ctx.translate(sh, 0);
       const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, mood[0]); sky.addColorStop(1, mood[1]);
       ctx.fillStyle = sky; ctx.fillRect(-10, 0, W + 20, H);
