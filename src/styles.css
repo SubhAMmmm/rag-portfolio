@@ -1139,3 +1139,34 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .rv{opacity:0;transform:translateY(32px) scale(.985);transition:opacity .7s ease var(--rv-d,0s),transform .8s cubic-bezier(.2,.75,.2,1) var(--rv-d,0s)}
 .rv.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+
+/* ---------- helm navigator (the controls under the wheel) ---------- */
+.helm-nav{display:inline-flex;align-items:center;gap:.4rem;margin-top:.4rem;padding:5px;border-radius:999px;position:relative;
+  background:color-mix(in srgb,var(--surface) 78%,transparent);border:1px solid var(--line);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 32px -18px rgba(10,20,60,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.helm-nav::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;pointer-events:none;opacity:.55;
+  background:linear-gradient(120deg,var(--k8s,#326CE5),transparent 35%,transparent 65%,var(--gold));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.hn-btn{flex:none;width:40px;height:40px;border-radius:50%;border:none;cursor:pointer;display:grid;place-items:center;color:#fff;
+  background:linear-gradient(145deg,var(--k8s,#326CE5),color-mix(in srgb,var(--k8s,#326CE5) 60%,#0B1230));
+  box-shadow:0 6px 14px -6px color-mix(in srgb,var(--k8s,#326CE5) 80%,transparent),inset 0 1px 0 rgba(255,255,255,.3);
+  transition:transform .18s cubic-bezier(.2,.8,.3,1.4),box-shadow .2s,filter .2s}
+.hn-btn svg{width:18px;height:18px;transition:transform .2s}
+.hn-btn:hover{filter:brightness(1.12);box-shadow:0 8px 20px -6px color-mix(in srgb,var(--k8s,#326CE5) 95%,transparent),inset 0 1px 0 rgba(255,255,255,.35)}
+.hn-btn.prev:hover svg{transform:translateX(-2px)}
+.hn-btn.next:hover svg{transform:translateX(2px)}
+.hn-btn:active{transform:scale(.9)}
+.hn-mid{display:grid;justify-items:center;gap:5px;min-width:8.6rem;padding:0 .35rem}
+.hn-label{display:flex;align-items:baseline;gap:.45rem;line-height:1}
+.hn-count{font:600 .68rem var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.hn-count b{font-size:.82rem;color:var(--ink)}
+.hn-name{font-weight:750;font-size:.9rem;color:var(--ink);letter-spacing:.01em;animation:hn-in .35s cubic-bezier(.2,.8,.3,1.2)}
+@keyframes hn-in{from{opacity:0;transform:translateY(5px)}}
+.hn-dots{display:flex;align-items:center;gap:4px}
+.hn-dot{width:6px;height:6px;padding:0;border:none;border-radius:99px;cursor:pointer;background:color-mix(in srgb,var(--muted) 40%,transparent);transition:width .3s cubic-bezier(.2,.8,.3,1.2),background .3s}
+.hn-dot.done{background:color-mix(in srgb,var(--k8s,#326CE5) 55%,transparent)}
+.hn-dot.on{width:18px;background:linear-gradient(90deg,var(--k8s,#326CE5),var(--gold))}
+.hn-dot:hover{background:var(--gold)}
+.hero .wheel-controls.helm-nav{gap:.4rem;margin-top:.4rem}
+@media (max-width:640px){.hn-btn{width:38px;height:38px}.hn-mid{min-width:7.6rem}.hn-dot{width:5px;height:5px}.hn-dot.on{width:15px}}
+@media (prefers-reduced-motion:reduce){.hn-name{animation:none}.hn-btn,.hn-dot,.hn-btn svg{transition:none}}
