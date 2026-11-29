@@ -1171,3 +1171,22 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .steer-hub i{width:5px;height:5px;border-radius:50%;background:var(--gold)}
 @media (max-width:640px){.steer{width:70px;height:45px}}
 @media (prefers-reduced-motion:reduce){.steer svg{animation:none!important;transition:none}.steer-flow{animation:none!important}}
+
+/* ---------- custom cursor (desktop only): a tiny helm, no trail ---------- */
+html.has-cursor,html.has-cursor *{cursor:none!important}
+html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),html.has-cursor textarea,html.has-cursor [contenteditable=true]{cursor:text!important}
+.cur{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;width:0;height:0;opacity:0;transition:opacity .2s}
+.cur.on{opacity:1}
+.cur.text{opacity:0}
+.cur-helm{position:absolute;left:-17px;top:-17px;width:34px;height:34px;overflow:visible;transition:transform .25s cubic-bezier(.2,.8,.3,1.4);animation:cur-spin 8s linear infinite}
+.cur-ring{fill:transparent;stroke:var(--k8s,#326CE5);stroke-width:2;transition:fill .25s,stroke .25s;filter:drop-shadow(0 0 1.5px rgba(255,255,255,.7))}
+.cur-knob{fill:var(--k8s,#326CE5);transition:fill .25s}
+.cur-dot{position:absolute;left:-3.5px;top:-3.5px;width:7px;height:7px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 1.5px rgba(255,255,255,.75),0 0 8px color-mix(in srgb,var(--gold) 70%,transparent);transition:transform .2s}
+.cur.hover .cur-helm{transform:scale(1.45);animation-duration:2.2s}
+.cur.hover .cur-ring{fill:color-mix(in srgb,var(--k8s,#326CE5) 14%,transparent);stroke:var(--gold)}
+.cur.hover .cur-knob{fill:var(--gold)}
+.cur.hover .cur-dot{transform:scale(.7)}
+.cur.down .cur-helm{transform:scale(.8) rotate(45deg)}
+.cur.down .cur-dot{transform:scale(1.4)}
+@keyframes cur-spin{to{rotate:360deg}}
+@media (prefers-reduced-motion:reduce){.cur-helm{animation:none}}
