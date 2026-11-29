@@ -22,7 +22,17 @@ export default function Cursor() {
       c.classList.toggle("text", text);
       c.classList.toggle("hover", !text && !!(t && t.closest(CLICKABLE)));
     };
-    const down = () => c.classList.add("down");
+    // click: a shockwave ring + sparks at the click point (removed when their animation ends)
+    const burst = (bx, by, gold) => {
+      const b = document.createElement("div");
+      b.className = "cur-burst" + (gold ? " gold" : "");
+      b.style.left = bx + "px"; b.style.top = by + "px";
+      b.innerHTML = "<i class='cur-wave'></i>" + Array.from({ length: 8 }, (_, i) => `<i class='cur-spark' style='--a:${i * 45 + 22}deg'></i>`).join("");
+      document.body.appendChild(b);
+      b.firstChild.addEventListener("animationend", () => b.remove(), { once: true });
+      setTimeout(() => b.remove(), 3000);   // safety net
+    };
+    const down = e => { c.classList.add("down"); if (!c.classList.contains("text")) burst(e.clientX, e.clientY, c.classList.contains("hover")); };
     const up = () => c.classList.remove("down");
     const leave = e => { if (!e.relatedTarget) c.classList.remove("on"); };
     addEventListener("pointermove", move, { passive: true });
