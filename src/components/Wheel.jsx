@@ -234,14 +234,8 @@ export default function Wheel() {
         </svg>
         <span className="portrait-tip">Drag the sundial’s hand to move the sky through the day</span>
       </div>
-      <div className="wheel-controls helm-nav">
+      <div className="wheel-controls arrow-nav">
         <button className="hn-btn prev" aria-label="Previous stage" onClick={() => { stopAuto(); goTo(activeRef.current - 1); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 6l-6 6 6 6" /></svg></button>
-        <div className="hn-mid">
-          <span className="hn-label"><span className="hn-count"><b>{String(active + 1).padStart(2, "0")}</b>/{String(STAGES.length).padStart(2, "0")}</span><span className="hn-name" key={active}>{s.name}</span></span>
-          <span className="hn-dots">
-            {STAGES.map((st, i) => <button key={st.name} type="button" className={"hn-dot" + (i === active ? " on" : i < active ? " done" : "")} aria-label={`Go to stage ${i + 1}: ${st.name}`} aria-current={i === active ? "step" : undefined} onClick={() => { stopAuto(); goTo(i); }} />)}
-          </span>
-        </div>
         <button className="hn-btn next" aria-label="Next stage" onClick={() => { stopAuto(); goTo(activeRef.current + 1); }}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 6l6 6-6 6" /></svg></button>
       </div>
       <p className="sr-only" aria-live="polite">Stage {active + 1} of 8, {s.name}: {s.title}</p>
