@@ -57,7 +57,7 @@ export default function Cursor() {
   return (
     <div className="cur" ref={el} aria-hidden="true">
       {/* drawn with the nose at (0,0) = the hotspot; body trails down-right like an arrow */}
-      <svg className="cur-whale" viewBox="-4 -36 74 64" width="37" height="32">
+      <svg className="cur-whale" viewBox="-4 -36 74 64" width="44" height="38">
         <g className="cur-swim">
           <g transform="translate(30 0)">
             <g className="cur-spout">

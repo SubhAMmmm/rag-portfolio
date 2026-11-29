@@ -1179,7 +1179,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .cur.on{opacity:1}
 .cur.text{opacity:0}
 /* the svg's (0,0) is the whale's nose: viewBox starts at -4,-36 and is drawn at half scale */
-.cur-whale{position:absolute;left:-2px;top:-18px;overflow:visible;transform-origin:2px 18px;rotate:24deg;transition:scale .25s cubic-bezier(.2,.8,.3,1.5);filter:drop-shadow(0 2px 3px rgba(8,20,60,.35))}
+.cur-whale{position:absolute;left:-2.4px;top:-21.4px;width:44px;height:38px;max-width:none;max-height:none;overflow:visible;transform-origin:2.4px 21.4px;rotate:24deg;transition:scale .25s cubic-bezier(.2,.8,.3,1.5);filter:drop-shadow(0 2px 3px rgba(8,20,60,.35))}
 .cur-swim{transform-origin:0 0;animation:cur-swim 1.6s ease-in-out infinite}
 @keyframes cur-swim{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(3deg)}}
 .cur-body{fill:#2496ED;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
