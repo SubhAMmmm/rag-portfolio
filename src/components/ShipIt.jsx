@@ -260,6 +260,12 @@ export default function ShipIt() {
     const clouds = Array.from({ length: 6 }, (_, i) => ({ x: i * 180 + Math.random() * 80, y: 20 + Math.random() * 70, s: .5 + Math.random() * .7 }));
     const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * .72, r: .5 + Math.random() * 1.2, ph: Math.random() * 6.28 }));
     let uiTick = 0, lastPhase = "", drawnStill = null, confetti = [];
+    // water: droplets (h = height above the waterline) and foam rings, thrown up when the whale leaves or hits the sea
+    let drops = [], rings = [];
+    const splash = (x, n, p) => {
+      for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1; drops.push({ x: x + side * (6 + Math.random() * 30), h: 2, vx: side * (40 + Math.random() * 190) * p, vy: (220 + Math.random() * 330) * p, r: 1.8 + Math.random() * 2.8 }); }
+      rings.push({ x, t: 0, p });
+    };
     // cache size and theme instead of querying layout / media every frame (keeps 120 Hz screens at 120 fps)
     let r = cv.getBoundingClientRect();
     const ro = new ResizeObserver(() => { r = cv.getBoundingClientRect(); drawnStill = null; });
@@ -286,6 +292,7 @@ export default function ShipIt() {
       const still = gm.phase !== "play";
       if (still && drawnStill === gm && cv.dataset.w === String(W)) return;
       drawnStill = still ? gm : null; cv.dataset.w = String(W);
+      const py = gm.y, pvy = gm.vy;
       for (const e of step(gm, dt, W)) {
         if (e === "hit") blip(140, .12, .25);
         else if (e === "pickup") blip(1320, .05, .07);
@@ -297,6 +304,10 @@ export default function ShipIt() {
           const sc = Math.round(gm.score);
           if (sc > readBest()) { saveBest(sc); setBest(sc); gm.newBest = true; }
         }
+      }
+      if (!still) {
+        if (py === 0 && gm.y > 0) splash(WHALE.x + 30, 16, .75);                                     // pushes off the water
+        else if (py > 0 && gm.y === 0) splash(WHALE.x + 30, 34, Math.min(1.6, .8 + -pvy / 1000));   // belly-flop back in
       }
       // ---- draw ----
       const mood = (dark ? DARK_MOODS : MOODS)[gm.stage % STAGES.length];
@@ -317,7 +328,17 @@ export default function ShipIt() {
       drawWorld(ctx, vNow, fade, { W, H, ground, gm, dark, mood, clouds, stars, wave, waterPath });
       // items
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      const wy = ground - gm.y + (gm.y < 1 ? wave(WHALE.x + 34) * .8 : 0);   // bob on the waves while swimming
+      // swimming: sits low in the water and bobs; eases out of the water as it rises
+      const swim = Math.max(0, 1 - gm.y / 30);
+      const wy = ground - gm.y + swim * (9 + wave(WHALE.x + 34) * .8);
+      const drift = gm.phase === "play" ? gm.speed * Math.max(.55, Math.min(1, W / 900)) * dt : 0;
+      if (gm.phase === "play" && swim === 1 && Math.random() < dt * 16) drops.push({ x: WHALE.x + 58 + Math.random() * 8, h: 1, vx: 30 + Math.random() * 70, vy: 60 + Math.random() * 90, r: 1 + Math.random() * 1.3 });  // bow spray
+      drops.forEach(d => { d.x += d.vx * dt - drift * .45; d.h += d.vy * dt; d.vy -= 1500 * dt; });
+      drops = drops.filter(d => d.h > -2);
+      rings.forEach(r => { r.t += dt; r.x -= drift * .45; });
+      rings = rings.filter(r => r.t < .75);
+      const wv = WORLDS[vNow], seaTint = wv.sea ? wv.sea[0] : (dark ? "rgba(14,116,144,.5)" : "rgba(56,189,248,.42)");
+      const lineCol = wv.line || (dark ? "#7DD3FC" : "#0EA5E9"), dropCol = wv.foam ? wv.line : (dark ? "#BAE6FD" : "#38BDF8");
       drawAura(ctx, WHALE.x, wy - 6, gm.t, gm.version || 0);
       const sc = dpr * k;
       gm.items.forEach(it => {
@@ -340,9 +361,43 @@ export default function ShipIt() {
       // whale (+ shield bubble, blink while invulnerable)
       if (!(gm.invuln > 0 && Math.floor(gm.t * 12) % 2)) {
         if (gm.shield > 0) { ctx.strokeStyle = "#22C55E"; ctx.lineWidth = 3; ctx.globalAlpha = .55 + .3 * Math.sin(gm.t * 10); ctx.beginPath(); ctx.arc(WHALE.x + 34, wy - 18, 46, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
-        const tilt = gm.phase === "play" ? Math.max(-.35, Math.min(.25, -gm.vy / 2400)) : 0;
+        const tilt = gm.phase === "play" ? Math.max(-.35, Math.min(.25, -gm.vy / 2400)) + Math.sin(gm.t * 5.5) * .05 * swim : 0;  // gentle rocking stroke while swimming
         ctx.save(); ctx.translate(WHALE.x + 34, wy - 10); ctx.rotate(tilt); ctx.translate(-(WHALE.x + 34), -(wy - 10));
         drawWhale(ctx, WHALE.x, wy - 6, gm.lives, gm.t, "#2496ED", gm.version || 0);
+        ctx.restore();
+        // the part of the whale under the surface is seen through the water, and the waterline runs across it
+        if (swim > 0) {
+          ctx.save(); ctx.beginPath(); ctx.rect(WHALE.x - 30, 0, 130, H); ctx.clip();
+          waterPath(0, 1); ctx.lineTo(W + 10, H + 2); ctx.lineTo(-10, H + 2); ctx.closePath(); ctx.clip();
+          ctx.globalAlpha = swim; ctx.translate(WHALE.x + 33, ground + 3); ctx.scale(1, .36);
+          const gl = ctx.createRadialGradient(0, 0, 0, 0, 0, 46); gl.addColorStop(0, seaTint); gl.addColorStop(.72, seaTint); gl.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(0, 0, 46, 0, Math.PI * 2); ctx.fill(); ctx.fill();
+          ctx.restore();
+          ctx.save(); ctx.beginPath(); ctx.rect(WHALE.x - 30, 0, 130, H); ctx.clip();
+          ctx.globalAlpha = swim; ctx.strokeStyle = lineCol; ctx.lineWidth = 2.2; waterPath(0, 1); ctx.stroke();
+          ctx.restore();
+        }
+      }
+      // wake behind the swimming whale
+      if (swim > .5 && gm.phase === "play") {
+        ctx.save(); ctx.strokeStyle = dark ? "rgba(224,242,254,.55)" : "rgba(255,255,255,.95)"; ctx.lineWidth = 2; ctx.lineCap = "round";
+        for (let i = 0; i < 3; i++) { const x0 = WHALE.x - 6 - i * 16, len = 10 + 4 * Math.sin(gm.t * 9 + i * 2); ctx.globalAlpha = (1 - i * .3) * swim; ctx.beginPath(); ctx.moveTo(x0, ground + 3 + i * 1.5); ctx.lineTo(x0 - len, ground + 4 + i * 1.5); ctx.stroke(); }
+        ctx.restore();
+      }
+      // splash: foam rings spreading on the surface, then the droplets
+      rings.forEach(r => {
+        const k2 = r.t / .75, rx = (14 + 70 * k2) * r.p, ry = (3 + 5 * k2) * r.p;
+        ctx.save(); ctx.globalAlpha = (1 - k2) * .9; ctx.strokeStyle = dark ? "#E0F2FE" : "#fff"; ctx.lineWidth = 2.4 * (1 - k2) + .6;
+        ctx.beginPath(); ctx.ellipse(r.x, ground + 3, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+        // crown: a rising sheet of water on both sides right after impact
+        if (k2 < .5) { const ch = 38 * r.p * Math.sin(k2 * Math.PI * 2); ctx.fillStyle = dropCol; ctx.globalAlpha = .7 * (1 - k2 * 2);
+          for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r.x + sd * rx * .55, ground + 2); ctx.quadraticCurveTo(r.x + sd * rx * .9, ground - ch, r.x + sd * (rx + 6), ground - ch * .7); ctx.quadraticCurveTo(r.x + sd * rx * .95, ground - ch * .3, r.x + sd * rx, ground + 2); ctx.closePath(); ctx.fill(); } }
+        ctx.restore();
+      });
+      if (drops.length) {
+        ctx.save(); ctx.fillStyle = dropCol;
+        drops.forEach(d => { ctx.globalAlpha = Math.min(1, .4 + d.h / 30); ctx.beginPath(); ctx.ellipse(d.x, ground - d.h, d.r, d.r * 1.25, 0, 0, Math.PI * 2); ctx.fill(); });
+        ctx.fillStyle = "rgba(255,255,255,.85)"; drops.forEach(d => { if (d.r > 2) { ctx.beginPath(); ctx.arc(d.x - d.r * .3, ground - d.h - d.r * .35, d.r * .35, 0, Math.PI * 2); ctx.fill(); } });
         ctx.restore();
       }
       // floating text
