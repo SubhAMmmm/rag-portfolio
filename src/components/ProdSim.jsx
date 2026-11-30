@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { bus, useToast } from "../lib/ui.jsx";
 import { createSim, BASE, HIST } from "../lib/prodsim.js";
 import ShipIt from "./ShipIt.jsx";
@@ -83,6 +83,74 @@ function Sandbox({ killOnMount = false, onKilled }) {
   );
 }
 
+const TABS = [
+  { id: "sandbox", icon: "🧪", label: "Break the cluster" },
+  { id: "game", icon: "🐳", label: "Ship It!", tag: "game" }
+];
+
+/** Segmented control with a coloured pill that springs to the active tab. */
+function ModeTabs({ tab, setTab }) {
+  const box = useRef(null);
+  const [ind, setInd] = useState(null);
+  useLayoutEffect(() => {
+    const place = () => {
+      const b = box.current && box.current.querySelector(`[data-tab="${tab}"]`);
+      if (b) setInd({ x: b.offsetLeft, w: b.offsetWidth });
+    };
+    place();
+    const ro = new ResizeObserver(place); ro.observe(box.current);
+    return () => ro.disconnect();
+  }, [tab]);
+  return (
+    <div className="mode-tabs" role="tablist" aria-label="Choose a mode" ref={box}>
+      <span className={`mode-ind ${tab}`} aria-hidden="true" style={ind ? { transform: `translateX(${ind.x}px)`, width: ind.w } : { opacity: 0 }} />
+      {TABS.map(t => (
+        <button key={t.id} data-tab={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
+          <span className="tab-ico" aria-hidden="true">{t.icon}</span>{t.label}{t.tag && <span className="tab-tag">{t.tag}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Holds the active mode. Switching closes a pair of shipping-container doors over the old mode, stamps the new
+    mode's name on them, swaps the content behind the closed doors, then opens them. The height eases while they're shut. */
+const DOOR = { close: 320, hold: 330, open: 440 };
+function ModeStage({ tab, render }) {
+  const inner = useRef(null);
+  const [h, setH] = useState(null);
+  const [shown, setShown] = useState(tab);        // what's actually rendered behind the doors
+  const [phase, setPhase] = useState(null);       // null | "closing" | "closed" | "opening"
+  useEffect(() => {
+    const ro = new ResizeObserver(() => inner.current && setH(inner.current.offsetHeight));
+    ro.observe(inner.current);
+    return () => ro.disconnect();
+  }, []);
+  useEffect(() => {
+    if (tab === shown && !phase) return;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { setShown(tab); return; }
+    const ts = [];
+    if (phase !== "closed") setPhase("closing");
+    ts.push(setTimeout(() => { setPhase("closed"); setShown(tab); }, phase === "closed" ? 0 : DOOR.close));
+    ts.push(setTimeout(() => setPhase("opening"), DOOR.close + DOOR.hold));
+    ts.push(setTimeout(() => setPhase(null), DOOR.close + DOOR.hold + DOOR.open));
+    return () => ts.forEach(clearTimeout);
+  }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  const t = TABS.find(x => x.id === tab);
+  return (
+    <div className={"mode-stage" + (phase ? " moving" : "")} style={h != null ? { height: h } : undefined}>
+      <div ref={inner}><div key={shown} className="mode-panel">{render(shown)}</div></div>
+      {phase && (
+        <div className={`doors ${phase} ${tab}`} aria-hidden="true">
+          <div className="door l"><i /></div>
+          <div className="door r"><i /></div>
+          <div className="door-stamp"><span>{t.icon}</span><b>{t.label}</b></div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function ProdSim() {
   const [tab, setTab] = useState("sandbox");
   const [pendingKill, setPendingKill] = useState(false);
@@ -95,11 +163,10 @@ export default function ProdSim() {
           <h2>Chaos Engineering Lab</h2>
           <p>Break things on purpose, the way chaos engineers do. This is a simulated cluster wired the way I wire real ones: health checks that replace dead pods, an autoscaler that adds capacity under load, and canary releases that roll back on their own when errors climb. Throw anything at it and watch it heal, or switch to <b>Ship It!</b> and carry the containers through my delivery pipeline.</p>
         </div>
-        <div className="mode-tabs" role="tablist" aria-label="Choose a mode">
-          <button role="tab" aria-selected={tab === "sandbox"} className={tab === "sandbox" ? "on" : ""} onClick={() => setTab("sandbox")}>🧪 Break the cluster</button>
-          <button role="tab" aria-selected={tab === "game"} className={tab === "game" ? "on" : ""} onClick={() => setTab("game")}>🐳 Ship It! <span className="tab-tag">game</span></button>
+        <ModeTabs tab={tab} setTab={setTab} />
+        <div>
+          <ModeStage tab={tab} render={t => t === "game" ? <ShipIt /> : <Sandbox killOnMount={t === tab && pendingKill} onKilled={() => setPendingKill(false)} />} />
         </div>
-        {tab === "game" ? <ShipIt /> : <Sandbox killOnMount={pendingKill} onKilled={() => setPendingKill(false)} />}
       </div>
     </section>
   );

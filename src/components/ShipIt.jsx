@@ -17,6 +17,114 @@ const DARK_MOODS = [
   ["#2E1020", "#3D1529", "#F472B6"], ["#0A2236", "#0F2F49", "#38BDF8"], ["#16260C", "#1F3412", "#A3E635"], ["#2B2208", "#3A2E0C", "#FACC15"]
 ];
 
+/* One world per version. v1 is the original daytime sky (coloured by stage); the rest get more dramatic as you level up. */
+const WORLDS = [
+  { name: "day" },
+  { name: "sunset", sky: ["#3F2F7A", "#C4527A", "#FF9F68", "#FFD29A"], cloud: "rgba(255,214,226,.5)", sea: ["rgba(255,140,105,.42)", "rgba(96,40,110,.66)"], line: "#FFB08A", foam: "rgba(255,236,214,.75)" },
+  { name: "night", sky: ["#050923", "#141A4D", "#2C2566"], cloud: "rgba(170,180,255,.07)", sea: ["rgba(56,100,200,.36)", "rgba(6,10,40,.85)"], line: "#93C5FD", foam: "rgba(191,219,254,.45)", stars: 1, glow: "147,197,253" },
+  { name: "aurora", sky: ["#01030C", "#041327", "#0A2A3A"], sea: ["rgba(20,184,166,.30)", "rgba(1,24,32,.9)"], line: "#5EEAD4", foam: "rgba(153,246,228,.5)", stars: 1, glow: "94,234,212" }
+];
+
+function drawWorld(ctx, v, a, { W, H, ground, gm, dark, mood, clouds, stars, wave, waterPath }) {
+  const w = WORLDS[v], t = gm.t;
+  ctx.save();
+  ctx.globalAlpha = a;
+  // sky
+  const sky = ctx.createLinearGradient(0, 0, 0, ground);
+  const cols = w.sky || [mood[0], mood[1]];
+  cols.forEach((c, i) => sky.addColorStop(i / (cols.length - 1), c));
+  ctx.fillStyle = sky; ctx.fillRect(-10, 0, W + 20, H);
+  // stars (slow parallax, twinkling)
+  if (w.stars) {
+    ctx.fillStyle = "#fff";
+    for (const s of stars) {
+      const x = ((s.x * W - gm.dist * .015 * s.r) % W + W) % W, tw = .35 + .65 * Math.abs(Math.sin(t * 1.8 + s.ph));
+      ctx.globalAlpha = a * tw; ctx.fillRect(x, s.y * ground, s.r * 1.6, s.r * 1.6);
+    }
+    ctx.globalAlpha = a;
+  }
+  // sunset: a big sun sinking into the sea
+  if (w.name === "sunset") {
+    const sx = W * .7, sy = ground - 4;
+    const g = ctx.createRadialGradient(sx, sy, 10, sx, sy, 170); g.addColorStop(0, "rgba(255,214,140,.75)"); g.addColorStop(1, "rgba(255,170,120,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(sx, sy, 170, 0, Math.PI * 2); ctx.fill();
+    const d = ctx.createLinearGradient(0, sy - 44, 0, sy + 10); d.addColorStop(0, "#FFF4C7"); d.addColorStop(1, "#FF8A4C");
+    ctx.fillStyle = d; ctx.beginPath(); ctx.arc(sx, sy, 44, 0, Math.PI * 2); ctx.fill();
+    // a few birds
+    ctx.strokeStyle = "rgba(60,30,70,.55)"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+    for (let i = 0; i < 3; i++) {
+      const bx = ((W * (.2 + i * .13) - gm.dist * .05) % (W + 60) + W + 60) % (W + 60) - 30, by = 46 + i * 14 + Math.sin(t * 2 + i) * 4, f = 4 + Math.sin(t * 9 + i * 2) * 2;
+      ctx.beginPath(); ctx.moveTo(bx - 7, by - f); ctx.quadraticCurveTo(bx - 3, by - 1, bx, by); ctx.quadraticCurveTo(bx + 3, by - 1, bx + 7, by - f); ctx.stroke();
+    }
+  }
+  // night: a crescent moon
+  if (w.name === "night") {
+    const mx = W * .8, my = 58;
+    const g = ctx.createRadialGradient(mx, my, 8, mx, my, 95); g.addColorStop(0, "rgba(199,210,254,.45)"); g.addColorStop(1, "rgba(199,210,254,0)");
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, my, 95, 0, Math.PI * 2); ctx.fill();
+    // crescent: clip out the shadow disc so the glow shows through it
+    ctx.save(); ctx.beginPath(); ctx.rect(mx - 40, my - 40, 80, 80); ctx.arc(mx + 9, my - 5, 17.5, 0, Math.PI * 2); ctx.clip("evenodd");
+    ctx.fillStyle = "#F1F5FF"; ctx.beginPath(); ctx.arc(mx, my, 20, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  // aurora: glowing ribbons that drift and ripple, plus the odd shooting star
+  if (w.name === "aurora") {
+    ctx.globalCompositeOperation = "lighter";
+    const bands = [["52,211,153", 30], ["168,85,247", 56], ["45,212,191", 84]];
+    bands.forEach(([c, base], b) => {
+      const top = x => base + Math.sin(x * .007 + t * .55 + b * 2) * 16 + Math.sin(x * .021 - t * .9 + b) * 6;
+      const g = ctx.createLinearGradient(0, base - 24, 0, base + 80);
+      g.addColorStop(0, `rgba(${c},0)`); g.addColorStop(.3, `rgba(${c},${.24 + .1 * Math.sin(t * 1.3 + b)})`); g.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = g; ctx.beginPath();
+      for (let x = -10; x <= W + 10; x += 14) x === -10 ? ctx.moveTo(x, top(x)) : ctx.lineTo(x, top(x));
+      for (let x = W + 10; x >= -10; x -= 14) ctx.lineTo(x, top(x) + 40 + Math.sin(x * .013 + t * 1.1 + b) * 12);
+      ctx.closePath(); ctx.fill();
+    });
+    const cyc = t % 5, n = Math.floor(t / 5);
+    if (cyc < .7) {
+      const p = cyc / .7, x0 = W * (.55 + (n * .37 % .4)), y0 = 18 + (n * 23 % 40), x = x0 - p * 260, y = y0 + p * 90;
+      const g = ctx.createLinearGradient(x, y, x + 70, y - 24); g.addColorStop(0, `rgba(255,255,255,${.9 * (1 - p)})`); g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.strokeStyle = g; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 70, y - 24); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = "source-over";
+  }
+  // clouds
+  const cloud = w.name === "day" ? (dark ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.85)") : w.cloud;
+  if (cloud) {
+    ctx.fillStyle = cloud;
+    clouds.forEach(c => { ctx.beginPath(); ctx.ellipse(c.x, c.y, 34 * c.s, 13 * c.s, 0, 0, Math.PI * 2); ctx.ellipse(c.x + 22 * c.s, c.y - 7 * c.s, 22 * c.s, 12 * c.s, 0, 0, Math.PI * 2); ctx.fill(); });
+  }
+  // sea
+  const sea = ctx.createLinearGradient(0, ground - 4, 0, H);
+  const sc = w.sea || (dark ? ["rgba(56,189,248,.30)", "rgba(14,116,144,.45)"] : ["rgba(56,189,248,.32)", "rgba(2,132,199,.42)"]);
+  sea.addColorStop(0, sc[0]); sea.addColorStop(1, sc[1]);
+  waterPath(0, 1); ctx.lineTo(W + 10, H + 2); ctx.lineTo(-10, H + 2); ctx.closePath(); ctx.fillStyle = sea; ctx.fill();
+  // light on the water: sun / moon reflection, or glowing plankton
+  if (w.name === "sunset" || w.name === "night") {
+    const rx = w.name === "sunset" ? W * .7 : W * .8;
+    ctx.strokeStyle = w.name === "sunset" ? "rgba(255,226,160,.8)" : "rgba(226,232,255,.6)"; ctx.lineWidth = 2;
+    for (let i = 0; i < 5; i++) {
+      const len = (34 - i * 5) * (.65 + .35 * Math.sin(t * 3 + i * 1.7)), y = ground + 7 + i * 5;
+      ctx.beginPath(); ctx.moveTo(rx - len, y); ctx.lineTo(rx + len, y); ctx.stroke();
+    }
+  }
+  if (w.glow) {
+    ctx.fillStyle = `rgb(${w.glow})`;
+    for (let i = 0; i < 18; i++) {
+      const x = ((i * 131 - gm.dist) % (W + 40) + W + 40) % (W + 40) - 20, y = ground + 6 + (i % 3) * 7 + wave(x) * .6;
+      ctx.globalAlpha = a * (.25 + .6 * Math.abs(Math.sin(t * 2.4 + i)));
+      ctx.beginPath(); ctx.arc(x, y, 1.4 + (i % 2), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = a;
+  }
+  ctx.lineJoin = "round"; ctx.strokeStyle = w.line || (dark ? "#7DD3FC" : "#0EA5E9"); ctx.lineWidth = 2.2; waterPath(0, 1); ctx.stroke();
+  ctx.strokeStyle = w.foam || (dark ? "rgba(186,230,253,.35)" : "rgba(255,255,255,.75)"); ctx.lineWidth = 1.5;
+  ctx.setLineDash([18, 22]); ctx.lineDashOffset = gm.dist % 40; waterPath(11, .7); ctx.stroke();
+  ctx.setLineDash([8, 26]); ctx.lineDashOffset = (gm.dist * .6) % 34; ctx.globalAlpha = a * .7; waterPath(22, .5); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
+}
+
 /** v3+ glow around the whale. Drawn BEFORE the items so it never tints bugs/ticks that pass close by. */
 function drawAura(ctx, x, y, t, v) {
   if (v < 2) return;
@@ -150,6 +258,7 @@ export default function ShipIt() {
     const io = new IntersectionObserver(es => { visible.current = es[0].isIntersecting; }, { threshold: .2 });
     io.observe(cv);
     const clouds = Array.from({ length: 6 }, (_, i) => ({ x: i * 180 + Math.random() * 80, y: 20 + Math.random() * 70, s: .5 + Math.random() * .7 }));
+    const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * .72, r: .5 + Math.random() * 1.2, ph: Math.random() * 6.28 }));
     let uiTick = 0, lastPhase = "", drawnStill = null, confetti = [];
     // cache size and theme instead of querying layout / media every frame (keeps 120 Hz screens at 120 fps)
     let r = cv.getBoundingClientRect();
@@ -195,26 +304,17 @@ export default function ShipIt() {
       ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
       const sh = !still && gm.shake > 0 ? (Math.random() - .5) * 8 * gm.shake * 4 : 0;
       ctx.translate(sh, 0);
-      const sky = ctx.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, mood[0]); sky.addColorStop(1, mood[1]);
-      ctx.fillStyle = sky; ctx.fillRect(-10, 0, W + 20, H);
-      // parallax clouds (little server racks / cloud puffs)
-      ctx.fillStyle = dark ? "rgba(255,255,255,.07)" : "rgba(255,255,255,.85)";
+      // ---- the world: each version is a new, more dramatic place; it crossfades in on level-up ----
+      const wave = (x, o = 0) => Math.sin((x + gm.dist + o) * .035 + gm.t * 2.2) * 2.6 + Math.sin((x + gm.dist * .7 + o) * .012 - gm.t * 1.3) * 1.8;
+      const waterPath = (off, amp) => { ctx.beginPath(); for (let x = -10; x <= W + 10; x += 6) { const yy = ground + off + wave(x, off * 40) * amp; x === -10 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); } };
       clouds.forEach(c => {
         c.x -= (gm.phase === "play" ? gm.speed : 60) * dt * 0.15 * c.s;
         if (c.x < -120) { c.x = W + Math.random() * 100; c.y = 20 + Math.random() * 70; }
-        ctx.beginPath(); ctx.ellipse(c.x, c.y, 34 * c.s, 13 * c.s, 0, 0, Math.PI * 2); ctx.ellipse(c.x + 22 * c.s, c.y - 7 * c.s, 22 * c.s, 12 * c.s, 0, 0, Math.PI * 2); ctx.fill();
       });
-      // ground: gently rolling water that scrolls with the run (visual only; the hitbox ground stays flat)
-      const wave = (x, o = 0) => Math.sin((x + gm.dist + o) * .035 + gm.t * 2.2) * 2.6 + Math.sin((x + gm.dist * .7 + o) * .012 - gm.t * 1.3) * 1.8;
-      const waterPath = (off, amp) => { ctx.beginPath(); for (let x = -10; x <= W + 10; x += 6) { const yy = ground + off + wave(x, off * 40) * amp; x === -10 ? ctx.moveTo(x, yy) : ctx.lineTo(x, yy); } };
-      const sea = ctx.createLinearGradient(0, ground - 4, 0, H);
-      sea.addColorStop(0, dark ? "rgba(56,189,248,.30)" : "rgba(56,189,248,.32)"); sea.addColorStop(1, dark ? "rgba(14,116,144,.45)" : "rgba(2,132,199,.42)");
-      waterPath(0, 1); ctx.lineTo(W + 10, H + 2); ctx.lineTo(-10, H + 2); ctx.closePath(); ctx.fillStyle = sea; ctx.fill();
-      ctx.lineJoin = "round"; ctx.strokeStyle = dark ? "#7DD3FC" : "#0EA5E9"; ctx.lineWidth = 2.2; waterPath(0, 1); ctx.stroke();
-      ctx.strokeStyle = dark ? "rgba(186,230,253,.35)" : "rgba(255,255,255,.75)"; ctx.lineWidth = 1.5;
-      ctx.setLineDash([18, 22]); ctx.lineDashOffset = gm.dist % 40; waterPath(11, .7); ctx.stroke();
-      ctx.setLineDash([8, 26]); ctx.lineDashOffset = (gm.dist * .6) % 34; ctx.globalAlpha = .7; waterPath(22, .5); ctx.stroke();
-      ctx.setLineDash([]); ctx.globalAlpha = 1;
+      const vNow = Math.min(gm.version || 0, WORLDS.length - 1), vPrev = Math.min(Math.max(0, (gm.version || 0) - 1), WORLDS.length - 1);
+      const fade = gm.levelUp > 0 && vNow !== vPrev ? Math.min(1, (3 - gm.levelUp) / 1.6) : 1;
+      if (fade < 1) drawWorld(ctx, vPrev, 1, { W, H, ground, gm, dark, mood, clouds, stars, wave, waterPath });
+      drawWorld(ctx, vNow, fade, { W, H, ground, gm, dark, mood, clouds, stars, wave, waterPath });
       // items
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       const wy = ground - gm.y + (gm.y < 1 ? wave(WHALE.x + 34) * .8 : 0);   // bob on the waves while swimming
@@ -276,7 +376,7 @@ export default function ShipIt() {
           if (gm.banner.sub) { ctx.fillStyle = "#E2E8F0"; ctx.font = "600 11px system-ui, sans-serif"; ctx.fillText(gm.banner.sub, 0, 20); }
           ctx.restore();
         } else {
-          ctx.fillStyle = mood[2]; ctx.font = "800 22px system-ui, sans-serif";
+          ctx.fillStyle = (gm.version || 0) >= 1 ? "#FFF7E6" : mood[2]; ctx.font = "800 22px system-ui, sans-serif";
           ctx.fillText(`${gm.banner.text.toUpperCase()} stage`, W / 2, 34);
         }
         ctx.globalAlpha = 1;

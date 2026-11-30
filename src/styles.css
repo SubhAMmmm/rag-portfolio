@@ -1046,9 +1046,51 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 @media (max-width:600px){.lc-mail span{max-width:11rem}}
 
 /* ===== mode tabs (game / sandbox) ===== */
-.mode-tabs{display:inline-flex;gap:4px;padding:4px;margin:0 0 1rem;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
-.mode-tabs button{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-size:.9rem;font-weight:650;padding:.45rem 1rem;border:none;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;transition:background .2s,color .2s}
-.mode-tabs button.on{background:var(--ink);color:var(--bg)}
+.mode-tabs{position:relative;display:inline-flex;gap:4px;padding:4px;margin:0 0 1rem;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.mode-tabs button{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-size:.9rem;font-weight:650;padding:.45rem 1rem;border:none;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;transition:color .3s}
+.mode-tabs button{position:relative;z-index:1}
+.mode-tabs button.on{color:#fff}
+.mode-ind{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;transition:transform .55s cubic-bezier(.34,1.45,.5,1),width .55s cubic-bezier(.34,1.45,.5,1),background-color .4s,box-shadow .4s}
+.mode-ind.sandbox{background:linear-gradient(135deg,#F97316,#DC2626);box-shadow:0 6px 16px -6px rgba(220,38,38,.6)}
+.mode-ind.game{background:linear-gradient(135deg,#2496ED,#7C3AED);box-shadow:0 6px 16px -6px rgba(36,150,237,.6)}
+.tab-ico{display:inline-block}
+.mode-tabs button.on .tab-ico{animation:tab-pop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tab-pop{0%{transform:scale(.6) rotate(-20deg)}60%{transform:scale(1.3) rotate(8deg)}100%{transform:none}}
+.mode-tabs button.on .tab-tag{background:#fff;color:#7C3AED}
+.mode-stage{position:relative}
+.mode-stage.moving{overflow:hidden;border-radius:22px;transition:height .32s cubic-bezier(.65,0,.35,1)}
+/* shipping-container doors */
+.doors{position:absolute;inset:0;z-index:5;display:flex;pointer-events:none}
+.doors.game{--dc:#2496ED;--dc2:#1A78C2;--dc3:#5DB4F5}
+.doors.sandbox{--dc:#EA580C;--dc2:#B8440A;--dc3:#FB923C}
+.door{position:relative;flex:1;height:100%;background:
+  linear-gradient(180deg,rgba(255,255,255,.18),transparent 12%,transparent 88%,rgba(0,0,0,.18)),
+  repeating-linear-gradient(90deg,var(--dc) 0 16px,var(--dc3) 16px 18px,var(--dc) 18px 26px,var(--dc2) 26px 30px);
+  box-shadow:inset 0 0 0 3px rgba(0,0,0,.18)}
+.door.l{border-radius:22px 0 0 22px;box-shadow:inset 0 0 0 3px rgba(0,0,0,.18),inset -2px 0 0 rgba(0,0,0,.35)}
+.door.r{border-radius:0 22px 22px 0}
+/* locking bars + handles */
+.door i{position:absolute;top:6%;bottom:6%;width:5px;border-radius:3px;background:linear-gradient(90deg,#E5E7EB,#9CA3AF);box-shadow:22px 0 0 0 #C9CDD3}
+.door.l i{right:42px}
+.door.r i{left:20px}
+.door i::after{content:"";position:absolute;top:50%;left:-6px;width:17px;height:8px;border-radius:3px;background:#D1D5DB;box-shadow:22px 0 0 #D1D5DB,0 2px 0 rgba(0,0,0,.25)}
+.doors.closing .door.l{animation:door-in-l .32s cubic-bezier(.7,0,.25,1) both}
+.doors.closing .door.r{animation:door-in-r .32s cubic-bezier(.7,0,.25,1) both}
+.doors.closed .door{animation:door-thud .2s ease-out}
+.doors.opening .door.l{animation:door-in-l .44s cubic-bezier(.6,0,.3,1) reverse both}
+.doors.opening .door.r{animation:door-in-r .44s cubic-bezier(.6,0,.3,1) reverse both}
+@keyframes door-in-l{from{transform:translateX(-101%)}to{transform:none}}
+@keyframes door-in-r{from{transform:translateX(101%)}to{transform:none}}
+@keyframes door-thud{40%{transform:scaleY(.985)}}
+/* the stamp on the closed doors */
+.door-stamp{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.7rem 1.2rem .6rem;border:3px solid #fff;border-radius:14px;color:#fff;background:rgba(15,23,42,.82);box-shadow:0 10px 30px -8px rgba(0,0,0,.5);z-index:1;transform:translate(-50%,-50%) scale(.3) rotate(-8deg);opacity:0}
+.door-stamp span{font-size:2rem;line-height:1}
+.door-stamp b{font:800 .8rem/1 var(--mono,ui-monospace,monospace);letter-spacing:.12em;text-transform:uppercase}
+.doors.closed .door-stamp{animation:stamp-in .3s cubic-bezier(.3,1.7,.5,1) forwards}
+.doors.opening .door-stamp{opacity:1;transform:translate(-50%,-50%) rotate(-5deg);animation:stamp-out .18s ease-in forwards}
+@keyframes stamp-in{to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-5deg)}}
+@keyframes stamp-out{to{opacity:0;transform:translate(-50%,-50%) scale(1.15) rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){.mode-ind,.mode-stage.moving{transition:none}.mode-tabs button.on .tab-ico{animation:none}.doors{display:none}}
 .tab-tag{font:700 .6rem var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:.1rem .4rem;border-radius:999px;background:linear-gradient(90deg,#7C3AED,#EC4899);color:#fff}
 
 /* ===== Ship It! runner ===== */
