@@ -144,28 +144,43 @@ img,svg{max-width:100%}
 .theme-btn{border:1px solid var(--line);background:transparent;color:var(--ink);width:38px;height:38px;border-radius:50%;cursor:pointer;display:grid;place-items:center}
 .theme-btn svg{width:18px;height:18px}
 .theme-btn{transition:border-color .25s,transform .25s}
-.theme-btn:hover,.theme-btn:focus-visible{border-color:var(--gold);transform:rotate(-12deg)}
+.theme-btn:focus-visible{border-color:var(--gold);transform:rotate(-12deg)}
 .tb-core{fill:transparent;transform-box:view-box;transform-origin:12px 12px;transition:transform .55s cubic-bezier(.3,1.4,.5,1),fill .35s}
 .tb-rays{transform-box:view-box;transform-origin:12px 12px;transition:transform .55s cubic-bezier(.5,0,.3,1),opacity .35s}
 .tb-bite{transition:transform .55s cubic-bezier(.5,0,.25,1)}
 /* light: hover previews the moon (rays spin away, a shadow bites the sun) */
-.theme-btn:hover .tb-rays,.theme-btn:focus-visible .tb-rays{transform:rotate(90deg) scale(.4);opacity:0}
-.theme-btn:hover .tb-core,.theme-btn:focus-visible .tb-core{transform:scale(1.55);fill:currentColor}
-.theme-btn:hover .tb-bite,.theme-btn:focus-visible .tb-bite{transform:translate(-8.5px,8.5px)}
+.theme-btn:focus-visible .tb-rays{transform:rotate(90deg) scale(.4);opacity:0}
+.theme-btn:focus-visible .tb-core{transform:scale(1.55);fill:currentColor}
+.theme-btn:focus-visible .tb-bite{transform:translate(-8.5px,8.5px)}
 /* dark: rest shows the moon, hover brings the sun back out */
 :root[data-theme="dark"] .tb-rays{transform:rotate(90deg) scale(.4);opacity:0}
 :root[data-theme="dark"] .tb-core{transform:scale(1.55);fill:currentColor}
 :root[data-theme="dark"] .tb-bite{transform:translate(-8.5px,8.5px)}
-:root[data-theme="dark"] .theme-btn:hover .tb-rays,:root[data-theme="dark"] .theme-btn:focus-visible .tb-rays{transform:none;opacity:1}
-:root[data-theme="dark"] .theme-btn:hover .tb-core,:root[data-theme="dark"] .theme-btn:focus-visible .tb-core{transform:none;fill:transparent}
-:root[data-theme="dark"] .theme-btn:hover .tb-bite,:root[data-theme="dark"] .theme-btn:focus-visible .tb-bite{transform:none}
+:root[data-theme="dark"] .theme-btn:focus-visible .tb-rays{transform:none;opacity:1}
+:root[data-theme="dark"] .theme-btn:focus-visible .tb-core{transform:none;fill:transparent}
+:root[data-theme="dark"] .theme-btn:focus-visible .tb-bite{transform:none}
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]) .tb-rays{transform:rotate(90deg) scale(.4);opacity:0}
   :root:not([data-theme="light"]) .tb-core{transform:scale(1.55);fill:currentColor}
   :root:not([data-theme="light"]) .tb-bite{transform:translate(-8.5px,8.5px)}
-  :root:not([data-theme="light"]) .theme-btn:hover .tb-rays,:root:not([data-theme="light"]) .theme-btn:focus-visible .tb-rays{transform:none;opacity:1}
-  :root:not([data-theme="light"]) .theme-btn:hover .tb-core,:root:not([data-theme="light"]) .theme-btn:focus-visible .tb-core{transform:none;fill:transparent}
-  :root:not([data-theme="light"]) .theme-btn:hover .tb-bite,:root:not([data-theme="light"]) .theme-btn:focus-visible .tb-bite{transform:none}
+  :root:not([data-theme="light"]) .theme-btn:focus-visible .tb-rays{transform:none;opacity:1}
+  :root:not([data-theme="light"]) .theme-btn:focus-visible .tb-core{transform:none;fill:transparent}
+  :root:not([data-theme="light"]) .theme-btn:focus-visible .tb-bite{transform:none}
+}
+/* hover previews only where a real pointer hovers; on touch screens a tap leaves :hover stuck and would show the wrong icon */
+@media (hover:hover){
+  .theme-btn:hover{border-color:var(--gold);transform:rotate(-12deg)}
+  .theme-btn:hover .tb-rays{transform:rotate(90deg) scale(.4);opacity:0}
+  .theme-btn:hover .tb-core{transform:scale(1.55);fill:currentColor}
+  .theme-btn:hover .tb-bite{transform:translate(-8.5px,8.5px)}
+  :root[data-theme="dark"] .theme-btn:hover .tb-rays{transform:none;opacity:1}
+  :root[data-theme="dark"] .theme-btn:hover .tb-core{transform:none;fill:transparent}
+  :root[data-theme="dark"] .theme-btn:hover .tb-bite{transform:none}
+}
+@media (hover:hover) and (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .theme-btn:hover .tb-rays{transform:none;opacity:1}
+  :root:not([data-theme="light"]) .theme-btn:hover .tb-core{transform:none;fill:transparent}
+  :root:not([data-theme="light"]) .theme-btn:hover .tb-bite{transform:none}
 }
 @media (prefers-reduced-motion: reduce){.term-nav:hover .tn-gt,.term-nav:hover .tn-cur,.term-nav:hover .tn-type,.kbd-btn:hover .keycap{animation:none}.theme-btn,.tb-core,.tb-rays,.tb-bite{transition:none}}
 @media (max-width:640px){.nav ul{gap:0}.nav ul li.hide-sm{display:none}}
