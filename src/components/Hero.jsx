@@ -24,7 +24,7 @@ export default function Hero() {
               <span className="roll-txt" aria-hidden="true"><span>Ask my resume anything</span><span>It answers in seconds →</span></span>
             </a>
             <a className="btn btn-ghost roll" href="#prod" aria-label="Enter the Chaos Lab">
-              <span className="roll-txt" aria-hidden="true"><span>🧪 Enter the Chaos Lab</span><span>🏋️ Stress-test my stack</span></span>
+              <span className="roll-txt" aria-hidden="true"><span>🧪 Enter the Chaos Lab</span><span>🎯 Take your best shot</span></span>
             </a>
           </div>
           <HeroTiles />
