@@ -17,6 +17,35 @@ const DARK_MOODS = [
   ["#2E1020", "#3D1529", "#F472B6"], ["#0A2236", "#0F2F49", "#38BDF8"], ["#16260C", "#1F3412", "#A3E635"], ["#2B2208", "#3A2E0C", "#FACC15"]
 ];
 
+/** v3+ glow around the whale. Drawn BEFORE the items so it never tints bugs/ticks that pass close by. */
+function drawAura(ctx, x, y, t, v) {
+  if (v < 2) return;
+  const aura = ctx.createRadialGradient(x + 34, y - 14, 8, x + 34, y - 14, 52);
+  aura.addColorStop(0, `rgba(${v >= 3 ? "250,204,21" : "56,189,248"},${.28 + .12 * Math.sin(t * 6)})`); aura.addColorStop(1, "rgba(56,189,248,0)");
+  ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(x + 34, y - 14, 52, 0, Math.PI * 2); ctx.fill();
+}
+
+/** Emoji are slow to rasterise with fillText every frame; render each one once to an offscreen canvas and blit it. */
+const spriteCache = new Map();
+function emojiSprite(icon, px, scale) {
+  const key = icon + "|" + px + "|" + scale;
+  let c = spriteCache.get(key);
+  if (!c) {
+    const pad = Math.ceil(px * .25), size = Math.ceil((px + pad * 2) * scale);
+    c = document.createElement("canvas"); c.width = c.height = size;
+    const x = c.getContext("2d"); x.scale(scale, scale);
+    x.font = `${px}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`; x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(icon, px / 2 + pad, px / 2 + pad);
+    c.css = px + pad * 2;
+    spriteCache.set(key, c);
+  }
+  return c;
+}
+function drawEmoji(ctx, icon, px, cx, cy, scale) {
+  const c = emojiSprite(icon, px, scale);
+  ctx.drawImage(c, cx - c.css / 2, cy - c.css / 2, c.css, c.css);
+}
+
 /** The Docker-style whale (my own drawing) with `n` containers on its back. Origin: bottom-left of the body.
     It upgrades with each version: v2 gold containers + version flag, v3 glowing aura + speed trail, v4+ crown + rainbow cargo. */
 const RAINBOW = ["#EF4444", "#F59E0B", "#22C55E", "#3B82F6", "#A855F7", "#EC4899"];
@@ -26,9 +55,6 @@ function drawWhale(ctx, x, y, n, t, tint, v = 0) {
   if (v >= 2) {
     ctx.strokeStyle = "rgba(36,150,237,.35)"; ctx.lineWidth = 2; ctx.lineCap = "round";
     for (let i = 0; i < 4; i++) { const yy = -26 + i * 8, len = 18 + 10 * Math.sin(t * 14 + i * 1.7); ctx.beginPath(); ctx.moveTo(-6, yy); ctx.lineTo(-6 - len, yy); ctx.stroke(); }
-    const aura = ctx.createRadialGradient(34, -14, 8, 34, -14, 52);
-    aura.addColorStop(0, `rgba(${v >= 3 ? "250,204,21" : "56,189,248"},${.28 + .12 * Math.sin(t * 6)})`); aura.addColorStop(1, "rgba(56,189,248,0)");
-    ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(34, -14, 52, 0, Math.PI * 2); ctx.fill();
   }
   // body (gets a subtle metallic sheen from v2)
   if (v >= 1) { const gr = ctx.createLinearGradient(0, -31, 0, 6); gr.addColorStop(0, "#5FB8FF"); gr.addColorStop(1, tint); ctx.fillStyle = gr; } else ctx.fillStyle = tint;
@@ -125,12 +151,23 @@ export default function ShipIt() {
     io.observe(cv);
     const clouds = Array.from({ length: 6 }, (_, i) => ({ x: i * 180 + Math.random() * 80, y: 20 + Math.random() * 70, s: .5 + Math.random() * .7 }));
     let uiTick = 0, lastPhase = "", drawnStill = null, confetti = [];
+    // cache size and theme instead of querying layout / media every frame (keeps 120 Hz screens at 120 fps)
+    let r = cv.getBoundingClientRect();
+    const ro = new ResizeObserver(() => { r = cv.getBoundingClientRect(); drawnStill = null; });
+    ro.observe(cv);
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const readDark = () => document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && mq.matches);
+    let dark = readDark();
+    const onTheme = () => { dark = readDark(); drawnStill = null; };
+    mq.addEventListener("change", onTheme);
+    const mo = new MutationObserver(onTheme);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 
     const frame = now => {
       raf.current = requestAnimationFrame(frame);
       const dt = last.current ? (now - last.current) / 1000 : 0; last.current = now;
       if (!visible.current || document.hidden) return;
-      const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      const dpr = Math.min(2, devicePixelRatio || 1);
       if (!r.width) return;
       // small screens draw the world zoomed out (same game, more of it visible); W/H are world units from here on
       const k = Math.max(.72, Math.min(1, r.width / 700)), W = r.width / k, H = r.height / k;
@@ -153,7 +190,6 @@ export default function ShipIt() {
         }
       }
       // ---- draw ----
-      const dark = document.documentElement.dataset.theme === "dark" || (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
       const mood = (dark ? DARK_MOODS : MOODS)[gm.stage % STAGES.length];
       const ground = H - 34;
       ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
@@ -181,18 +217,27 @@ export default function ShipIt() {
       ctx.setLineDash([]); ctx.globalAlpha = 1;
       // items
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      const wy = ground - gm.y + (gm.y < 1 ? wave(WHALE.x + 34) * .8 : 0);   // bob on the waves while swimming
+      drawAura(ctx, WHALE.x, wy - 6, gm.t, gm.version || 0);
+      const sc = dpr * k;
       gm.items.forEach(it => {
         const cx = it.x + it.w / 2, cy = ground - it.y - it.h / 2;
-        if (it.hit) ctx.globalAlpha = .35;
+        let knocked = false;
+        if (it.hit) {
+          // knocked off the pipeline: flies up and spins out, keeping its colours
+          const age = gm.t - (it.hitAt ?? gm.t);
+          if (age > .45) return;
+          knocked = true; ctx.save();
+          ctx.translate(cx, cy); ctx.rotate(age * 9); ctx.translate(-cx, -cy - age * 260);
+          ctx.globalAlpha = 1 - age / .45;
+        }
         if (it.kind === "test") { ctx.fillStyle = dark ? "#3a1620" : "#FEE2E2"; ctx.strokeStyle = "#DC2626"; ctx.lineWidth = 2; roundRect(ctx, it.x, ground - it.h, it.w, it.h, 6); ctx.fill(); ctx.stroke(); }
-        if (it.kind === "skull") { if (!it.hit) drawSkull(ctx, cx, cy, it.w / 2, gm.t); ctx.globalAlpha = 1; return; }
-        if (it.kind === "wall") { drawWall(ctx, it.x, ground - it.h, it.w, it.h, dark); ctx.globalAlpha = 1; return; }
-        ctx.font = `${Math.round(it.h * (it.kind === "test" ? .5 : .95))}px system-ui, "Apple Color Emoji", "Segoe UI Emoji", sans-serif`;
-        ctx.fillText(it.icon, cx, it.kind === "test" ? ground - it.h * .55 : cy + (it.bad ? 0 : Math.sin(gm.t * 5 + it.x * .02) * 3));
-        ctx.globalAlpha = 1;
+        if (it.kind === "skull") drawSkull(ctx, cx, cy, it.w / 2, gm.t);
+        else if (it.kind === "wall") drawWall(ctx, it.x, ground - it.h, it.w, it.h, dark);
+        else drawEmoji(ctx, it.icon, Math.round(it.h * (it.kind === "test" ? .5 : .95)), cx, it.kind === "test" ? ground - it.h * .55 : cy + (it.bad ? 0 : Math.sin(gm.t * 5 + it.x * .02) * 3), sc);
+        if (knocked) ctx.restore();
       });
       // whale (+ shield bubble, blink while invulnerable)
-      const wy = ground - gm.y + (gm.y < 1 ? wave(WHALE.x + 34) * .8 : 0);   // bob on the waves while swimming
       if (!(gm.invuln > 0 && Math.floor(gm.t * 12) % 2)) {
         if (gm.shield > 0) { ctx.strokeStyle = "#22C55E"; ctx.lineWidth = 3; ctx.globalAlpha = .55 + .3 * Math.sin(gm.t * 10); ctx.beginPath(); ctx.arc(WHALE.x + 34, wy - 18, 46, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; }
         const tilt = gm.phase === "play" ? Math.max(-.35, Math.min(.25, -gm.vy / 2400)) : 0;
@@ -243,7 +288,7 @@ export default function ShipIt() {
       }
     };
     raf.current = requestAnimationFrame(frame);
-    return () => { cancelAnimationFrame(raf.current); io.disconnect(); };
+    return () => { cancelAnimationFrame(raf.current); io.disconnect(); ro.disconnect(); mo.disconnect(); mq.removeEventListener("change", onTheme); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const stageName = STAGES[ui.stage % STAGES.length];
@@ -354,11 +399,12 @@ function drawSkull(ctx, cx, cy, r, t) {
   ctx.translate(cx, cy + Math.sin(t * 4 + cx * .01) * 3); ctx.rotate(Math.sin(t * 5 + cx * .03) * .12);
   const pulse = .5 + .5 * Math.sin(t * 8);
   // glow + badge
-  ctx.shadowColor = `rgba(239,68,68,${.6 + .3 * pulse})`; ctx.shadowBlur = 12 + 10 * pulse;
+  const gr = r + 8 + 8 * pulse, glow = ctx.createRadialGradient(0, 0, r * .8, 0, 0, gr);
+  glow.addColorStop(0, `rgba(239,68,68,${.55 + .3 * pulse})`); glow.addColorStop(1, "rgba(239,68,68,0)");
+  ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, gr, 0, Math.PI * 2); ctx.fill();
   const disc = ctx.createRadialGradient(-r * .3, -r * .35, r * .1, 0, 0, r);
   disc.addColorStop(0, "#F87171"); disc.addColorStop(.55, "#DC2626"); disc.addColorStop(1, "#7F1D1D");
   ctx.fillStyle = disc; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-  ctx.shadowBlur = 0;
   ctx.lineWidth = r * .1; ctx.strokeStyle = "#1F0A0A"; ctx.stroke();
   const s = r / 21;                                   // drawn on a 42 px grid, scaled to the badge
   ctx.scale(s, s);
