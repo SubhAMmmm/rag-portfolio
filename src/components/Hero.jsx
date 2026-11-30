@@ -20,8 +20,14 @@ export default function Hero() {
           <p className="role">I build delivery pipelines, and the AI products that run through them.</p>
           <p className="intro">DevOps and GenAI engineer with 2+ years of shipping Azure and AWS infrastructure, CI/CD, and agentic RAG platforms used by Coca-Cola, VISA, and Johnson & Johnson.</p>
           <div className="hero-actions">
-            <a className="btn btn-solid" href="#ask">Ask my resume anything</a>
-            <a className="btn btn-ghost" href="#prod">🧪 Enter the Chaos Lab</a>
+            <a className="btn btn-solid hb-ask" href="#ask">
+              <span className="hb-label">Ask my resume anything</span>
+              <span className="hb-dots" aria-hidden="true"><i /><i /><i /></span>
+            </a>
+            <a className="btn btn-ghost hb-chaos" href="#prod">
+              <span className="hb-flask" aria-hidden="true">🧪<b /><b /><b /></span>
+              <span className="hb-glitch" data-text="Enter the Chaos Lab">Enter the Chaos Lab</span>
+            </a>
           </div>
           <HeroTiles />
         </div>
