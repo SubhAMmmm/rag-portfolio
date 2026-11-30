@@ -87,9 +87,9 @@ img,svg{max-width:100%}
   .nav.island .mark{margin-right:0}
 }
 /* phone: a ship's helm that turns as you scroll; tap it and the sections fan out like spoke ends */
-.helm-btn{display:inline-flex;align-items:center;gap:.4rem;height:34px;padding:0 .75rem 0 .2rem;border-radius:999px;border:0;font:inherit;font-size:.8rem;font-weight:650;cursor:pointer;color:var(--bg);background:var(--ink);overflow:hidden}
-.helm-ic{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--bg) 12%,transparent);transform:rotate(var(--rot));transition:transform .7s cubic-bezier(.3,1.25,.5,1)}
-.helm-ic svg{width:24px;height:24px;overflow:visible}
+.helm-btn{display:inline-flex;align-items:center;gap:.4rem;height:34px;padding:0 .7rem 0 4px;border-radius:999px;border:0;font:inherit;font-size:.8rem;font-weight:650;cursor:pointer;color:var(--bg);background:var(--ink);overflow:hidden}
+.helm-ic{display:grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--bg) 12%,transparent);transform:rotate(var(--rot));transition:transform .7s cubic-bezier(.3,1.25,.5,1)}
+.helm-ic svg{width:19px;height:19px;overflow:visible}
 .helm-ic .hs{stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .helm-ic .hk{fill:var(--gold)}
 .helm-ic .hr{fill:none;stroke:currentColor;stroke-width:2.2}
@@ -111,6 +111,24 @@ img,svg{max-width:100%}
 .nav-drop.open .helm-fan a{transform:translate(var(--x),var(--y)) scale(1) rotate(0);opacity:1;transition:transform .55s cubic-bezier(.3,1.5,.5,1),opacity .25s;transition-delay:calc(var(--n) * 55ms + 120ms)}
 .helm-fan a.on{background:var(--gold);border-color:var(--gold);color:var(--bg);box-shadow:0 0 0 4px color-mix(in srgb,var(--gold) 25%,transparent),0 10px 22px -10px rgba(10,14,40,.55)}
 .helm-fan a:active{scale:.94}
+/* constant-size helm button whatever the section name */
+.helm-btn{width:98px}
+.helm-btn .nd-label{flex:1;text-align:center;min-width:0}
+/* phone: only the floating pill gets compact; the normal bar stays as it is */
+@media (max-width:640px){
+  .nav.island .wrap{width:min(286px,100% - 1.5rem);height:40px;margin-top:6px;margin-bottom:6px;padding:0 .25rem 0 .85rem;gap:.35rem}
+  .nav.island .mark{font-size:1.15rem;margin-right:auto}
+  .nav.island .nav-drop{margin-left:0}
+  .nav.island .rib,.nav.island .term-nav,.nav.island .theme-btn{height:28px}
+  .nav.island .rib,.nav.island .theme-btn{width:28px}
+  .nav.island .term-nav{padding:0 .5rem;border-radius:8px;font-size:.74rem}
+  .nav.island .rib svg,.nav.island .theme-btn svg{width:14px;height:14px}
+  .nav.island .island-prog{left:1.1rem;right:1.1rem}
+  .helm-btn{height:28px;width:86px;font-size:.72rem;padding:0 .4rem 0 3px;gap:.15rem}
+  .helm-ic{width:22px;height:22px}
+  .helm-ic svg{width:16px;height:16px}
+  .helm-fan{left:14px;top:14px}
+}
 @media (prefers-reduced-motion: reduce){.nd-label{animation:none}.helm-ic,.helm-spokes line,.helm-fan a{transition:none!important}}
 @media (prefers-reduced-motion: reduce){.nav .wrap,.nav-blob,.mk-fold,.mk-dot{transition:none!important}.nav ul{transition:none!important}.nav-sheen,.nav-goo{animation:none!important}.nav-blob{translate:none!important}.nav-ink span.pull{translate:0 -50%!important}}
 .nav ul{display:flex;gap:.15rem;list-style:none;margin:0 0 0 auto;padding:0}
