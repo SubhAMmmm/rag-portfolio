@@ -1478,3 +1478,5 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .cur-spark{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#FDE047;box-shadow:0 0 6px #F97316;rotate:var(--a);animation:cur-spark .5s ease-out forwards}
 @keyframes cur-spark{from{transform:translateY(0) scale(1.2);opacity:1}to{transform:translateY(-26px) scale(.3);opacity:0}}
 @media (prefers-reduced-motion:reduce){.cur-flame{animation:none}.cur-burst{display:none}}
+/* phones: the terraform plan wraps instead of scrolling sideways */
+@media (max-width:640px){.tf-out{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;font-size:.72rem;line-height:1.6}}
