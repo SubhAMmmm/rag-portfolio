@@ -50,7 +50,12 @@ export default function Sky() {
   const isDay = elev > -4;
   const f = isDay ? (minutes - rise) / (set - rise) : (((minutes - set) + 1440) % 1440) / (((rise - set) + 1440) % 1440);
   const x = 80 + Math.max(-.08, Math.min(1.08, f)) * 840;
-  const y = isDay ? H - Math.max(-30, elev) / 90 * Math.min(560, H * 1.15) : 150 - Math.sin(Math.max(0, Math.min(1, f)) * Math.PI) * 100;
+  // tall phone layouts: the horizon sits far down behind the wheel, so the sun and the moon share one arc across
+  // the top of the sky (highest at noon / midnight) and are drawn a little larger; wide layouts keep the real horizon
+  const portrait = VH > 1000, R = portrait ? 1.5 : 1;
+  const arc = Math.sin(Math.max(0, Math.min(1, f)) * Math.PI);
+  const y = portrait ? 70 + (1 - arc) * 170 + (isDay && elev < 0 ? -elev * 12 : 0)
+    : isDay ? H - Math.max(-30, elev) / 90 * Math.min(560, H * 1.15) : 150 - arc * 100;
   const sunCol = mix("#FF8A3D", "#FFF4D6", Math.max(0, Math.min(1, elev / 25)));
 
   // shooting stars at night: catch one for a wish
@@ -75,12 +80,12 @@ export default function Sky() {
         <rect width="1000" height={H} fill="url(#skyG)" />
         <g opacity={night}>{STARS.map((s, i) => <circle key={i} cx={s.x} cy={s.fy * H * .85} r={s.r} className="star" style={{ animationDelay: s.d + "s" }} />)}</g>
         {isDay ? <>
-          <circle cx={x} cy={y} r="120" fill="url(#glow)" />
-          <circle cx={x} cy={y} r="22" fill={sunCol} />
+          <circle cx={x} cy={y} r={120 * R} fill="url(#glow)" />
+          <circle cx={x} cy={y} r={22 * R} fill={sunCol} />
         </> : <g opacity={Math.max(.3, night)}>
-          <circle cx={x} cy={y} r="70" fill="url(#glow)" opacity=".25" />
-          <circle cx={x} cy={y} r="17" fill="#F4F1E6" />
-          <circle cx={x + 7} cy={y - 4} r="15" fill={mix(zen, mid, .5)} />
+          <circle cx={x} cy={y} r={70 * R} fill="url(#glow)" opacity=".25" />
+          <mask id="moonCut"><rect x={x - 40 * R} y={y - 40 * R} width={80 * R} height={80 * R} fill="#fff" /><circle cx={x + 7 * R} cy={y - 4 * R} r={15 * R} fill="#000" /></mask>
+          <circle cx={x} cy={y} r={17 * R} fill="#F4F1E6" mask="url(#moonCut)" />
         </g>}
         <rect y={H} width="1000" height={VH - H} fill="url(#seaG)" />
         {isDay && y < H + 10 && <rect x={x - 26} y={H} width="52" height={VH - H} fill="url(#refl)" opacity={Math.max(0, Math.min(1, (elev + 4) / 10))} />}
