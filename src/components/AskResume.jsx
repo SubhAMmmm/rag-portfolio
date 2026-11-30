@@ -291,7 +291,7 @@ export default function AskResume() {
 
           <RagPipeline trace={trace} />
 
-          <div className="thread" ref={threadRef} onScroll={onThreadScroll} onWheel={pauseFollow} onTouchStart={pauseFollow} aria-live="polite">
+          <div className={"thread" + (turns.length ? "" : " idle")} ref={threadRef} onScroll={onThreadScroll} onWheel={pauseFollow} onTouchStart={pauseFollow} aria-live="polite">
             {!turns.length && <div className="thread-empty">
               <p>Ask about Subham’s projects, clients, skills, results, education, or how to reach him.</p>
               <div className="chips">{SUGGEST.map(s => <button key={s} type="button" className="chip" onClick={() => ask(s)}>{s}</button>)}

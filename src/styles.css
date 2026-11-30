@@ -836,6 +836,8 @@ body.xray .minis[data-component]::before{top:auto;bottom:calc(100% + 4px);left:0
 
 /* ask: fixed-height chat area that scrolls instead of growing */
 .thread{position:relative;height:clamp(220px,38vh,300px);max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;grid-auto-rows:max-content}
+/* before the first question nothing scrolls inside the chat, so page swipes pass straight through */
+.thread.idle{height:auto;min-height:clamp(220px,38vh,300px);overflow:visible;overscroll-behavior:auto}
 /* ask: follow-up suggestions (compact pills) */
 .followups{display:flex;align-items:center;gap:.6rem;padding:.6rem 1.1rem;border-top:1px solid var(--line);background:linear-gradient(90deg,var(--sea-soft),transparent 45%)}
 .fu-label{flex:none;display:inline-flex;align-items:center;gap:.4rem;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--sea)}
