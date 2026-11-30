@@ -30,6 +30,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 a{color:inherit}
 img,svg{max-width:100%}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4px}
+/* no grey box flash on tap (mobile); buttons press in instead */
+*{-webkit-tap-highlight-color:transparent}
+@media (hover:none){button:active,.btn:active,.rib:active,.chip:active{transform:scale(.96)}}
 .wrap{width:min(1180px,100% - 2.5rem);margin-inline:auto}
 
 .nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid transparent;transition:border-color .2s}
@@ -119,22 +122,22 @@ img,svg{max-width:100%}
 /* phone: only the floating pill gets compact; the normal bar stays as it is */
 @media (max-width:640px){
   .nav.island{height:64px;padding-top:0}
-  .nav.island .wrap{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:min(286px,100% - 1.5rem);height:40px;margin:0 auto;padding:0 .25rem 0 .85rem;gap:.35rem;--fy:-1;
+  .nav.island .wrap{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:min(318px,100% - 1.5rem);height:46px;margin:0 auto;padding:0 .3rem 0 1rem;gap:.45rem;--fy:-1;
     transition:none;animation:dock-up .6s cubic-bezier(.3,1.35,.5,1) both,nav-float 6s ease-in-out .6s infinite;
     box-shadow:0 2px 4px -2px rgba(10,14,40,.15),0 18px 36px -12px rgba(10,14,40,.5),0 34px 60px -30px rgba(10,14,40,.4),inset 0 1px 0 rgba(255,255,255,.35)}
   .nav.island .island-prog{display:none}
   .toast{bottom:calc(env(safe-area-inset-bottom,0px) + 72px)}
-  .nav.island .mark{font-size:1.15rem;margin-right:auto}
+  .nav.island .mark{font-size:1.25rem;margin-right:auto}
   .nav.island .nav-drop{margin-left:0}
-  .nav.island .rib,.nav.island .term-nav,.nav.island .theme-btn{height:28px}
-  .nav.island .rib,.nav.island .theme-btn{width:28px}
-  .nav.island .term-nav{padding:0 .5rem;border-radius:8px;font-size:.74rem}
-  .nav.island .rib svg,.nav.island .theme-btn svg{width:14px;height:14px}
+  .nav.island .rib,.nav.island .term-nav,.nav.island .theme-btn{height:33px}
+  .nav.island .rib,.nav.island .theme-btn{width:33px}
+  .nav.island .term-nav{padding:0 .6rem;border-radius:9px;font-size:.8rem}
+  .nav.island .rib svg,.nav.island .theme-btn svg{width:16px;height:16px}
   .nav.island .island-prog{left:1.1rem;right:1.1rem}
-  .helm-btn{height:28px;width:86px;font-size:.72rem;padding:0 .4rem 0 3px;gap:.15rem}
-  .helm-ic{width:22px;height:22px}
-  .helm-ic svg{width:16px;height:16px}
-  .helm-fan{left:14px;top:14px}
+  .helm-btn{height:33px;width:98px;font-size:.8rem;padding:0 .5rem 0 3px;gap:.2rem}
+  .helm-ic{width:27px;height:27px}
+  .helm-ic svg{width:19px;height:19px}
+  .helm-fan{left:16.5px;top:16.5px}
 }
 @media (prefers-reduced-motion: reduce){.nd-label{animation:none}.helm-ic,.helm-spokes line,.helm-fan a{transition:none!important}}
 @media (prefers-reduced-motion: reduce){.nav.island .wrap{animation:none!important}.nav .wrap,.nav-blob,.mk-fold,.mk-dot{transition:none!important}.nav ul{transition:none!important}.nav-sheen,.nav-goo{animation:none!important}.nav-blob{translate:none!important}.nav-ink span.pull{translate:0 -50%!important}}
