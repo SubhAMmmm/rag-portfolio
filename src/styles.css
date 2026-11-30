@@ -983,7 +983,7 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
   .rp-note{display:none}
   .rp-step.run .rp-node{transform:scale(1.08);box-shadow:0 0 0 4px var(--gold-soft)}
 }
-@media (max-width:380px){.rp-label{display:none}.rp-step.cur .rp-label{display:block}}
+@media (max-width:380px){.rp-label{display:none}.rp-step.rp-cur .rp-label{display:block}}
 @media (prefers-reduced-motion:reduce){.rp-rail i,.rp-node,.rp-node svg{transition:none}.rp-rail i::after,.rp-step.run .rp-node::after,.rp-step.done .rp-node,.rp-dot{animation:none!important}}
 
 /* pipeline: green ticks (light mint node, green check) */

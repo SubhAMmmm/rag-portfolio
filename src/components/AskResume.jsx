@@ -119,7 +119,7 @@ function RagPipeline({ trace }) {
       <div className="rp-rail" aria-hidden="true"><i style={{ width: `${fill * 100}%` }} className={failed >= 0 ? "bad" : ""} /></div>
       <ol className="rp-steps">
         {STEPS.map((name, i) => (
-          <li key={name} className={"rp-step " + (states[i] || "idle") + (i === cur ? " cur" : "")} aria-current={i === cur ? "step" : undefined}>
+          <li key={name} className={"rp-step " + (states[i] || "idle") + (i === cur ? " rp-cur" : "")} aria-current={i === cur ? "step" : undefined}>
             <span className="rp-node">
               <svg className="rp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={STEP_ICONS[i]} /></svg>
               <svg className="rp-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={states[i] === "fail" ? "M7 7l10 10M17 7 7 17" : "M5 12.5l4.5 4.5L19 7.5"} /></svg>
