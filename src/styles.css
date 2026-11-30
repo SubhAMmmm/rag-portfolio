@@ -113,73 +113,22 @@ img,svg{max-width:100%}
 @media (max-width:800px){.employer{position:static}}
 .employer h3{margin:0;font-size:1.35rem;line-height:1.2;font-weight:720}
 .employer p{margin:.35rem 0 0;color:var(--muted)}
-/* current role: a "live deployment" card with an animated gradient border */
-@property --now-a{syntax:"<angle>";inherits:false;initial-value:0deg}
-.now-card{position:relative;padding:1.25rem 1.25rem 1.1rem;border-radius:18px;background:
-  linear-gradient(var(--surface),var(--surface)) padding-box,
-  conic-gradient(from var(--now-a),var(--sea),var(--gold),#B86ADF,var(--sea)) border-box;
-  border:1.5px solid transparent;box-shadow:0 18px 40px -24px rgba(13,117,110,.55);animation:now-spin 6s linear infinite;
-  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
-.now-card:hover{transform:translateY(-3px);box-shadow:0 24px 50px -22px rgba(13,117,110,.7)}
-@keyframes now-spin{to{--now-a:360deg}}
-.now-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.9rem}
-.now-pill{display:inline-flex;align-items:center;gap:.45rem;padding:.28rem .65rem .28rem .55rem;border-radius:999px;background:var(--sea-soft);color:var(--sea);font-size:.74rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
-.now-pill i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--sea)}
-.now-pill i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--sea);animation:now-ping 1.6s cubic-bezier(0,0,.2,1) infinite}
+/* current role: a soft pill with a "live" ping, like a service that's up */
+.employer .now{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;padding:.32rem .75rem .32rem .6rem;border-radius:999px;background:var(--sea-soft);color:var(--sea);font-size:.85rem;font-weight:650;letter-spacing:.01em}
+.employer .now i{position:relative;width:8px;height:8px;border-radius:50%;background:var(--sea)}
+.employer .now i::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--sea);animation:now-ping 1.8s cubic-bezier(0,0,.2,1) infinite}
 @keyframes now-ping{75%,100%{transform:scale(2.6);opacity:0}}
-.now-up{font:600 .74rem/1 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted);padding:.3rem .5rem;border:1px dashed var(--line);border-radius:8px}
-.employer .now-card h3{font-size:1.25rem}
-.employer .now-title{margin:.3rem 0 0;color:var(--ink);font-weight:600;opacity:.85}
-.now-track{position:relative;height:6px;margin:1.1rem 0 .45rem;border-radius:99px;background:var(--line);overflow:hidden}
-.now-track span{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,var(--sea),var(--gold));transform-origin:left;animation:now-grow 1.4s cubic-bezier(.2,.8,.2,1) both}
-.now-track span::after{content:"";position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.65),transparent);animation:now-shine 2.4s ease-in-out infinite}
-@keyframes now-grow{from{transform:scaleX(0)}}
-@keyframes now-shine{from{left:-40%}to{left:110%}}
-.now-dates{display:flex;justify-content:space-between;font-size:.78rem;color:var(--muted)}
-.now-dates span:last-child{color:var(--sea);font-weight:700}
-.now-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:1rem 0 0;padding-top:.9rem;border-top:1px solid var(--line)}
-.now-stats div{min-width:0}
-.now-stats dt{font-size:1.35rem;font-weight:760;line-height:1;color:var(--ink)}
-.now-stats dd{margin:.25rem 0 0;font-size:.72rem;line-height:1.25;color:var(--muted)}
-@media (prefers-reduced-motion:reduce){.now-card,.now-pill i::after,.now-track span,.now-track span::after{animation:none}}
 
-/* hero buttons: "Ask my resume" fills with a flowing gradient and starts "typing"; "Chaos Lab" glitches with hazard tape */
-.hero .hb-ask,.hero .hb-chaos{position:relative;isolation:isolate;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s,color .25s,border-color .25s,background-color .25s}
-.hb-ask::before{content:"";position:absolute;inset:-2px;z-index:-1;background:linear-gradient(110deg,#F6C450,#F08A5D 30%,#E86AA8 55%,#8E7CF0 78%,#4FC4B9);background-size:250% 100%;clip-path:inset(0 100% 0 0 round 999px);transition:clip-path .55s cubic-bezier(.7,0,.2,1)}
-.hero .hb-ask:hover,.hero .hb-ask:focus-visible{color:#121A40;border-color:transparent;background:var(--ink);transform:translateY(-2px);box-shadow:0 12px 28px -10px rgba(232,106,168,.65),0 4px 12px -6px rgba(246,196,80,.6)}
-.hb-ask:hover::before,.hb-ask:focus-visible::before{clip-path:inset(0 0 0 0 round 999px);animation:hb-flow 3s linear infinite}
-@keyframes hb-flow{to{background-position:-250% 0}}
-.hb-dots{position:absolute;right:14px;bottom:calc(100% + 8px);display:flex;align-items:center;gap:3px;padding:.42rem .55rem;border-radius:12px 12px 12px 3px;background:var(--surface);color:var(--ink);box-shadow:0 6px 18px -8px rgba(18,26,64,.45);opacity:0;transform:translateY(6px) scale(.6);transform-origin:0 100%;transition:opacity .2s,transform .35s cubic-bezier(.3,1.6,.5,1);pointer-events:none}
-.hb-dots i{flex:none;width:5px;height:5px;border-radius:50%;background:currentColor}
-.hb-ask:hover .hb-dots,.hb-ask:focus-visible .hb-dots{opacity:1;transform:none}
-.hb-ask:hover .hb-dots i,.hb-ask:focus-visible .hb-dots i{animation:hb-type 1s ease-in-out infinite}
-.hb-dots i:nth-child(2){animation-delay:.15s!important}
-.hb-dots i:nth-child(3){animation-delay:.3s!important}
-@keyframes hb-type{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-3px);opacity:1}}
-
-.hero .hb-chaos:hover,.hero .hb-chaos:focus-visible{color:var(--ink);border-color:#F59E0B;transform:translateY(-2px) rotate(-1deg);box-shadow:0 0 0 3px rgba(245,158,11,.18),0 12px 26px -12px rgba(239,68,68,.6)}
-.hero .hb-chaos{overflow:hidden}
-.hb-chaos::before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(-45deg,rgba(245,158,11,.22) 0 9px,rgba(17,17,17,.06) 9px 18px);background-size:25.46px 25.46px;opacity:0;transition:opacity .25s}
-.hb-chaos:hover::before,.hb-chaos:focus-visible::before{opacity:1;animation:hb-tape .6s linear infinite}
-@keyframes hb-tape{to{background-position:25.46px 0}}
-.hb-flask{position:relative;display:inline-block;transform-origin:50% 90%}
-.hb-chaos:hover .hb-flask,.hb-chaos:focus-visible .hb-flask{animation:hb-shake .5s ease-in-out infinite}
-@keyframes hb-shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-16deg)}75%{transform:rotate(14deg)}}
-.hb-flask b{position:absolute;left:45%;top:10%;width:5px;height:5px;border-radius:50%;background:#4ADE80;box-shadow:0 0 6px #4ADE80;opacity:0;pointer-events:none}
-.hb-chaos:hover .hb-flask b,.hb-chaos:focus-visible .hb-flask b{animation:hb-bubble 1.1s ease-out infinite}
-.hb-flask b:nth-child(2){left:20%;width:4px;height:4px;animation-delay:.35s!important}
-.hb-flask b:nth-child(3){left:70%;width:3px;height:3px;animation-delay:.7s!important}
-@keyframes hb-bubble{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(4px,-26px) scale(1.2)}}
-.hb-glitch{position:relative;display:inline-block}
-.hb-glitch::before,.hb-glitch::after{content:attr(data-text);position:absolute;inset:0;opacity:0;pointer-events:none}
-.hb-chaos:hover .hb-glitch::before,.hb-chaos:focus-visible .hb-glitch::before{opacity:.85;color:#EF4444;animation:hb-glitch-a 1.6s steps(1) infinite}
-.hb-chaos:hover .hb-glitch::after,.hb-chaos:focus-visible .hb-glitch::after{opacity:.85;color:#22D3EE;animation:hb-glitch-b 1.6s steps(1) infinite}
-@keyframes hb-glitch-a{0%{clip-path:inset(0 0 70% 0);transform:translate(-2px,-1px)}10%{clip-path:inset(40% 0 30% 0);transform:translate(2px,0)}20%{clip-path:inset(80% 0 0 0);transform:translate(-1px,1px)}30%,100%{clip-path:inset(0 0 100% 0);transform:none}}
-@keyframes hb-glitch-b{0%{clip-path:inset(60% 0 10% 0);transform:translate(2px,1px)}10%{clip-path:inset(10% 0 60% 0);transform:translate(-2px,0)}20%{clip-path:inset(30% 0 40% 0);transform:translate(1px,-1px)}30%,100%{clip-path:inset(0 0 100% 0);transform:none}}
-@media (prefers-reduced-motion:reduce){
-  .hb-ask:hover::before,.hb-ask:hover .hb-dots i,.hb-chaos:hover::before,.hb-chaos:hover .hb-flask,.hb-chaos:hover .hb-flask b,.hb-chaos:hover .hb-glitch::before,.hb-chaos:hover .hb-glitch::after{animation:none}
-  .hero .hb-ask:hover,.hero .hb-chaos:hover{transform:none}
-}
+/* hero buttons: the label rolls up and a second line rolls in */
+.roll-txt{display:inline-grid;overflow:hidden;line-height:1.35}
+.roll-txt>span{grid-area:1/1;text-align:center;white-space:nowrap;transition:transform .4s cubic-bezier(.65,0,.35,1)}
+.roll-txt>span+span{transform:translateY(110%)}
+.roll:hover .roll-txt>span:first-child,.roll:focus-visible .roll-txt>span:first-child{transform:translateY(-110%)}
+.roll:hover .roll-txt>span+span,.roll:focus-visible .roll-txt>span+span{transform:none}
+.hero .roll{transition:background-color .3s,border-color .3s,color .3s}
+.hero .btn-solid.roll:hover{background:#F6C450;border-color:#F6C450;color:#1A2042}
+.hero .btn-ghost.roll:hover{border-color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.roll-txt>span{transition:none}.employer .now i::after{animation:none}}
 .releases{list-style:none;margin:0;padding:0;position:relative}
 .releases::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:2px;background:var(--line)}
 .release{position:relative;padding:0 0 3rem 3rem}
