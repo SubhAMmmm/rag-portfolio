@@ -130,7 +130,15 @@ img,svg{max-width:100%}
 .hero .btn-ghost.roll:hover{border-color:var(--gold)}
 .hero.is-dark .btn-solid.roll:hover{background:rgba(240,188,82,.12);border-color:#F0BC52;color:#F8D98E;box-shadow:0 0 0 4px rgba(240,188,82,.12),0 0 28px -4px rgba(240,188,82,.45)}
 .hero .btn-solid.roll{transition:background-color .3s,border-color .3s,color .3s,box-shadow .3s}
-@media (prefers-reduced-motion:reduce){.roll-txt>span{transition:none}.employer .now i::after{animation:none}}
+/* touch screens have no hover: the labels roll on their own, on a loop (the two buttons take turns) */
+@media (hover:none){
+  .roll-txt>span:first-child{animation:roll-a 6s cubic-bezier(.65,0,.35,1) infinite}
+  .roll-txt>span+span{animation:roll-b 6s cubic-bezier(.65,0,.35,1) infinite}
+  .hero-actions .roll+.roll .roll-txt>span{animation-delay:1.5s}
+}
+@keyframes roll-a{0%,40%{transform:none}48%,92%{transform:translateY(-110%)}92.01%{transform:translateY(110%)}100%{transform:none}}
+@keyframes roll-b{0%,40%{transform:translateY(110%)}48%,92%{transform:none}100%{transform:translateY(-110%)}}
+@media (prefers-reduced-motion:reduce){.roll-txt>span{transition:none;animation:none!important}.employer .now i::after{animation:none}}
 .releases{list-style:none;margin:0;padding:0;position:relative}
 .releases::before{content:"";position:absolute;left:9px;top:10px;bottom:10px;width:2px;background:var(--line)}
 .release{position:relative;padding:0 0 3rem 3rem}
