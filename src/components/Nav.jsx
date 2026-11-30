@@ -3,6 +3,8 @@ import { ResumeIconButton } from "./ResumeButton.jsx";
 import { bus } from "../lib/ui.jsx";
 
 const LINKS = [["work", "Work"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
+// phone helm menu: the four sections fan out below the wheel like spoke ends
+const FAN = [150, 113, 67, 30].map(a => [Math.round(Math.cos(a * Math.PI / 180) * 104), Math.round(Math.sin(a * Math.PI / 180) * 96) + 14]);
 const STEPS = [["top", "plan"], ["work", "build"], ["prod", "test"], ["ask", "release"], ["skills", "deploy"], ["contact", "monitor"]];
 
 export default function Nav() {
@@ -15,6 +17,8 @@ export default function Nav() {
   const [blob, setBlob] = useState(null);
   const [pos, setPos] = useState({});
   const [mx, setMx] = useState(0);
+  const [open, setOpen] = useState(false);   // phone: floating section dropdown
+  const dropRef = useRef(null), openY = useRef(0);
   const ulRef = useRef(null);
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   useEffect(() => {
@@ -27,10 +31,20 @@ export default function Nav() {
       setStage(st);
       let a = ""; for (const [id] of LINKS) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * .45) a = id; }
       setActive(a);
+      if (Math.abs(scrollY - openY.current) > 40) setOpen(false);
     };
     on(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
     return () => { removeEventListener("scroll", on); removeEventListener("resize", on); };
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const away = e => { if (dropRef.current && !dropRef.current.contains(e.target)) setOpen(false); };
+    const esc = e => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("pointerdown", away); addEventListener("keydown", esc);
+    return () => { document.removeEventListener("pointerdown", away); removeEventListener("keydown", esc); };
+  }, [open]);
+  const cur = LINKS.find(([id]) => id === active);
 
   // liquid blob: measure the target link; the leading edge moves first, the trailing edge catches up
   const target = hover || active;
@@ -75,6 +89,27 @@ export default function Nav() {
               ))}
             </li>
           </ul>
+          <div className={"nav-drop" + (open ? " open" : "")} ref={dropRef}>
+            <button type="button" className="helm-btn" aria-expanded={open} aria-haspopup="true" aria-label={"Jump to section" + (cur ? ", now on " + cur[1] : "")} onClick={() => { openY.current = scrollY; setOpen(o => !o); }}>
+              <span className="helm-ic" style={{ "--rot": (pct * 7.2 + (open ? 180 : 0)) + "deg" }} aria-hidden="true">
+                <svg viewBox="0 0 32 32">
+                  {[0, 45, 90, 135, 180, 225, 270, 315].map(d => <g key={d} transform={`rotate(${d} 16 16)`}><path className="hs" d="M16 16V3.6" /><circle className="hk" cx="16" cy="3" r="1.9" /></g>)}
+                  <circle className="hr" cx="16" cy="16" r="8.5" />
+                  <circle className="hh" cx="16" cy="16" r="3" />
+                </svg>
+              </span>
+              <span className="nd-label" key={cur ? cur[0] : "none"}>{cur ? cur[1] : "Sail"}</span>
+            </button>
+            <div className="helm-fan" role="menu">
+              <svg className="helm-spokes" aria-hidden="true" width="1" height="1">
+                {FAN.map(([x, y], i) => { const t = Math.max(.3, 36 / y); return <line key={i} x1={x * t} y1={y * t} x2={x * .76} y2={y * .76} style={{ "--n": i }} />; })}
+              </svg>
+              {LINKS.map(([id, label], i) => (
+                <a key={id} role="menuitem" href={"#" + id} className={active === id ? "on" : undefined} aria-current={active === id ? "location" : undefined}
+                  style={{ "--x": FAN[i][0] + "px", "--y": FAN[i][1] + "px", "--n": i }} onClick={() => setOpen(false)}>{label}</a>
+              ))}
+            </div>
+          </div>
           <ResumeIconButton />
           <button className="term-nav" onClick={() => bus.emit("term:open")} aria-label="Open terminal"><span aria-hidden="true"><i className="tn-gt">&gt;</i><i className="tn-cur">_</i></span><em><i className="tn-type">Terminal</i></em></button>
           <button className="kbd-btn" onClick={() => bus.emit("palette:open")} aria-label="Open command menu"><span>Commands</span> <kbd><i className="keycap keycap-mod">{isMac ? "⌘" : "Ctrl"}</i><i className="keycap keycap-k">K</i></kbd></button>
