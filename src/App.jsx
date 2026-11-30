@@ -35,7 +35,7 @@ function Effects() {
     let busy = false;
     const chaos = () => {
       if (busy) return; busy = true;
-      const pool = [...document.querySelectorAll(".release,.skill-row,.item,.stage,.section-head h2,.hero-actions .btn,.name span,.role,.wheel-controls,.console,.ship,.email-line,.tf,.sim")]
+      const pool = [...document.querySelectorAll(".release,.kc-node,.item,.stage,.section-head h2,.hero-actions .btn,.name span,.role,.wheel-controls,.console,.ship,.email-line,.tf,.sim")]
         .filter(el => { const r = el.getBoundingClientRect(); return r.bottom > 60 && r.top < innerHeight && r.width > 0; });
       const victims = pool.sort(() => Math.random() - .5).slice(0, Math.min(7, pool.length));
       if (!victims.length) { busy = false; return; }

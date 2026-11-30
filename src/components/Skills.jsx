@@ -2,6 +2,49 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SKILLS } from "../lib/data.js";
 import { bus, reduceMotion } from "../lib/ui.jsx";
 
+// list view: a Kubernetes cluster. each group is a node, each tool a pod that gets scheduled and turns Running
+const NODE = { "Azure": ["#2F7FE0", "azure"], "AWS": ["#E8890C", "aws"], "DevOps & CI/CD": ["#326CE5", "devops"], "GenAI & ML": ["#8B5CF6", "genai"], "Languages & data": ["#C99212", "lang"] };
+const ICON = {
+  azure: <path d="M7 18h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.5 4.5 0 0 0 7 18z" />,
+  aws: <><path d="M12 3l9 4.5-9 4.5-9-4.5z" /><path d="M3 12l9 4.5 9-4.5" /><path d="M3 16.5L12 21l9-4.5" /></>,
+  devops: <path d="M12 12c-2-2.7-3.6-4-5.5-4a4 4 0 0 0 0 8c1.9 0 3.5-1.3 5.5-4zm0 0c2 2.7 3.6 4 5.5 4a4 4 0 0 0 0-8c-1.9 0-3.5 1.3-5.5 4z" />,
+  genai: <><path d="M10 3.5l1.6 4.4L16 9.5l-4.4 1.6L10 15.5l-1.6-4.4L4 9.5l4.4-1.6z" /><path d="M17.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" /></>,
+  lang: <><path d="M8.5 7L3.5 12l5 5" /><path d="M15.5 7l5 5-5 5" /><path d="M13.5 4.5l-3 15" /></>,
+};
+const POD_COUNT = SKILLS.reduce((n, g) => n + g.items.length, 0);
+
+function Cluster({ enter }) {
+  let n = 0;
+  return (
+    <div className={"kc" + (enter ? " enter" : "")}>
+      <div className="kc-head">
+        <span className="kc-name"><span className="kc-helm" aria-hidden="true">☸</span> cluster/<b>subham-prod</b></span>
+        <span className="kc-stat"><i aria-hidden="true" />{SKILLS.length} nodes · {POD_COUNT} pods · all Running</span>
+      </div>
+      <div className="kc-nodes">
+        {SKILLS.map((g, r) => {
+          const [c, ns] = NODE[g.name] || ["#4A5578", "misc"];
+          return (
+            <div className="kc-node" key={g.name} style={{ "--c": c, "--i": r }}>
+              <div className="kc-side">
+                <div className="kc-node-head">
+                  <span className="kc-node-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[ns]}</svg></span>
+                  <div className="kc-node-title"><small>node/{ns}</small><h3>{g.name}</h3></div>
+                  <span className="kc-cap" aria-label={`${g.items.length} of ${g.items.length} pods running`}><b>{g.items.length}/{g.items.length}</b><i><em /></i></span>
+                </div>
+                <code className="kc-cmd" aria-hidden="true">$ kubectl get pods -n {ns}</code>
+              </div>
+              <ul className="kc-pods">
+                {g.items.map(t => <li key={t} className="kc-pod" style={{ "--k": n++ }}><i aria-hidden="true" />{t}</li>)}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 const slug = s => s.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
 
 function Plan() {
@@ -68,9 +111,7 @@ export default function Skills() {
             </div>
           </div>
         ) : (
-          <div className={"skills" + (switched ? " enter" : "")} key="list">
-            {SKILLS.map((g, r) => <div className="skill-row" key={g.name} style={{ "--i": r }}><h3>{g.name}</h3><ul>{g.items.map((i, j) => <li key={i} style={{ "--j": j }}>{i}</li>)}</ul></div>)}
-          </div>
+          <Cluster key="list" enter={switched} />
         )}
       </div>
     </section>
