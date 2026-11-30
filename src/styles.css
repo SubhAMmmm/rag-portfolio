@@ -1320,6 +1320,11 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .si-lives i{width:12px;height:12px;border-radius:3px;border:1.5px solid #2496ED;opacity:.35}
 .si-lives i.on{background:#2496ED;opacity:1}
 .si-shield{font:700 .75rem var(--mono);color:#16A34A}
+.si-sound{width:30px;height:30px;display:grid;place-items:center;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--muted);cursor:pointer;padding:0;transition:color .2s,border-color .2s,transform .15s}
+.si-sound.on{color:var(--sea);border-color:color-mix(in srgb,var(--sea) 45%,var(--line))}
+.si-sound:active{transform:scale(.9)}
+@media (hover:hover){.si-sound:hover{color:var(--ink)}.si-sound.on:hover .sw2{animation:si-wave .7s ease-in-out}}
+@keyframes si-wave{50%{opacity:.2}}
 .si-score{display:grid;text-align:right;font-weight:800;font-size:1.2rem;font-variant-numeric:tabular-nums;line-height:1.1}
 .si-score small{font:600 .6rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .si-canvas{display:block;width:100%;height:300px;cursor:pointer;touch-action:manipulation}

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { newRun, step, jump, STAGES, WHALE } from "../lib/shipit.js";
-import { blip } from "../lib/sound.js";
+import { blip, splashSound, setSound, soundOn } from "../lib/sound.js";
 import { copyText, useToast } from "../lib/ui.jsx";
 
 const BEST_KEY = "shipit-best";
@@ -25,7 +25,7 @@ const WORLDS = [
   { name: "aurora", sky: ["#01030C", "#041327", "#0A2A3A"], sea: ["rgba(20,184,166,.30)", "rgba(1,24,32,.9)"], line: "#5EEAD4", foam: "rgba(153,246,228,.5)", stars: 1, glow: "94,234,212" }
 ];
 
-function drawWorld(ctx, v, a, { W, H, ground, gm, dark, mood, clouds, stars, wave, waterPath }) {
+function drawWorld(ctx, v, a, { W, H, ground, gm, dark, mood, clouds, stars, wave, waterPath, scene }) {
   const w = WORLDS[v], t = gm.t;
   ctx.save();
   ctx.globalAlpha = a;
@@ -94,6 +94,8 @@ function drawWorld(ctx, v, a, { W, H, ground, gm, dark, mood, clouds, stars, wav
     ctx.fillStyle = cloud;
     clouds.forEach(c => { ctx.beginPath(); ctx.ellipse(c.x, c.y, 34 * c.s, 13 * c.s, 0, 0, Math.PI * 2); ctx.ellipse(c.x + 22 * c.s, c.y - 7 * c.s, 22 * c.s, 12 * c.s, 0, 0, Math.PI * 2); ctx.fill(); });
   }
+  // the current pipeline stage's scenery on the horizon and in the sky
+  if (scene) scene(w, a);
   // sea
   const sea = ctx.createLinearGradient(0, ground - 4, 0, H);
   const sc = w.sea || (dark ? ["rgba(56,189,248,.30)", "rgba(14,116,144,.45)"] : ["rgba(56,189,248,.32)", "rgba(2,132,199,.42)"]);
@@ -122,6 +124,139 @@ function drawWorld(ctx, v, a, { W, H, ground, gm, dark, mood, clouds, stars, wav
   ctx.setLineDash([18, 22]); ctx.lineDashOffset = gm.dist % 40; waterPath(11, .7); ctx.stroke();
   ctx.setLineDash([8, 26]); ctx.lineDashOffset = (gm.dist * .6) % 34; ctx.globalAlpha = a * .7; waterPath(22, .5); ctx.stroke();
   ctx.setLineDash([]);
+  ctx.restore();
+}
+
+/* ---- stage scenery: one little world per pipeline stage, drawn as soft silhouettes behind the sea ---- */
+const sceneColor = (w, dark, accent) => w.name === "day" ? accent : w.name === "sunset" ? "#4A2350" : "#B8C6FF";
+// repeat a drawing across the screen, scrolling at a fraction of the game speed (parallax)
+function tile(W, dist, par, period, off, fn) { const s = ((dist * par + off) % period + period) % period; for (let x = -s - period; x < W + period; x += period) fn(x); }
+function drawStage(ctx, st, { W, ground, t, dist, col, dark }) {
+  const base = ctx.globalAlpha;
+  ctx.save(); ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  const soft = a => { ctx.globalAlpha = base * a; };
+  if (st === 0) {            // Plan: blueprint grid and pinned sticky notes
+    soft(.13); ctx.lineWidth = 1; ctx.beginPath();
+    const off = (dist * .05) % 28;
+    for (let x = -off; x < W; x += 28) { ctx.moveTo(x, 0); ctx.lineTo(x, ground); }
+    for (let y = 14; y < ground; y += 28) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+    tile(W, dist, .18, 420, 0, x => {
+      [[60, 62, -.08], [250, 104, .06]].forEach(([dx, y, r], i) => {
+        ctx.save(); ctx.translate(x + dx, y + Math.sin(t * 1.5 + i) * 3); ctx.rotate(r + Math.sin(t + i) * .03);
+        soft(.16); ctx.fillRect(-20, -18, 40, 36); soft(.3); ctx.fillRect(-20, -18, 40, 6);
+        soft(.24); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-13, -2); ctx.lineTo(11, -2); ctx.moveTo(-13, 6); ctx.lineTo(5, 6); ctx.stroke();
+        ctx.restore();
+      });
+    });
+    soft(.35); ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);           // a dashed route drawn across the plan
+    ctx.beginPath(); for (let x = 0; x <= W; x += 10) { const y = 150 + Math.sin((x + dist * .1) * .012) * 24; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); ctx.setLineDash([]);
+  } else if (st === 1) {     // Code: brackets and symbols drifting in the sky
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    tile(W, dist, .22, 330, 0, x => {
+      [["{ }", 40, 54, 34], ["</>", 150, 110, 30], ["=>", 250, 44, 26], ["( )", 90, 170, 24], [";", 300, 150, 34], ["[ ]", 210, 190, 22]].forEach(([g, dx, y, sz], i) => {
+        soft(.22 + .08 * Math.sin(t * 2 + i)); ctx.font = `800 ${sz}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+        ctx.fillText(g, x + dx, y + Math.sin(t * 1.3 + i * 1.7) * 5);
+      });
+    });
+    soft(.3); tile(W, dist, .4, 90, 0, x => { ctx.fillRect(x, ground - 9, 3, 9); if (Math.sin(t * 6 + x) > 0) ctx.fillRect(x + 6, ground - 9, 16, 3); });   // blinking cursors on the horizon
+  } else if (st === 2) {     // Build: tower cranes, scaffolding and turning gears
+    tile(W, dist, .3, 380, 0, x => {
+      soft(.3); ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(x + 60, ground); ctx.lineTo(x + 60, ground - 110); ctx.moveTo(x + 20, ground - 104); ctx.lineTo(x + 150, ground - 104); ctx.stroke();   // mast + jib
+      ctx.lineWidth = 1.2; ctx.beginPath(); for (let y = ground; y > ground - 108; y -= 12) { ctx.moveTo(x + 55, y); ctx.lineTo(x + 65, y - 12); } ctx.stroke();
+      const sw = Math.sin(t * 1.6) * 6; ctx.beginPath(); ctx.moveTo(x + 130, ground - 104); ctx.lineTo(x + 130 + sw, ground - 64); ctx.stroke();
+      ctx.fillRect(x + 122 + sw, ground - 64, 16, 10);                                                                  // swinging load
+      soft(.22); ctx.lineWidth = 2; ctx.strokeRect(x + 200, ground - 70, 70, 70);                                         // scaffolding
+      ctx.beginPath(); for (let i = 1; i < 4; i++) { ctx.moveTo(x + 200, ground - i * 17.5); ctx.lineTo(x + 270, ground - i * 17.5); } ctx.moveTo(x + 235, ground - 70); ctx.lineTo(x + 235, ground); ctx.stroke();
+      soft(.15); ctx.fillRect(x + 200, ground - 35, 70, 35);
+    });
+    tile(W, dist, .12, 420, 100, x => { [[x + 40, 60, 22, 1], [x + 72, 82, 14, -1.6]].forEach(([gx, gy, r, sp]) => gear(ctx, gx, gy, r, t * sp, soft)); });
+  } else if (st === 3) {     // Test: an island lab of flasks bubbling, with pass / fail flags
+    tile(W, dist, .25, 400, 0, x => {
+      soft(.22); ctx.beginPath(); ctx.ellipse(x + 130, ground + 6, 120, 26, 0, Math.PI, 0); ctx.fill();
+      [[80, 50], [130, 66], [180, 44]].forEach(([dx, h], i) => {
+        const fx = x + dx, fy = ground - 18;
+        soft(.32); ctx.beginPath(); ctx.moveTo(fx - 5, fy - h); ctx.lineTo(fx + 5, fy - h); ctx.lineTo(fx + 5, fy - h * .55); ctx.lineTo(fx + 18, fy); ctx.lineTo(fx - 18, fy); ctx.lineTo(fx - 5, fy - h * .55); ctx.closePath(); ctx.fill();
+        for (let b = 0; b < 3; b++) { const p = (t * .6 + b / 3 + i * .27) % 1; soft(.35 * (1 - p)); ctx.beginPath(); ctx.arc(fx + Math.sin(p * 9 + b) * 5, fy - h - p * 50, 2.5 + b, 0, Math.PI * 2); ctx.fill(); }
+      });
+      [[300, "✓"], [350, "✗"]].forEach(([dx, mark], i) => {
+        soft(.3); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x + dx, ground); ctx.lineTo(x + dx, ground - 56); ctx.stroke();
+        const wv = Math.sin(t * 4 + i) * 3; ctx.beginPath(); ctx.moveTo(x + dx, ground - 56); ctx.lineTo(x + dx + 26, ground - 50 + wv); ctx.lineTo(x + dx, ground - 40); ctx.fill();
+        soft(.6); ctx.fillStyle = dark ? "#0B1220" : "#fff"; ctx.font = "800 10px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(mark, x + dx + 9, ground - 49 + wv / 2); ctx.fillStyle = col;
+      });
+    });
+  } else if (st === 4) {     // Release: bunting across the sky, a rocket on its launch tower, balloons rising
+    soft(.35); ctx.lineWidth = 1.2;
+    tile(W, dist, .15, 240, 0, x => {
+      ctx.beginPath(); ctx.moveTo(x, 26); ctx.quadraticCurveTo(x + 120, 62, x + 240, 26); ctx.stroke();
+      for (let i = 1; i < 8; i++) { const u = i / 8, bx = x + 240 * u, by = 26 + 4 * 36 * u * (1 - u) * (1 - .0); soft(i % 2 ? .38 : .22); ctx.beginPath(); ctx.moveTo(bx - 7, by); ctx.lineTo(bx + 7, by); ctx.lineTo(bx, by + 14 + Math.sin(t * 5 + i) * 1.5); ctx.closePath(); ctx.fill(); }
+    });
+    tile(W, dist, .28, 460, 0, x => {
+      soft(.28); ctx.lineWidth = 2; ctx.strokeRect(x + 70, ground - 120, 18, 120);
+      ctx.beginPath(); for (let y = ground; y > ground - 120; y -= 15) { ctx.moveTo(x + 70, y); ctx.lineTo(x + 88, y - 15); } ctx.stroke();
+      soft(.34); const rx = x + 108, ry = ground - 18;                                                                 // rocket
+      ctx.beginPath(); ctx.moveTo(rx, ry - 100); ctx.quadraticCurveTo(rx + 14, ry - 80, rx + 12, ry - 20); ctx.lineTo(rx - 12, ry - 20); ctx.quadraticCurveTo(rx - 14, ry - 80, rx, ry - 100); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(rx - 12, ry - 36); ctx.lineTo(rx - 22, ry - 8); ctx.lineTo(rx - 12, ry - 20); ctx.moveTo(rx + 12, ry - 36); ctx.lineTo(rx + 22, ry - 8); ctx.lineTo(rx + 12, ry - 20); ctx.fill();
+      soft(.2 + .1 * Math.sin(t * 12)); ctx.beginPath(); ctx.ellipse(rx, ry - 8, 6, 12 + Math.sin(t * 20) * 3, 0, 0, Math.PI * 2); ctx.fill();
+      [[260, 0], [330, .4], [400, .75]].forEach(([dx, ph]) => {
+        const p = (t * .08 + ph) % 1, bx = x + dx + Math.sin(t + dx) * 8, by = ground - 30 - p * (ground - 10);
+        soft(.3 * Math.min(1, (1 - p) * 4)); ctx.beginPath(); ctx.ellipse(bx, by, 10, 13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx, by + 13); ctx.quadraticCurveTo(bx + 4, by + 22, bx, by + 30); ctx.stroke();
+      });
+    });
+  } else if (st === 5) {     // Deploy: a harbour of stacked containers, gantry cranes and cargo ships
+    tile(W, dist, .3, 420, 0, x => {
+      for (let c = 0; c < 4; c++) for (let r = 0; r < 3 - (c % 2); r++) { soft(.18 + ((c + r) % 3) * .07); ctx.fillRect(x + 20 + c * 26, ground - 12 - r * 13, 24, 11); }
+      soft(.3); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 150, ground); ctx.lineTo(x + 150, ground - 96); ctx.moveTo(x + 190, ground); ctx.lineTo(x + 190, ground - 96);
+      ctx.moveTo(x + 130, ground - 96); ctx.lineTo(x + 250, ground - 96); ctx.stroke();
+      const tr = x + 200 + Math.sin(t * .9) * 30; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(tr, ground - 96); ctx.lineTo(tr, ground - 56); ctx.stroke(); soft(.4); ctx.fillRect(tr - 11, ground - 56, 22, 10);
+    });
+    tile(W, dist, .45, 520, 200, x => {                                                                               // a cargo ship heading out
+      soft(.28); ctx.beginPath(); ctx.moveTo(x, ground - 14); ctx.lineTo(x + 120, ground - 14); ctx.lineTo(x + 108, ground + 2); ctx.lineTo(x + 10, ground + 2); ctx.closePath(); ctx.fill();
+      for (let c = 0; c < 4; c++) { soft(.22 + (c % 2) * .1); ctx.fillRect(x + 14 + c * 20, ground - 26, 18, 11); }
+      soft(.35); ctx.fillRect(x + 98, ground - 34, 14, 20);
+      soft(.12); ctx.beginPath(); ctx.arc(x + 108 + Math.sin(t) * 2, ground - 44 - (t * 10 % 12), 5, 0, Math.PI * 2); ctx.fill();
+    });
+  } else if (st === 6) {     // Operate: a data centre with blinking racks, wind turbines powering it
+    tile(W, dist, .3, 400, 0, x => {
+      soft(.25); ctx.fillRect(x + 20, ground - 64, 150, 64); soft(.35); ctx.fillRect(x + 14, ground - 70, 162, 7);
+      for (let r = 0; r < 5; r++) for (let l = 0; l < 4; l++) {
+        const on = Math.sin(t * (3 + l) + r * 2.3 + x * .01) > .1; ctx.globalAlpha = base * (on ? .9 : .25);
+        ctx.fillStyle = (r + l) % 4 ? "#22C55E" : "#F59E0B"; ctx.fillRect(x + 34 + r * 27, ground - 52 + l * 12, 4, 4);
+      }
+      ctx.fillStyle = col;
+      [[250, 1], [330, 1.3]].forEach(([dx, sp]) => {
+        const tx = x + dx, hy = ground - 100;
+        soft(.3); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(tx - 2, ground); ctx.lineTo(tx, hy); ctx.lineTo(tx + 2, ground); ctx.stroke();
+        ctx.lineWidth = 3.5; for (let b = 0; b < 3; b++) { const an = t * sp * 2 + b * 2.094; ctx.beginPath(); ctx.moveTo(tx, hy); ctx.lineTo(tx + Math.cos(an) * 34, hy + Math.sin(an) * 34); ctx.stroke(); }
+        ctx.beginPath(); ctx.arc(tx, hy, 3.5, 0, Math.PI * 2); ctx.fill();
+      });
+    });
+  } else {                   // Monitor: a live metrics line across the sky, a radar dish and a lighthouse beam
+    soft(.3); ctx.lineWidth = 2; ctx.beginPath();
+    for (let x = 0; x <= W; x += 4) { const u = x + dist * .25, beat = ((u % 220) + 220) % 220; let y = 70 + Math.sin(u * .02) * 6; if (beat > 100 && beat < 130) y -= Math.sin((beat - 100) / 30 * Math.PI) * (beat < 115 ? 34 : -18); x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+    ctx.stroke();
+    tile(W, dist, .28, 440, 0, x => {
+      const lx = x + 90;                                                                                                // lighthouse + sweeping beam
+      soft(.13 + .08 * Math.sin(t * 1.4)); ctx.save(); ctx.translate(lx, ground - 96); ctx.rotate(Math.sin(t * 1.4) * .5 - .1);
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(170, -26); ctx.lineTo(170, 26); ctx.closePath(); ctx.fill(); ctx.restore();
+      soft(.32); ctx.beginPath(); ctx.moveTo(lx - 14, ground); ctx.lineTo(lx - 8, ground - 88); ctx.lineTo(lx + 8, ground - 88); ctx.lineTo(lx + 14, ground); ctx.closePath(); ctx.fill();
+      ctx.fillRect(lx - 11, ground - 104, 22, 16);
+      const dx = x + 290, dy = ground - 40, an = t * 1.2;                                                              // radar dish
+      soft(.3); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(dx, ground); ctx.lineTo(dx, dy); ctx.stroke();
+      ctx.save(); ctx.translate(dx, dy - 6); ctx.rotate(-.55); ctx.scale(Math.cos(an), 1);
+      ctx.beginPath(); ctx.arc(0, 0, 22, 0, Math.PI); ctx.closePath(); ctx.fill();                        // the bowl, opening upward, turning
+      ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -18); ctx.stroke(); ctx.beginPath(); ctx.arc(0, -19, 3, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      for (let i = 0; i < 3; i++) { const p = (t * .7 + i / 3) % 1; soft(.3 * (1 - p)); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(dx, dy - 14, 10 + p * 40, -2.4, -.7); ctx.stroke(); }
+    });
+  }
+  ctx.restore(); ctx.globalAlpha = base;
+}
+function gear(ctx, x, y, r, an, soft) {
+  soft(.22); ctx.save(); ctx.translate(x, y); ctx.rotate(an);
+  ctx.beginPath(); for (let i = 0; i < 16; i++) { const rr = i % 2 ? r : r + 5, a0 = i / 16 * Math.PI * 2, a1 = (i + 1) / 16 * Math.PI * 2; ctx.arc(0, 0, rr, a0, a1); }
+  ctx.closePath(); ctx.fill(); ctx.beginPath(); ctx.arc(0, 0, r * .45, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 
@@ -158,11 +293,12 @@ function drawEmoji(ctx, icon, px, cx, cy, scale) {
     It upgrades with each version: v2 gold containers + version flag, v3 glowing aura + speed trail, v4+ crown + rainbow cargo. */
 const RAINBOW = ["#EF4444", "#F59E0B", "#22C55E", "#3B82F6", "#A855F7", "#EC4899"];
 function drawWhale(ctx, x, y, n, t, tint, v = 0) {
-  ctx.save(); ctx.translate(x, y);
+  // drawn facing left, then mirrored so the head leads (it swims to the right) and the tail trails behind
+  ctx.save(); ctx.translate(x + 68, y); ctx.scale(-1, 1);
   // v3+: speed trail and aura
   if (v >= 2) {
     ctx.strokeStyle = "rgba(36,150,237,.35)"; ctx.lineWidth = 2; ctx.lineCap = "round";
-    for (let i = 0; i < 4; i++) { const yy = -26 + i * 8, len = 18 + 10 * Math.sin(t * 14 + i * 1.7); ctx.beginPath(); ctx.moveTo(-6, yy); ctx.lineTo(-6 - len, yy); ctx.stroke(); }
+    for (let i = 0; i < 4; i++) { const yy = -26 + i * 8, len = 18 + 10 * Math.sin(t * 14 + i * 1.7); ctx.beginPath(); ctx.moveTo(74, yy); ctx.lineTo(74 + len, yy); ctx.stroke(); }
   }
   // body (gets a subtle metallic sheen from v2)
   if (v >= 1) { const gr = ctx.createLinearGradient(0, -31, 0, 6); gr.addColorStop(0, "#5FB8FF"); gr.addColorStop(1, tint); ctx.fillStyle = gr; } else ctx.fillStyle = tint;
@@ -192,7 +328,7 @@ function drawWhale(ctx, x, y, n, t, tint, v = 0) {
     const wave = Math.sin(t * 9) * 1.5;
     ctx.fillStyle = v >= 3 ? "#A855F7" : v >= 2 ? "#0EA5E9" : "#F59E0B";
     ctx.beginPath(); ctx.moveTo(46, -52); ctx.lineTo(64, -48 + wave); ctx.lineTo(46, -42); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.font = "800 7px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(`v${v + 1}`, 53, -47 + wave / 2);
+    ctx.fillStyle = "#fff"; ctx.font = "800 7px system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.save(); ctx.translate(53, -47 + wave / 2); ctx.scale(-1, 1); ctx.fillText(`v${v + 1}`, 0, 0); ctx.restore();   // un-mirror the text
   }
   // v4+: crown
   if (v >= 3) {
@@ -227,6 +363,7 @@ export default function ShipIt() {
   const [ui, setUi] = useState({ phase: "ready", score: 0, stage: 0, lives: 3, shield: 0, checks: 0 });
   const [best, setBest] = useState(readBest);
   const [showRules, setShowRules] = useState(false);
+  const [sound, setSoundUi] = useState(soundOn);
   const visible = useRef(true), last = useRef(0), raf = useRef(0);
 
   const start = useCallback(() => {
@@ -261,9 +398,9 @@ export default function ShipIt() {
     const stars = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random() * .72, r: .5 + Math.random() * 1.2, ph: Math.random() * 6.28 }));
     let uiTick = 0, lastPhase = "", drawnStill = null, confetti = [];
     // water: droplets (h = height above the waterline) and foam rings, thrown up when the whale leaves or hits the sea
-    let drops = [], rings = [];
+    let drops = [], rings = [], sceneNow = 0, scenePrev = -1, sceneT = 9;
     const splash = (x, n, p) => {
-      for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1; drops.push({ x: x + side * (6 + Math.random() * 30), h: 2, vx: side * (40 + Math.random() * 190) * p, vy: (220 + Math.random() * 330) * p, r: 1.8 + Math.random() * 2.8 }); }
+      for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1; drops.push({ x: x + side * (6 + Math.random() * 22), h: 2, vx: side * (30 + Math.random() * 110) * p, vy: (110 + Math.random() * 160) * p, r: 1.3 + Math.random() * 1.6 }); }
       rings.push({ x, t: 0, p });
     };
     // cache size and theme instead of querying layout / media every frame (keeps 120 Hz screens at 120 fps)
@@ -306,8 +443,8 @@ export default function ShipIt() {
         }
       }
       if (!still) {
-        if (py === 0 && gm.y > 0) splash(WHALE.x + 30, 16, .75);                                     // pushes off the water
-        else if (py > 0 && gm.y === 0) splash(WHALE.x + 30, 34, Math.min(1.6, .8 + -pvy / 1000));   // belly-flop back in
+        if (py === 0 && gm.y > 0) { splash(WHALE.x + 30, 6, .7); splashSound(.5); }                                     // pushes off the water
+        else if (py > 0 && gm.y === 0) { splash(WHALE.x + 30, 12, Math.min(1.15, .7 + -pvy / 2200)); splashSound(Math.min(1.2, .6 + -pvy / 1600)); }   // belly-flop back in
       }
       // ---- draw ----
       const mood = (dark ? DARK_MOODS : MOODS)[gm.stage % STAGES.length];
@@ -322,17 +459,27 @@ export default function ShipIt() {
         c.x -= (gm.phase === "play" ? gm.speed : 60) * dt * 0.15 * c.s;
         if (c.x < -120) { c.x = W + Math.random() * 100; c.y = 20 + Math.random() * 70; }
       });
+      // stage scenery crossfades when the pipeline moves to the next stage
+      const stNow = gm.stage % STAGES.length;
+      if (stNow !== sceneNow) { scenePrev = sceneNow; sceneNow = stNow; sceneT = 0; }
+      sceneT += dt;
+      const scene = (w, a) => {
+        const f = Math.min(1, sceneT / 1.2), col = sceneColor(w, dark, (dark ? DARK_MOODS : MOODS)[sceneNow][2]);
+        if (f < 1 && scenePrev >= 0) { ctx.globalAlpha = a * (1 - f); drawStage(ctx, scenePrev, { W, ground, t: gm.t || 0, dist: gm.dist, col: sceneColor(w, dark, (dark ? DARK_MOODS : MOODS)[scenePrev][2]), dark }); }
+        ctx.globalAlpha = a * f; drawStage(ctx, sceneNow, { W, ground, t: gm.t || 0, dist: gm.dist, col, dark });
+        ctx.globalAlpha = a;
+      };
       const vNow = Math.min(gm.version || 0, WORLDS.length - 1), vPrev = Math.min(Math.max(0, (gm.version || 0) - 1), WORLDS.length - 1);
       const fade = gm.levelUp > 0 && vNow !== vPrev ? Math.min(1, (3 - gm.levelUp) / 1.6) : 1;
-      if (fade < 1) drawWorld(ctx, vPrev, 1, { W, H, ground, gm, dark, mood, clouds, stars, wave, waterPath });
-      drawWorld(ctx, vNow, fade, { W, H, ground, gm, dark, mood, clouds, stars, wave, waterPath });
+      if (fade < 1) drawWorld(ctx, vPrev, 1, { W, H, ground, gm, dark, mood, clouds, stars, wave, waterPath, scene });
+      drawWorld(ctx, vNow, fade, { W, H, ground, gm, dark, mood, clouds, stars, wave, waterPath, scene });
       // items
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       // swimming: sits low in the water and bobs; eases out of the water as it rises
       const swim = Math.max(0, 1 - gm.y / 30);
       const wy = ground - gm.y + swim * (9 + wave(WHALE.x + 34) * .8);
       const drift = gm.phase === "play" ? gm.speed * Math.max(.55, Math.min(1, W / 900)) * dt : 0;
-      if (gm.phase === "play" && swim === 1 && Math.random() < dt * 16) drops.push({ x: WHALE.x + 58 + Math.random() * 8, h: 1, vx: 30 + Math.random() * 70, vy: 60 + Math.random() * 90, r: 1 + Math.random() * 1.3 });  // bow spray
+      if (gm.phase === "play" && swim === 1 && Math.random() < dt * 7) drops.push({ x: WHALE.x + 58 + Math.random() * 8, h: 1, vx: 30 + Math.random() * 70, vy: 60 + Math.random() * 90, r: 1 + Math.random() * 1.3 });  // bow spray
       drops.forEach(d => { d.x += d.vx * dt - drift * .45; d.h += d.vy * dt; d.vy -= 1500 * dt; });
       drops = drops.filter(d => d.h > -2);
       rings.forEach(r => { r.t += dt; r.x -= drift * .45; });
@@ -386,11 +533,11 @@ export default function ShipIt() {
       }
       // splash: foam rings spreading on the surface, then the droplets
       rings.forEach(r => {
-        const k2 = r.t / .75, rx = (14 + 70 * k2) * r.p, ry = (3 + 5 * k2) * r.p;
+        const k2 = r.t / .75, rx = (12 + 44 * k2) * r.p, ry = (2.5 + 3.5 * k2) * r.p;
         ctx.save(); ctx.globalAlpha = (1 - k2) * .9; ctx.strokeStyle = dark ? "#E0F2FE" : "#fff"; ctx.lineWidth = 2.4 * (1 - k2) + .6;
         ctx.beginPath(); ctx.ellipse(r.x, ground + 3, rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
         // crown: a rising sheet of water on both sides right after impact
-        if (k2 < .5) { const ch = 38 * r.p * Math.sin(k2 * Math.PI * 2); ctx.fillStyle = dropCol; ctx.globalAlpha = .7 * (1 - k2 * 2);
+        if (k2 < .5) { const ch = 14 * r.p * Math.sin(k2 * Math.PI * 2); ctx.fillStyle = dropCol; ctx.globalAlpha = .5 * (1 - k2 * 2);
           for (const sd of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r.x + sd * rx * .55, ground + 2); ctx.quadraticCurveTo(r.x + sd * rx * .9, ground - ch, r.x + sd * (rx + 6), ground - ch * .7); ctx.quadraticCurveTo(r.x + sd * rx * .95, ground - ch * .3, r.x + sd * rx, ground + 2); ctx.closePath(); ctx.fill(); } }
         ctx.restore();
       });
@@ -424,11 +571,22 @@ export default function ShipIt() {
         ctx.globalAlpha = a;
         if (gm.banner.big) {
           const pop = 1 + Math.max(0, .25 - (3 - (gm.banner.until - gm.t))) * 1.6;
-          ctx.save(); ctx.translate(W / 2, 40); ctx.scale(pop, pop);
-          ctx.fillStyle = "rgba(15,23,42,.78)"; roundRect(ctx, -170, -22, 340, gm.banner.sub ? 56 : 40, 14); ctx.fill();
-          const tg = ctx.createLinearGradient(-120, 0, 120, 0); tg.addColorStop(0, "#FACC15"); tg.addColorStop(.5, "#F472B6"); tg.addColorStop(1, "#60A5FA");
-          ctx.fillStyle = tg; ctx.font = "900 20px system-ui, sans-serif"; ctx.fillText(`🚀 ${gm.banner.text.toUpperCase()}`, 0, -3);
-          if (gm.banner.sub) { ctx.fillStyle = "#E2E8F0"; ctx.font = "600 11px system-ui, sans-serif"; ctx.fillText(gm.banner.sub, 0, 20); }
+          // sized to its text and to the screen: the title shrinks to fit, the subtitle wraps onto extra lines
+          const maxW = Math.min(520, W - 24), inner = maxW - 28, title = `🚀 ${gm.banner.text.toUpperCase()}`;
+          let fs = 20; ctx.font = `900 ${fs}px system-ui, sans-serif`;
+          while (fs > 12 && ctx.measureText(title).width > inner) { fs--; ctx.font = `900 ${fs}px system-ui, sans-serif`; }
+          const tw = ctx.measureText(title).width;
+          ctx.font = "600 11px system-ui, sans-serif";
+          const lines = [];
+          if (gm.banner.sub) for (const word of gm.banner.sub.split(" ")) { const tryL = lines.length ? lines[lines.length - 1] + " " + word : word; if (lines.length && ctx.measureText(tryL).width <= inner) lines[lines.length - 1] = tryL; else lines.push(word); }
+          const bw = Math.min(maxW, Math.max(tw, ...lines.map(l => ctx.measureText(l).width)) + 32), bh = fs + 20 + lines.length * 14;
+          ctx.save(); ctx.translate(W / 2, 18 + bh / 2); ctx.scale(pop, pop);
+          ctx.fillStyle = "rgba(15,23,42,.82)"; roundRect(ctx, -bw / 2, -bh / 2, bw, bh, 14); ctx.fill();
+          const tg = ctx.createLinearGradient(-tw / 2, 0, tw / 2, 0); tg.addColorStop(0, "#FACC15"); tg.addColorStop(.5, "#F472B6"); tg.addColorStop(1, "#60A5FA");
+          const ty = -bh / 2 + 10 + fs / 2;
+          ctx.fillStyle = tg; ctx.font = `900 ${fs}px system-ui, sans-serif`; ctx.fillText(title, 0, ty);
+          ctx.fillStyle = "#E2E8F0"; ctx.font = "600 11px system-ui, sans-serif";
+          lines.forEach((l, i) => ctx.fillText(l, 0, ty + fs / 2 + 11 + i * 14));
           ctx.restore();
         } else {
           ctx.fillStyle = (gm.version || 0) >= 1 ? "#FFF7E6" : mood[2]; ctx.font = "800 22px system-ui, sans-serif";
@@ -462,6 +620,10 @@ export default function ShipIt() {
         <div className="si-stats">
           <span className="si-lives" title="Containers left">{Array.from({ length: 4 }, (_, i) => <i key={i} className={i < ui.lives ? "on" : ""} />)}</span>
           {ui.shield > 0 && <span className="si-shield">🛡️ {ui.shield.toFixed(1)}s</span>}
+          <button type="button" className={"si-sound" + (sound ? " on" : "")} aria-pressed={sound} aria-label={sound ? "Turn sound off" : "Turn sound on"} title={sound ? "Sound on" : "Sound off"}
+            onClick={() => { setSoundUi(setSound(!sound)); if (!sound) blip(880, .06, .08); boxRef.current && boxRef.current.focus({ preventScroll: true }); }}>
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />{sound ? <><path className="sw1" d="M16.5 9.5a3.5 3.5 0 0 1 0 5" /><path className="sw2" d="M19 7a7 7 0 0 1 0 10" /></> : <path d="M17 9l5 6M22 9l-5 6" />}</svg>
+          </button>
           <span className="si-score"><small>score</small>{ui.score.toLocaleString("en-IN")}</span>
         </div>
       </div>
