@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SKILLS } from "../lib/data.js";
 import { bus, reduceMotion } from "../lib/ui.jsx";
 
@@ -22,7 +22,16 @@ export default function Skills() {
   const [view, setView] = useState("plan");
   const [applied, setApplied] = useState([]);
   const [applying, setApplying] = useState(false);
-  const outRef = useRef(null);
+  const outRef = useRef(null), segRef = useRef(null);
+  const [ind, setInd] = useState(null);           // sliding pill under the active view button
+  const [switched, setSwitched] = useState(false); // animate the views only after the visitor switches
+  useLayoutEffect(() => {
+    const place = () => { const b = segRef.current && segRef.current.querySelector('[aria-pressed="true"]'); if (b) setInd({ x: b.offsetLeft, w: b.offsetWidth }); };
+    place();
+    const ro = new ResizeObserver(place); ro.observe(segRef.current);
+    return () => ro.disconnect();
+  }, [view]);
+  const show = v => { if (v !== view) setSwitched(true); setView(v); if (v === "plan") setApplied([]); };
   useEffect(() => bus.on("skills:plan", () => { setView("plan"); setApplied([]); }), []);
   useEffect(() => { if (outRef.current && applied.length) outRef.current.scrollTop = outRef.current.scrollHeight; }, [applied]);
 
@@ -43,14 +52,15 @@ export default function Skills() {
           <h2>The toolbox</h2>
           <div>
             <p>What I reach for, grouped by where it lives. Or see it the way I’d provision it.</p>
-            <div className="seg" role="group" aria-label="Skills view">
-              <button type="button" className="seg-btn" aria-pressed={view === "list"} onClick={() => setView("list")}>List</button>
-              <button type="button" className="seg-btn" aria-pressed={view === "plan"} onClick={() => { setView("plan"); setApplied([]); }}>terraform plan</button>
+            <div className={`seg ${view}`} role="group" aria-label="Skills view" ref={segRef}>
+              <span className="seg-ind" aria-hidden="true" style={ind ? { transform: `translateX(${ind.x}px)`, width: ind.w } : { opacity: 0 }} />
+              <button type="button" className="seg-btn" aria-pressed={view === "list"} onClick={() => show("list")}>List</button>
+              <button type="button" className="seg-btn" aria-pressed={view === "plan"} onClick={() => show("plan")}>terraform plan</button>
             </div>
           </div>
         </div>
         {view === "plan" ? (
-          <div className="tf">
+          <div className={"tf" + (switched ? " enter" : "")} key="plan">
             <pre className="tf-out" ref={outRef} tabIndex={0}><Plan />{applied.map((l, i) => <React.Fragment key={i}>{"\n"}<span className={l.c || ""}>{l.t}</span></React.Fragment>)}</pre>
             <div className="tf-actions">
               <button className="btn btn-solid" type="button" onClick={apply} disabled={applying || applied.length > 0}>terraform apply</button>
@@ -58,8 +68,8 @@ export default function Skills() {
             </div>
           </div>
         ) : (
-          <div className="skills">
-            {SKILLS.map(g => <div className="skill-row" key={g.name}><h3>{g.name}</h3><ul>{g.items.map(i => <li key={i}>{i}</li>)}</ul></div>)}
+          <div className={"skills" + (switched ? " enter" : "")} key="list">
+            {SKILLS.map((g, r) => <div className="skill-row" key={g.name} style={{ "--i": r }}><h3>{g.name}</h3><ul>{g.items.map((i, j) => <li key={i} style={{ "--j": j }}>{i}</li>)}</ul></div>)}
           </div>
         )}
       </div>
