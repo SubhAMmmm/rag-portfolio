@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ResumeIconButton } from "./ResumeButton.jsx";
-import { bus } from "../lib/ui.jsx";
+import { bus, reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
 
 const LINKS = [["work", "Work"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
@@ -13,6 +13,38 @@ function MonoMark() {
       <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" className="mm-bg" /><text x="29" y="47" textAnchor="middle" className="mm-s">S</text><circle cx="48" cy="45" r="5.5" className="mm-dot" /></svg>
     </span>
   );
+}
+
+/** "Subham.dev" in a brush hand (Caveat Brush), revealed by a scramble-decode: every position flickers through random
+    characters, then locks into its real letter, left to right. Plays on load (after the font) and again on hover. */
+const WORD = "Subham.dev";
+const NOISE = "abcdefghkmnopqrsuvwxyz#$%&@*+=?0123456789";
+function useWrite() {
+  const [run, setRun] = useState(0), last = useRef(0);
+  const [chars, setChars] = useState(() => WORD.split("").map(() => " "));
+  const [locked, setLocked] = useState(0);   // how many letters (from the left) have locked in
+  useEffect(() => {
+    let off = false;
+    const go = () => { if (!off) setRun(r => r || 1); };
+    const t = setTimeout(go, 1800);
+    (document.fonts && document.fonts.load ? document.fonts.load('400 22px "Caveat Brush"') : Promise.resolve()).then(go, go);
+    return () => { off = true; clearTimeout(t); };
+  }, []);
+  useEffect(() => {
+    if (!run) return;
+    last.current = performance.now();
+    if (reduceMotion) { setChars(WORD.split("")); setLocked(WORD.length); return; }
+    const t0 = performance.now(), START = 180, STEP = 75;
+    const id = setInterval(() => {
+      const el = performance.now() - t0, n = Math.max(0, Math.min(WORD.length, Math.floor((el - START) / STEP) + 1));
+      setLocked(n);
+      setChars(WORD.split("").map((c, i) => (i < n || c === ".") && i < n ? c : NOISE[(Math.random() * NOISE.length) | 0]));
+      if (n >= WORD.length) clearInterval(id);
+    }, 45);
+    return () => clearInterval(id);
+  }, [run]);
+  const replay = () => { if (run && performance.now() - last.current > 1300) setRun(r => r + 1); };
+  return { run, replay, chars, locked };
 }
 
 const STEPS = [["top", "plan"], ["work", "build"], ["prod", "test"], ["ask", "release"], ["skills", "deploy"], ["contact", "monitor"]];
@@ -31,6 +63,7 @@ export default function Nav() {
   const dropRef = useRef(null), openY = useRef(0);
   const ulRef = useRef(null);
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const write = useWrite();
   useEffect(() => {
     const on = () => {
       setScrolled(scrollY > 8);
@@ -73,12 +106,36 @@ export default function Nav() {
     return () => ro.disconnect();
   }, [target, island]);
 
+  // packet travel: from the link you're on (or the logo) to the clicked one, then the page scrolls there
+  const [pkt, setPkt] = useState(null);
+  const pktT = useRef([]);
+  useEffect(() => () => pktT.current.forEach(clearTimeout), []);
+  const sendPacket = (e, id) => {
+    const ul = ulRef.current, a = e.currentTarget, el = document.getElementById(id);
+    if (reduceMotion || !ul || !el || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    const mid = x => x.parentElement.offsetLeft + x.offsetWidth / 2;
+    const fromA = active && active !== id && ul.querySelector(`a[href="#${active}"]`);
+    const to = mid(a), from = fromA && fromA.offsetWidth ? mid(fromA) : -18;
+    const dur = Math.round(Math.min(620, 240 + Math.abs(to - from) * 1.1));
+    pktT.current.forEach(clearTimeout);
+    setPkt({ k: Date.now(), from, to, dur });
+    blip(1500, .02, .05);
+    pktT.current = [
+      setTimeout(() => { blip(1320, .03, .07); setTimeout(() => blip(1980, .03, .12), 70); }, dur),
+      setTimeout(() => { el.scrollIntoView({ behavior: "smooth", block: "start" }); history.replaceState(null, "", "#" + id); }, dur + 140),
+      setTimeout(() => setPkt(null), dur + 1300)
+    ];
+  };
+
   return (
     <>
       <header className={"nav" + (scrolled ? " scrolled" : "") + (island ? " island" : "")} data-component="Nav">
         <div className="wrap">
-          <a className="mark mark-mono" href="#top" aria-label="Subham.dev, back to top">
-            <MonoMark /><span className="mk-word" aria-hidden="true">Subham<span className="mk-tld">.dev</span></span>
+          <a className="mark mark-mono" href="#top" aria-label="Subham.dev, back to top" onMouseEnter={write.replay} onFocus={write.replay}>
+            <MonoMark /><span className={"mk-word mk-hand" + (write.run ? "" : " mk-wait")} aria-hidden="true">
+              {write.chars.map((ch, i) => <i key={i} className={(i >= 6 ? "mk-tld" : "") + (i < write.locked ? " ok" : " scr")}>{ch}</i>)}
+            </span>
           </a>
           <ul ref={ulRef} onMouseLeave={() => { setHover(""); setMx(0); }}
             onMouseMove={e => { const a = e.target.closest && e.target.closest("li > a"); if (!a) return; const r = a.getBoundingClientRect(); setMx(Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2)))); }} className={blob ? (blob.dir || "") + (blob.on ? " has-blob" : "") : undefined}
@@ -86,10 +143,17 @@ export default function Nav() {
             <span className="nav-blob" aria-hidden="true"><i key={target || "none"} className="nav-goo"><i className="nav-sheen" /></i></span>
             {LINKS.map(([id, label, cls]) => (
               <li key={id} className={cls}>
-                <a href={"#" + id} aria-current={active === id ? "location" : undefined}
+                <a href={"#" + id} aria-current={active === id ? "location" : undefined} onClick={e => sendPacket(e, id)}
                   onMouseEnter={() => setHover(id)} onFocus={() => setHover(id)} onBlur={() => setHover("")}>{label}</a>
               </li>
             ))}
+            {/* packet travel: a glowing data packet zips along a wire to the clicked link, which answers "200 OK" */}
+            {pkt && <li className="nav-pkt-layer" aria-hidden="true" key={pkt.k} style={{ "--pf": pkt.from + "px", "--pt": pkt.to + "px", "--pd": pkt.dur + "ms" }}>
+              <span className="pk-wire" style={{ left: Math.min(pkt.from, pkt.to), width: Math.abs(pkt.to - pkt.from) }} />
+              <span className={"pk-dot" + (pkt.to < pkt.from ? " back" : "")}><i /></span>
+              <span className="pk-ring" />
+              <span className="pk-ok">200 OK</span>
+            </li>}
             {/* the same labels in the contrast colour, clipped to the blob, so text stays readable wherever the blob is */}
             <li className="nav-ink" aria-hidden="true">
               {LINKS.map(([id, label]) => (

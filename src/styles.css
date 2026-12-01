@@ -1631,17 +1631,51 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 
 /* ---- brand monogram: bold "S" badge with a gold dot + "Subham.dev" wordmark ---- */
 .mark.mark-mono{align-items:center}
-.mk-mono{display:block;flex:none;width:32px;height:32px;margin-right:.55rem;transition:transform .35s cubic-bezier(.3,1.6,.5,1),width .5s cubic-bezier(.6,0,.2,1),height .5s cubic-bezier(.6,0,.2,1),margin .5s}
+.mk-mono{display:block;flex:none;width:32px;height:32px;margin-right:.55rem;transform:rotate(-7deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1),width .5s cubic-bezier(.6,0,.2,1),height .5s cubic-bezier(.6,0,.2,1),margin .5s}
 .mk-mono svg{display:block;width:100%;height:100%;max-width:none;overflow:visible}
 .mm-bg{fill:var(--ink)}
 .mm-s{font:800 44px "Bricolage Grotesque",system-ui,sans-serif;fill:var(--bg)}
 .mm-dot{fill:var(--gold);transform-box:fill-box;transform-origin:50% 100%}
 .mk-word{display:block;overflow:hidden;max-width:8em;white-space:nowrap;transition:max-width .5s cubic-bezier(.6,0,.2,1),opacity .35s}
 .mark-mono .mk-tld{color:var(--gold)}
-.mark:hover .mk-mono,.mark:focus-visible .mk-mono{transform:rotate(-7deg) scale(1.06)}
+.mark:hover .mk-mono,.mark:focus-visible .mk-mono{transform:rotate(-12deg) scale(1.08)}
 .mark:hover .mm-dot,.mark:focus-visible .mm-dot{animation:mm-hop .55s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mm-hop{40%{transform:translateY(-9px) scale(.9,1.1)}70%{transform:translateY(0) scale(1.2,.8)}100%{transform:none}}
 /* floating pill: just the badge */
 .nav.island .mk-word{max-width:0;opacity:0}
 .nav.island .mk-mono{margin-right:0;width:34px;height:34px}
 @media (prefers-reduced-motion:reduce){.mk-mono{transition:none}.mark:hover .mm-dot{animation:none}}
+
+/* ---- wordmark: "Subham.dev" in Caveat Brush, revealed by a scramble-decode ---- */
+.mk-word.mk-hand{display:flex;align-items:center;max-width:14em;padding:.3em .15em .3em 0;margin:-.3em 0 -.3em;font:400 1.5rem/1 "Caveat Brush",cursive;letter-spacing:.005em;color:var(--ink)}
+.mk-hand i{font-style:normal;display:inline-block}
+.mk-hand i.mk-tld{color:var(--gold)}
+.mk-hand i.scr{opacity:.38;min-width:.5em;text-align:center;transform:translateY(-.04em)}
+.mk-hand i.ok{animation:mk-lock .28s cubic-bezier(.3,1.6,.5,1)}
+@keyframes mk-lock{from{transform:scale(1.25);filter:brightness(1.6)}}
+.mk-hand.mk-wait i{opacity:0}
+.nav.island .mk-word.mk-hand{max-width:0;padding-right:0}
+@media (prefers-reduced-motion:reduce){.mk-hand i.ok{animation:none}}
+
+/* packet travel: click a nav link → a glowing packet runs along a wire to it → the link pings "200 OK" → scroll */
+.nav ul .nav-pkt-layer{position:absolute;inset:0;display:block;pointer-events:none;z-index:3}
+.pk-wire{position:absolute;bottom:-5px;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--sea) 55%,transparent) 0 5px,transparent 5px 9px);opacity:0}
+.pk-wire{animation:pk-wire-in var(--pd) ease-out both,pk-fade .5s ease-in calc(var(--pd) + .35s) forwards}
+@keyframes pk-wire-in{from{opacity:0}30%{opacity:1}to{opacity:1}}
+@keyframes pk-fade{to{opacity:0}}
+.pk-dot{position:absolute;bottom:-8px;left:0;width:8px;height:8px;margin-left:-4px;translate:var(--pf) 0}
+.pk-dot i{position:absolute;inset:0;border-radius:2px;background:var(--gold);rotate:45deg;box-shadow:0 0 6px 2px color-mix(in srgb,var(--gold) 70%,transparent),0 0 16px 4px color-mix(in srgb,var(--gold) 35%,transparent);animation:pk-spin var(--pd) linear}
+.pk-dot::before{content:"";position:absolute;top:50%;right:50%;width:46px;height:3px;margin-top:-1.5px;border-radius:3px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 80%,transparent));transform-origin:right center;animation:pk-tail var(--pd) ease-out forwards}
+.pk-dot.back::before{right:auto;left:50%;transform-origin:left center;background:linear-gradient(270deg,transparent,color-mix(in srgb,var(--gold) 80%,transparent))}
+@keyframes pk-run{0%{translate:var(--pf) 0;opacity:0}12%{opacity:1}100%{translate:var(--pt) 0;opacity:1}}
+@keyframes pk-tail{0%{scale:0 1}30%{scale:1 1}80%{scale:1 1}100%{scale:0 1}}
+@keyframes pk-spin{to{rotate:405deg}}
+.pk-dot{animation:pk-run var(--pd) cubic-bezier(.55,0,.25,1) forwards,pk-gone .3s ease-in calc(var(--pd) + .05s) forwards}
+@keyframes pk-gone{to{opacity:0;scale:2.4}}
+.pk-ring{position:absolute;top:50%;left:var(--pt);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid var(--sea);opacity:0;animation:pk-ring .6s cubic-bezier(.2,.7,.3,1) var(--pd) forwards}
+@keyframes pk-ring{0%{opacity:.9;scale:.4}100%{opacity:0;scale:1.9}}
+.pk-ok{position:absolute;top:calc(100% + 8px);left:var(--pt);translate:-50% 0;padding:.18rem .5rem;border-radius:999px;font:600 .68rem/1.2 "IBM Plex Mono",monospace;letter-spacing:.02em;white-space:nowrap;color:var(--bg);background:var(--sea);box-shadow:0 6px 14px -6px color-mix(in srgb,var(--sea) 80%,transparent);opacity:0;animation:pk-ok 1.05s cubic-bezier(.3,1.5,.5,1) var(--pd) forwards}
+.pk-ok::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:currentColor;vertical-align:1px}
+@keyframes pk-ok{0%{opacity:0;transform:translateY(-6px) scale(.6)}18%{opacity:1;transform:translateY(0) scale(1)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
+
+@media (prefers-reduced-motion:reduce){.nav ul .nav-pkt-layer{display:none}}
