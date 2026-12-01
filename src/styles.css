@@ -1486,7 +1486,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 /* phones: the terraform plan wraps instead of scrolling sideways */
 @media (max-width:640px){.tf-out{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;font-size:.72rem;line-height:1.6}}
 
-/* ---- navbar "tiny machines": printer (resume), rocket (terminal), mechanical keys (commands) ---- */
+/* ---- navbar "tiny machines": printer (resume), mechanical keys (commands) ---- */
 /* printer */
 .rib.rib-printer{border:1px solid var(--line);overflow:visible}
 .rib-printer svg{width:26px;height:26px;overflow:visible}
@@ -1521,36 +1521,6 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .rib-printer[data-state="done"] .rp-tick{stroke-dashoffset:0;transition:stroke-dashoffset .35s .15s}
 @keyframes rp-pop{from{transform:translateY(8px)}}
 
-/* rocket terminal button */
-.term-nav.term-rocket{position:relative;overflow:visible;gap:.45rem}
-.tr-pad{position:relative;width:14px;height:20px;flex:none}
-.tr-ship{position:absolute;inset:0;transform-origin:50% 100%}
-.tr-ship svg{display:block;width:14px;height:20px;overflow:visible}
-.tr-body{fill:#E9ECF8}
-.tr-win{fill:#5FD3C7;stroke:#0B0F22;stroke-width:1}
-.tr-fin{fill:#F43F5E}
-.tr-nozzle{fill:#94A3B8}
-.tr-flame{position:absolute;left:50%;top:100%;width:6px;height:0;margin-left:-3px;border-radius:50% 50% 50% 50% / 30% 30% 70% 70%;background:linear-gradient(#FFF7C2,#FDBA3B 40%,#F4511E 80%,transparent);filter:drop-shadow(0 0 4px #FB923C)}
-.tr-smoke{position:absolute;left:50%;bottom:-4px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:rgba(203,213,225,.85);opacity:0}
-.tr-gt{font-family:var(--mono);color:#5FD3C7}
-.term-rocket:hover,.term-rocket:focus-visible{z-index:5}
-.term-rocket:hover .tr-ship,.term-rocket:focus-visible .tr-ship{animation:tr-fly 2.2s cubic-bezier(.45,0,.55,1) infinite}
-.term-rocket:hover .tr-flame,.term-rocket:focus-visible .tr-flame{animation:tr-flame 2.2s linear infinite}
-.term-rocket:hover .tr-smoke,.term-rocket:focus-visible .tr-smoke{animation:tr-smoke 2.2s ease-out infinite}
-.term-rocket:hover .tr-smoke.s2{animation-name:tr-smoke2}
-.term-rocket:hover .tr-gt{animation:tn-nudge .9s cubic-bezier(.3,1.6,.5,1) infinite}
-/* 0-22% rumble on the pad · 22-50% blast off out of the bar · jump below unseen · 58-82% drop back in and land · rest */
-@keyframes tr-fly{
-  0%{transform:none}4%{transform:translate(-.6px,0) rotate(-3deg)}8%{transform:translate(.6px,0) rotate(3deg)}12%{transform:translate(-.6px,0) rotate(-3deg)}16%{transform:translate(.6px,0) rotate(3deg)}20%{transform:translate(0,1px)}
-  40%{opacity:1}50%{transform:translateY(-42px) scale(.85);opacity:0}52%{transform:translateY(-30px);opacity:0}60%{transform:translateY(-24px);opacity:1}
-  78%{transform:translateY(0)}82%{transform:translateY(-3px)}86%,100%{transform:none}}
-@keyframes tr-flame{0%,6%{height:0}10%,20%{height:5px}26%,50%{height:16px}51%,58%{height:0}60%,76%{height:6px}84%,100%{height:0}}
-@keyframes tr-smoke{0%,18%{opacity:0;transform:translate(0,0) scale(.4)}24%{opacity:.9}46%{opacity:0;transform:translate(-12px,-2px) scale(2)}100%{opacity:0}}
-@keyframes tr-smoke2{0%,18%{opacity:0;transform:translate(0,0) scale(.4)}24%{opacity:.9}46%{opacity:0;transform:translate(12px,-2px) scale(2)}100%{opacity:0}}
-.nav.island .term-nav.term-rocket{padding:0 .65rem}
-@media (max-width:640px){.term-nav.term-rocket{gap:.3rem}}
-@media (prefers-reduced-motion:reduce){.term-rocket .tr-ship,.term-rocket .tr-flame,.term-rocket .tr-smoke{animation:none!important}}
-
 /* mechanical keys */
 .kbd-btn.mech{position:relative;isolation:isolate;overflow:visible;background:linear-gradient(#262C47,#161A2E);border-color:#323B66;color:#A9B1D6;padding:0 .5rem 0 .75rem;gap:.5rem}
 .kbd-btn.mech>span{font:700 .64rem var(--mono);letter-spacing:.1em;text-transform:uppercase;text-shadow:0 -1px 0 rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06)}
@@ -1581,3 +1551,68 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 @keyframes mk-blot{0%{opacity:0;transform:translateY(-16px) scale(.6)}55%{opacity:1;transform:translateY(0) scale(1.5,.55)}75%{transform:scale(.85,1.2)}100%{transform:none}}
 .nav.island .mk-sig{max-width:var(--ss);margin-right:2px}
 @media (prefers-reduced-motion:reduce){.mk-ink tspan{animation:none;fill-opacity:1;stroke-width:0}.mark-sig .mk-tld,.mark-sig .mk-dot{animation:none}}
+
+/* ---- resume download: full-screen printing show ---- */
+.ps-wrap{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(8,10,28,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:ps-in .3s ease both;cursor:pointer}
+.ps-wrap.ps-out{animation:ps-fadeout .38s ease forwards}
+@keyframes ps-in{from{opacity:0}}
+@keyframes ps-fadeout{to{opacity:0}}
+.ps-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.ps-stage{position:relative;width:360px;height:540px;animation:ps-rise .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes ps-rise{from{transform:translateY(70px) scale(.9);opacity:0}}
+/* the page feeds out of the slot; only the part above the slot is visible */
+.ps-feed{position:absolute;left:50px;right:50px;bottom:128px;height:350px;clip-path:inset(-200vh -100vw 0 -100vw)}
+.ps-page{position:absolute;inset:0;padding:22px 22px 18px;border-radius:4px;background:#FFFEFA;box-shadow:0 10px 30px -8px rgba(0,0,0,.45);transform:translateY(100%);animation:ps-print 1.9s steps(14,end) .25s forwards;color:#1A2042;overflow:hidden}
+@keyframes ps-print{to{transform:translateY(0)}}
+.ps-head{padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid #1A2042}
+.ps-head b{display:block;font:800 1.45rem var(--display);letter-spacing:-.01em}
+.ps-head i{display:block;font:600 .7rem var(--mono);font-style:normal;color:#8E5C04;margin-top:2px}
+.ps-sec{margin-bottom:12px}
+.ps-sec em{display:block;font:700 .62rem var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#0B6A63;margin-bottom:6px}
+.ps-sec span{display:block;height:6px;margin-bottom:6px;border-radius:3px;background:#D6DAE8}
+.ps-stamp{position:absolute;right:16px;bottom:14px;padding:.2rem .5rem;border:2px solid #16A34A;border-radius:6px;font:800 .7rem var(--mono);color:#16A34A;transform:rotate(-12deg) scale(2);opacity:0}
+.ps-fly .ps-stamp{animation:ps-stamp .35s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes ps-stamp{to{opacity:1;transform:rotate(-12deg) scale(1)}}
+/* after printing: the page lifts off and floats away */
+.ps-fly .ps-page{transform:translateY(0);animation:ps-lift .85s cubic-bezier(.5,0,.4,1) .15s forwards}
+@keyframes ps-lift{0%{transform:translateY(0)}35%{transform:translateY(-40px) rotate(-3deg)}100%{transform:translateY(-520px) rotate(8deg) scale(.6);opacity:0}}
+/* printer */
+.ps-printer{position:absolute;left:0;right:0;bottom:0;height:150px}
+.ps-print .ps-printer{animation:ps-buzz .09s linear .25s 21}
+@keyframes ps-buzz{50%{transform:translate(1px,-1px)}}
+.ps-top{position:absolute;left:30px;right:30px;top:8px;height:26px;border-radius:14px 14px 4px 4px;background:linear-gradient(#3A4473,#2A325A)}
+.ps-slot{position:absolute;left:24px;right:24px;top:9px;height:8px;border-radius:4px;background:#0B0F22;box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
+.ps-body{position:absolute;left:0;right:0;top:28px;height:96px;border-radius:18px;background:linear-gradient(#4B5690,#2B3360);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 24px 40px -18px rgba(0,0,0,.7)}
+.ps-led{position:absolute;right:28px;top:22px;width:10px;height:10px;border-radius:50%;background:#F59E0B;box-shadow:0 0 10px #F59E0B;animation:ps-blink .25s steps(2) infinite}
+.ps-led2{right:46px;background:#22C55E;box-shadow:0 0 10px #22C55E;animation:none}
+.ps-fly .ps-led{background:#22C55E;box-shadow:0 0 10px #22C55E;animation:none}
+@keyframes ps-blink{50%{opacity:.25}}
+.ps-screen{position:absolute;left:26px;top:18px;padding:.25rem .5rem;border-radius:6px;background:#062016;color:#7CFFBF;font:700 .62rem var(--mono);font-style:normal;letter-spacing:.1em;text-shadow:0 0 6px rgba(124,255,191,.7)}
+.ps-fly .ps-screen{font-size:0}
+.ps-fly .ps-screen::after{content:"DONE ✓";font-size:.62rem}
+.ps-btn{position:absolute;left:26px;bottom:20px;width:34px;height:8px;border-radius:4px;background:#8F9AC8}
+.ps-btn+.ps-btn{left:68px}
+.ps-tray{position:absolute;left:44px;right:44px;bottom:6px;height:22px;border-radius:0 0 12px 12px;background:linear-gradient(#232A4D,#1A2040)}
+.ps-done{position:absolute;z-index:3;left:50%;top:40%;display:flex;align-items:center;gap:.5rem;padding:.6rem 1.1rem;border-radius:999px;background:#fff;color:#14532D;font-weight:800;font-size:1rem;white-space:nowrap;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);transform:translate(-50%,-50%) scale(.4);opacity:0}
+.ps-done span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#16A34A;color:#fff;font-size:.85rem}
+.ps-fly .ps-done{animation:ps-done .5s cubic-bezier(.3,1.6,.5,1) .7s forwards}
+@keyframes ps-done{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.ps-skip{position:absolute;bottom:28px;left:0;right:0;margin:0;text-align:center;font:600 .75rem var(--mono);color:rgba(255,255,255,.6)}
+@media (max-width:640px){.ps-stage{transform:scale(.82);animation:none}}
+
+/* ---- terminal open/close: CRT power-on and power-off ---- */
+.term-back{animation:tl-dim .3s ease both}
+@keyframes tl-dim{from{background-color:rgba(8,10,24,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}}
+.term-back.closing{animation:tl-undim .36s ease forwards}
+@keyframes tl-undim{to{background-color:rgba(8,10,24,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}}
+.term{position:relative;animation:tl-on .6s cubic-bezier(.2,.8,.2,1) both}
+.term::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center,#F0FFFB,#7CFFDF 40%,rgba(95,211,199,0) 75%);mix-blend-mode:screen;opacity:0;animation:tl-glow .7s ease-out both}
+@keyframes tl-on{0%{opacity:0;transform:scale(.02,.004)}6%{opacity:1;transform:scale(.06,.006)}38%{transform:scale(1,.006)}70%{transform:scale(1,1.03)}100%{opacity:1;transform:none}}
+@keyframes tl-glow{0%,30%{opacity:1}100%{opacity:0}}
+.term-back.closing .term{animation:tl-off .34s cubic-bezier(.6,0,.8,.4) forwards}
+.term-back.closing .term::before{animation:tl-glow-off .34s ease-in forwards}
+@keyframes tl-off{0%{transform:none}55%{transform:scale(1,.006)}100%{transform:scale(0,.004);opacity:.6}}
+@keyframes tl-glow-off{0%{opacity:0}55%,100%{opacity:1}}
+.term-out>div{animation:tl-line .25s ease-out both}
+@keyframes tl-line{from{opacity:0;transform:translateX(-6px)}}
+@media (prefers-reduced-motion:reduce){.term-back,.term,.term::before,.term-out>div{animation:none!important}}

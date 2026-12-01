@@ -22,24 +22,30 @@ export default function Terminal() {
   const sample = useCapability("sample");
   const clock = useTime();
   const [open, setOpen] = useState(false);
+  const [closing, setClosing] = useState(false);
   const [lines, setLines] = useState([]);
   const [val, setVal] = useState("");
   const hist = useRef([]), hIdx = useRef(0), booted = useRef(false), outRef = useRef(null), inRef = useRef(null), ret = useRef(null);
 
   const print = (...ls) => setLines(x => [...x, ...ls.map(l => (typeof l === "string" ? [C("", l)] : Array.isArray(l) ? l : [l]))]);
-  const close = () => { setOpen(false); ret.current && ret.current.focus && ret.current.focus({ preventScroll: true }); };
+  // closing: the screen collapses to a line, then a dot, like an old CRT switching off
+  const close = () => {
+    const done = () => { setOpen(false); setClosing(false); ret.current && ret.current.focus && ret.current.focus({ preventScroll: true }); };
+    if (reduceMotion) return done();
+    setClosing(true); setTimeout(done, 360);
+  };
   const later = (fn, ms = 350) => setTimeout(() => { close(); fn(); }, ms);
 
-  useEffect(() => bus.on("term:open", () => { ret.current = document.activeElement; setOpen(true); }), []);
+  useEffect(() => bus.on("term:open", () => { ret.current = document.activeElement; setClosing(false); setOpen(true); }), []);
   useEffect(() => {
     if (!open) return;
     if (!booted.current) {
       booted.current = true;
       const boot = [[C("d", "Dev OS 2.0 (React build), kernel 2024.10-brandscapes")], [C("d", "Mounting /projects ... ok")], [C("d", "Indexing resume for RAG ... " + resume.chunks.length + " passages")], ["Welcome. Type ", C("s", "help"), " to look around, or ", C("s", "ask"), " followed by any question."].map(x => typeof x === "string" ? C("", x) : x)];
-      boot.forEach((l, i) => setTimeout(() => print(l), reduceMotion ? 0 : i * 140));
+      boot.forEach((l, i) => setTimeout(() => print(l), reduceMotion ? 0 : 550 + i * 140));
     }
-    setTimeout(() => inRef.current && inRef.current.focus(), 30);
-  }, [open]);
+    setTimeout(() => inRef.current && inRef.current.focus(), reduceMotion ? 30 : 500);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (outRef.current) outRef.current.scrollTop = outRef.current.scrollHeight; }, [lines]);
 
   async function askRag(question) {
@@ -137,7 +143,7 @@ export default function Terminal() {
   };
   if (!open) return null;
   return (
-    <div className="term-back" onClick={e => e.target === e.currentTarget && close()}>
+    <div className={"term-back" + (closing ? " closing" : "")} onClick={e => e.target === e.currentTarget && close()}>
       <div className="term" role="dialog" aria-modal="true" aria-label="Terminal">
         <div className="term-bar"><i /><i /><i /><span>subham@ops: ~</span><button type="button" onClick={close}>esc</button></div>
         <div className="term-out" ref={outRef} aria-live="polite">{lines.map((l, i) => <div key={i}>{l.map((s, j) => <span key={j} className={s.cls}>{s.t}</span>)}{!l.length || (l.length === 1 && !l[0].t) ? "\u00a0" : null}</div>)}</div>

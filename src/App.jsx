@@ -12,6 +12,7 @@ import Palette from "./components/Palette.jsx";
 import Tldr from "./components/Tldr.jsx";
 import Frieze from "./components/Frieze.jsx";
 import Cursor from "./components/Cursor.jsx";
+import PrintShow from "./components/PrintShow.jsx";
 import { TimeProvider } from "./lib/time.jsx";
 import { ToastProvider, useToast, bus, confetti, copyText, reduceMotion } from "./lib/ui.jsx";
 import { EMAIL } from "./lib/data.js";
@@ -125,6 +126,7 @@ export default function App() {
       </footer>
       <Terminal />
       <Palette />
+      <PrintShow />
       <Tldr />
       <Cursor />
       </TimeProvider>

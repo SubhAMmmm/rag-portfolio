@@ -143,22 +143,7 @@ export default function Nav() {
             </div>
           </div>
           <ResumeIconButton />
-          <button className="term-nav term-rocket" onClick={() => bus.emit("term:open")} aria-label="Open terminal">
-            {/* a little rocket on its pad: on hover it rumbles, blasts off with a flame trail, then drops back in and lands */}
-            <span className="tr-pad" aria-hidden="true">
-              <span className="tr-ship">
-                <svg viewBox="0 0 20 28">
-                  <path className="tr-body" d="M10 1C14.5 5 15.5 11 15 18H5C4.5 11 5.5 5 10 1Z" />
-                  <circle className="tr-win" cx="10" cy="10" r="2.6" />
-                  <path className="tr-fin" d="M5 13 1.5 19.5 5 19ZM15 13l3.5 6.5L15 19Z" />
-                  <path className="tr-nozzle" d="M7 18h6l-1 2.4H8Z" />
-                </svg>
-                <i className="tr-flame" />
-              </span>
-              <i className="tr-smoke" /><i className="tr-smoke s2" />
-            </span>
-            <span className="tr-gt" aria-hidden="true">&gt;_</span><em>Terminal</em>
-          </button>
+          <button className="term-nav" onClick={() => bus.emit("term:open")} aria-label="Open terminal"><span aria-hidden="true"><i className="tn-gt">&gt;</i><i className="tn-cur">_</i></span><em><i className="tn-type">Terminal</i></em></button>
           <button className="kbd-btn mech" onClick={() => bus.emit("palette:open")} aria-label="Open command menu"><i className="mech-glow" aria-hidden="true" /><span>Commands</span> <kbd><i className="keycap keycap-mod">{isMac ? "⌘" : "Ctrl"}</i><i className="keycap keycap-k">K</i></kbd></button>
           <button className="theme-btn" onClick={() => bus.emit("theme")} aria-label="Switch colour theme">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><defs><mask id="tb-bite" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" /><circle className="tb-bite" cx="25" cy="-1" r="5.2" fill="#000" /></mask></defs><circle className="tb-core" cx="12" cy="12" r="4.5" mask="url(#tb-bite)" /><path className="tb-rays" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>
