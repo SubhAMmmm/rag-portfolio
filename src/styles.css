@@ -1522,20 +1522,18 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 @keyframes rp-pop{from{transform:translateY(8px)}}
 
 /* mechanical keys */
-.kbd-btn.mech{position:relative;isolation:isolate;overflow:visible;background:linear-gradient(#262C47,#161A2E);border-color:#323B66;color:#A9B1D6;padding:0 .5rem 0 .75rem;gap:.5rem}
-.kbd-btn.mech>span{font:700 .64rem var(--mono);letter-spacing:.1em;text-transform:uppercase;text-shadow:0 -1px 0 rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.06)}
+/* light theme: a cream vintage-typewriter plate; dark theme: a dark plate (variables below) */
+.kbd-btn.mech{--mk-p1:#FBF8F1;--mk-p2:#EDE6D6;--mk-bd:#D8CFBB;--mk-tx:#6B6250;--mk-tx-h:#1A2042;--mk-bd-h:#C9962E;--mk-glow:rgba(201,150,46,.28);--mk-k1:#FFFFFF;--mk-k2:#E9E3D3;--mk-kbd:#B9AE95;--mk-kink:#1A2042;--mk-ks:#A89C80;--mk-hit1:#FFE29A;--mk-hit2:#F2B544;--mk-hit-tx:#3B2A06;--mk-sp1:#E0A82E;--mk-sp2:#0D756E}
+:root[data-theme="dark"] .kbd-btn.mech{--mk-p1:#262C47;--mk-p2:#161A2E;--mk-bd:#323B66;--mk-tx:#A9B1D6;--mk-tx-h:#F8D98E;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#FAFBFE;--mk-k2:#D3D8E6;--mk-kbd:#98A1BE;--mk-kink:#1A2042;--mk-ks:#6F7896;--mk-hit1:#FFD978;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#F0BC52;--mk-sp2:#5FD3C7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kbd-btn.mech{--mk-p1:#262C47;--mk-p2:#161A2E;--mk-bd:#323B66;--mk-tx:#A9B1D6;--mk-tx-h:#F8D98E;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#FAFBFE;--mk-k2:#D3D8E6;--mk-kbd:#98A1BE;--mk-kink:#1A2042;--mk-ks:#6F7896;--mk-hit1:#FFD978;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#F0BC52;--mk-sp2:#5FD3C7}}
+.kbd-btn.mech{position:relative;isolation:isolate;overflow:visible;background:linear-gradient(var(--mk-p1),var(--mk-p2));border-color:var(--mk-bd);color:var(--mk-tx);padding:0 .5rem 0 .75rem;gap:.5rem;transition:color .2s,border-color .25s,box-shadow .25s}
+.kbd-btn.mech>span{font:700 .64rem var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
 .kbd-btn.mech kbd{gap:4px}
-.kbd-btn.mech .keycap{min-width:22px;height:22px;padding:0 5px;border-radius:5px;font-size:.74rem;font-weight:800;color:#1A2042;background:linear-gradient(#FAFBFE,#D3D8E6);border:1px solid #98A1BE;box-shadow:0 3px 0 #6F7896,0 5px 6px rgba(0,0,0,.45);transform:translateY(-2px)}
-.mech-glow{position:absolute;left:10px;right:10px;bottom:-5px;height:10px;z-index:-1;border-radius:50%;background:linear-gradient(90deg,#F43F5E,#F59E0B,#22C55E,#06B6D4,#8B5CF6,#F43F5E);background-size:200% 100%;filter:blur(7px);opacity:0;transition:opacity .3s}
-.kbd-btn.mech:hover{color:#E4E8FF;border-color:#4B5590}
-.kbd-btn.mech:hover .mech-glow,.kbd-btn.mech:focus-visible .mech-glow{opacity:.9;animation:mech-rgb 2s linear infinite}
-@keyframes mech-rgb{to{background-position:200% 0}}
-.kbd-btn.mech:hover .keycap-mod{animation:mech-hold 1.6s cubic-bezier(.3,.7,.4,1) infinite}
-.kbd-btn.mech:hover .keycap-k{animation:mech-tap 1.6s cubic-bezier(.3,.7,.4,1) infinite}
-.kbd-btn.mech:active .keycap{animation:none;transform:translateY(1px);box-shadow:0 0 0 #6F7896,0 1px 2px rgba(0,0,0,.4)}
-@keyframes mech-hold{0%,8%,78%,100%{transform:translateY(-2px);box-shadow:0 3px 0 #6F7896,0 5px 6px rgba(0,0,0,.45)}14%,70%{transform:translateY(1px);box-shadow:0 0 0 #6F7896,0 1px 2px rgba(0,0,0,.4);background:linear-gradient(#FFF7DB,#F3D98A)}}
-@keyframes mech-tap{0%,30%,48%,100%{transform:translateY(-2px);box-shadow:0 3px 0 #6F7896,0 5px 6px rgba(0,0,0,.45)}36%,42%{transform:translateY(1px);box-shadow:0 0 0 #6F7896,0 1px 2px rgba(0,0,0,.4);background:linear-gradient(#FFF7DB,#F3D98A)}}
-@media (prefers-reduced-motion:reduce){.rp-led,.rib-printer svg,.rp-paper,.rp-line,.mech-glow,.kbd-btn.mech .keycap{animation:none!important}}
+.kbd-btn.mech .keycap{min-width:22px;height:22px;padding:0 5px;border-radius:5px;font-size:.74rem;font-weight:800;color:var(--mk-kink);background:linear-gradient(var(--mk-k1),var(--mk-k2));border:1px solid var(--mk-kbd);box-shadow:0 3px 0 var(--mk-ks),0 4px 5px rgba(0,0,0,.25);transform:translateY(-2px)}
+.kbd-btn.mech:hover,.kbd-btn.mech:focus-visible{border-color:var(--mk-bd-h);box-shadow:0 0 0 3px var(--mk-glow),0 6px 16px -8px var(--mk-glow)}
+.kbd-btn.mech:hover>span,.kbd-btn.mech:focus-visible>span{color:var(--mk-tx-h)}
+.kbd-btn.mech:active .keycap{animation:none;transform:translateY(1px);box-shadow:0 0 0 var(--mk-ks),0 1px 2px rgba(0,0,0,.3)}
+@media (prefers-reduced-motion:reduce){.rp-led,.rib-printer svg,.rp-paper,.rp-line,.kbd-btn.mech .keycap{animation:none!important}}
 
 /* ---- logo: "Subham" written as an ink signature, then ".dev" pops in and the dot drops like an ink blot ---- */
 .mark.mark-sig{align-items:flex-end}
@@ -1616,3 +1614,30 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .term-out>div{animation:tl-line .25s ease-out both}
 @keyframes tl-line{from{opacity:0;transform:translateX(-6px)}}
 @media (prefers-reduced-motion:reduce){.term-back,.term,.term::before,.term-out>div{animation:none!important}}
+
+/* ---- Commands button: typewriter keys (hover) + typewriter command menu (open) ---- */
+.kbd-btn.mech .keycap{position:relative}
+.kbd-btn.mech .keycap::after{content:"";position:absolute;left:50%;top:-3px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;background:transparent;box-shadow:0 0 0 0 #F0BC52;opacity:0;pointer-events:none}
+.kbd-btn.mech:hover .keycap,.kbd-btn.mech:focus-visible .keycap{animation:tw-strike 1.15s cubic-bezier(.3,.7,.4,1) infinite}
+.kbd-btn.mech:hover .keycap-k,.kbd-btn.mech:focus-visible .keycap-k{animation-delay:.26s}
+.kbd-btn.mech:hover .keycap::after,.kbd-btn.mech:focus-visible .keycap::after{animation:tw-ink 1.15s ease-out infinite}
+.kbd-btn.mech:hover .keycap-k::after,.kbd-btn.mech:focus-visible .keycap-k::after{animation-delay:.26s}
+@keyframes tw-strike{
+  0%,30%,100%{transform:translateY(-2px);box-shadow:0 3px 0 var(--mk-ks),0 4px 5px rgba(0,0,0,.25)}
+  6%{transform:translateY(2px) scale(.94);box-shadow:0 0 0 var(--mk-ks),0 0 0 3px var(--mk-glow);background:linear-gradient(var(--mk-hit1),var(--mk-hit2));color:var(--mk-hit-tx);border-color:var(--mk-hit2)}
+  16%{box-shadow:0 3px 0 var(--mk-ks),0 0 0 2px var(--mk-glow);background:linear-gradient(var(--mk-hit1),var(--mk-hit2));color:var(--mk-hit-tx)}
+  13%{transform:translateY(-4px)}
+  20%{transform:translateY(-1px)}}
+@keyframes tw-ink{
+  0%,4%{opacity:0;box-shadow:0 0 0 0 var(--mk-sp1),0 0 0 0 var(--mk-sp2),0 0 0 0 var(--mk-sp1),0 0 0 0 var(--mk-sp2)}
+  7%{opacity:1}
+  24%{opacity:0;box-shadow:-9px -6px 0 0 var(--mk-sp1),9px -6px 0 0 var(--mk-sp2),-4px -11px 0 -.5px var(--mk-sp1),5px -11px 0 -.5px var(--mk-sp2)}
+  100%{opacity:0}}
+/* the menu feeds up like paper out of a typewriter, in notched steps */
+.palette{animation:tw-feed .5s steps(7,end) both}
+@keyframes tw-feed{from{clip-path:inset(0 0 100% 0);transform:translateY(46px)}to{clip-path:inset(0);transform:none}}
+.palette li span{font-family:var(--mono);font-size:.92rem;letter-spacing:-.01em}
+.palette li small{transition:opacity .25s}
+.palette li.typing small{opacity:0}
+.tw-caret{display:inline-block;width:.5em;height:1.05em;margin-left:1px;vertical-align:-3px;background:var(--gold);animation:tn-blink .5s steps(1) infinite}
+@media (prefers-reduced-motion:reduce){.palette,.kbd-btn.mech .keycap,.kbd-btn.mech .keycap::after{animation:none!important}}

@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { bus, scrollToId } from "../lib/ui.jsx";
+import { bus, scrollToId, reduceMotion } from "../lib/ui.jsx";
+import { blip } from "../lib/sound.js";
 import { EMAIL } from "../lib/data.js";
 import { useTime } from "../lib/time.jsx";
 
@@ -23,6 +24,19 @@ export default function Palette() {
     { t: "Copy my email", h: EMAIL, f: () => navigator.clipboard?.writeText(EMAIL) },
     { t: "Switch colour theme", h: "Light or dark", f: () => bus.emit("theme") }
   ], [clock.playDay]);
+  // typewriter: on open, every command is typed out letter by letter (staggered), with key clicks and a bell at the end
+  const [tick, setTick] = useState(1e9);
+  const STAGGER = 3, TOTAL = Math.max(...COMMANDS.map((c, i) => i * STAGGER + c.t.length)) + 2;
+  useEffect(() => {
+    if (!open || reduceMotion) { setTick(1e9); return; }
+    setTick(0);
+    let t = 0; const id = setInterval(() => {
+      t += 1; setTick(t);
+      if (t % 4 === 0) blip(2000 + Math.random() * 600, .008, .015);
+      if (t >= TOTAL) { clearInterval(id); blip(2093, .035, .6); setTimeout(() => blip(2637, .02, .5), 40); }
+    }, 13);
+    return () => clearInterval(id);
+  }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = COMMANDS.filter(c => (c.t + " " + c.h).toLowerCase().includes(q.toLowerCase().trim()));
 
   useEffect(() => {
@@ -38,7 +52,7 @@ export default function Palette() {
   return (
     <div className="modal-back palette-back" onClick={e => e.target === e.currentTarget && close()}>
       <div className="palette" role="dialog" aria-modal="true" aria-label="Command menu">
-        <input ref={inRef} value={q} onChange={e => { setQ(e.target.value); setSel(0); }} placeholder="Type a command or search" aria-label="Search commands"
+        <input ref={inRef} value={q} onChange={e => { setQ(e.target.value); setSel(0); setTick(1e9); }} placeholder="Type a command or search" aria-label="Search commands"
           onKeyDown={e => {
             if (e.key === "Escape") close();
             else if (e.key === "ArrowDown") { e.preventDefault(); setSel(s => (s + 1) % Math.max(1, shown.length)); }
@@ -46,7 +60,12 @@ export default function Palette() {
             else if (e.key === "Enter") { e.preventDefault(); run(sel); }
           }} />
         <ul role="listbox">
-          {shown.length ? shown.map((c, i) => <li key={c.t} role="option" aria-selected={i === sel} onMouseEnter={() => setSel(i)} onClick={() => run(i)}><span>{c.t}</span><small>{c.h}</small></li>)
+          {shown.length ? shown.map((c, i) => {
+            const n = Math.max(0, tick - i * STAGGER), typing = n > 0 && n < c.t.length, done = n >= c.t.length;
+            return <li key={c.t} role="option" aria-selected={i === sel} aria-label={c.t + ", " + c.h} className={done ? "typed" : "typing"} onMouseEnter={() => setSel(i)} onClick={() => run(i)}>
+              <span aria-hidden="true">{done ? c.t : c.t.slice(0, n)}{typing && <i className="tw-caret" />}</span><small aria-hidden="true">{c.h}</small>
+            </li>;
+          })
             : <li className="none">No command matches “{q}”.</li>}
         </ul>
       </div>

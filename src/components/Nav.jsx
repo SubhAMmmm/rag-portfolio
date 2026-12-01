@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ResumeIconButton } from "./ResumeButton.jsx";
 import { bus } from "../lib/ui.jsx";
+import { blip } from "../lib/sound.js";
 
 const LINKS = [["work", "Work"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
 // phone helm menu: the four sections fan out below the wheel like spoke ends
@@ -144,7 +145,7 @@ export default function Nav() {
           </div>
           <ResumeIconButton />
           <button className="term-nav" onClick={() => bus.emit("term:open")} aria-label="Open terminal"><span aria-hidden="true"><i className="tn-gt">&gt;</i><i className="tn-cur">_</i></span><em><i className="tn-type">Terminal</i></em></button>
-          <button className="kbd-btn mech" onClick={() => bus.emit("palette:open")} aria-label="Open command menu"><i className="mech-glow" aria-hidden="true" /><span>Commands</span> <kbd><i className="keycap keycap-mod">{isMac ? "⌘" : "Ctrl"}</i><i className="keycap keycap-k">K</i></kbd></button>
+          <button className="kbd-btn mech" onClick={() => bus.emit("palette:open")} onMouseEnter={() => { if (matchMedia("(hover:hover)").matches) { blip(1900, .018, .03); setTimeout(() => blip(1700, .018, .03), 260); } }} aria-label="Open command menu"><span>Commands</span> <kbd><i className="keycap keycap-mod">{isMac ? "⌘" : "Ctrl"}</i><i className="keycap keycap-k">K</i></kbd></button>
           <button className="theme-btn" onClick={() => bus.emit("theme")} aria-label="Switch colour theme">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><defs><mask id="tb-bite" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" /><circle className="tb-bite" cx="25" cy="-1" r="5.2" fill="#000" /></mask></defs><circle className="tb-core" cx="12" cy="12" r="4.5" mask="url(#tb-bite)" /><path className="tb-rays" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>
           </button>
