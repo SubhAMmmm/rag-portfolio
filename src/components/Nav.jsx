@@ -6,35 +6,13 @@ import { blip } from "../lib/sound.js";
 const LINKS = [["work", "Work"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
 // phone helm menu: the four sections fan out below the wheel like spoke ends
 const FAN = [150, 113, 67, 30].map(a => [Math.round(Math.cos(a * Math.PI / 180) * 104), Math.round(Math.sin(a * Math.PI / 180) * 96) + 14]);
-/** "Subham" as an ink signature: each letter's outline is traced by the pen in turn, then the ink fills in.
-    Plays on load and again on hover. Measures itself once the script font has loaded, so it can fold to just
-    the "S" inside the floating pill. */
-const SIG = "Subham";
-function useSignature() {
-  const ref = useRef(null);
-  const [m, setM] = useState({ w: 110, s: 17 });
-  const [run, setRun] = useState(0), last = useRef(performance.now());
-  useLayoutEffect(() => {
-    let off = false;
-    // measure the signed word; repeat whenever fonts finish loading so a late font never leaves it cut short
-    const measure = () => { const t = ref.current; if (!t || off) return; try { const w = Math.ceil(Math.max(t.getComputedTextLength(), t.getBBox().width)) + 10, sw = Math.ceil(t.getSubStringLength(0, 1)); setM(o => (o.w === w && o.s === sw) ? o : { w, s: sw }); } catch { /* not rendered yet */ } };
-    const fonts = document.fonts;
-    const first = fonts && fonts.load ? fonts.load('700 28px "Dancing Script"') : Promise.resolve();
-    first.then(() => { measure(); setRun(r => r + 1); last.current = performance.now(); });
-    fonts && fonts.ready && fonts.ready.then(measure);
-    fonts && fonts.addEventListener && fonts.addEventListener("loadingdone", measure);
-    const t1 = setTimeout(measure, 1500), t2 = setTimeout(measure, 4000);
-    return () => { off = true; clearTimeout(t1); clearTimeout(t2); fonts && fonts.removeEventListener && fonts.removeEventListener("loadingdone", measure); };
-  }, []);
-  useLayoutEffect(() => { const t = ref.current; if (!t) return; try { const w = Math.ceil(Math.max(t.getComputedTextLength(), t.getBBox().width)) + 10; if (w > m.w) setM(o => ({ ...o, w })); } catch { /* ignore */ } });
-  const replay = () => { if (performance.now() - last.current > 1900) { last.current = performance.now(); setRun(r => r + 1); } };
-  return { replay, run, el: (
-    <span className="mk-sig" style={{ "--sw": m.w + "px", "--ss": m.s + "px" }} aria-hidden="true">
-      <svg key={run} width={m.w} height="36" viewBox={`0 0 ${m.w} 36`}>
-        <text ref={ref} x="2" y="27" className="mk-ink">{SIG.split("").map((c, i) => <tspan key={i} style={{ animationDelay: (i * .16).toFixed(2) + "s, " + (.95 + i * .05).toFixed(2) + "s" }}>{c}</tspan>)}</text>
-      </svg>
+/** Brand monogram: a rounded badge with a bold "S" and a gold dot (colours follow the theme). */
+function MonoMark() {
+  return (
+    <span className="mk-mono" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" className="mm-bg" /><text x="29" y="47" textAnchor="middle" className="mm-s">S</text><circle cx="48" cy="45" r="5.5" className="mm-dot" /></svg>
     </span>
-  ) };
+  );
 }
 
 const STEPS = [["top", "plan"], ["work", "build"], ["prod", "test"], ["ask", "release"], ["skills", "deploy"], ["contact", "monitor"]];
@@ -53,7 +31,6 @@ export default function Nav() {
   const dropRef = useRef(null), openY = useRef(0);
   const ulRef = useRef(null);
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-  const sig = useSignature();
   useEffect(() => {
     const on = () => {
       setScrolled(scrollY > 8);
@@ -100,8 +77,8 @@ export default function Nav() {
     <>
       <header className={"nav" + (scrolled ? " scrolled" : "") + (island ? " island" : "")} data-component="Nav">
         <div className="wrap">
-          <a className="mark mark-sig" href="#top" aria-label="Subham.dev, back to top" onMouseEnter={sig.replay} onFocus={sig.replay}>
-            {sig.el}<span key={"d" + sig.run} className="mk-dot" aria-hidden="true">.</span><span key={"t" + sig.run} className="mk-fold mk-tld" aria-hidden="true">dev</span>
+          <a className="mark mark-mono" href="#top" aria-label="Subham.dev, back to top">
+            <MonoMark /><span className="mk-word" aria-hidden="true">Subham<span className="mk-tld">.dev</span></span>
           </a>
           <ul ref={ulRef} onMouseLeave={() => { setHover(""); setMx(0); }}
             onMouseMove={e => { const a = e.target.closest && e.target.closest("li > a"); if (!a) return; const r = a.getBoundingClientRect(); setMx(Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2)))); }} className={blob ? (blob.dir || "") + (blob.on ? " has-blob" : "") : undefined}

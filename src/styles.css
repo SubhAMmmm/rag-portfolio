@@ -1535,20 +1535,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .kbd-btn.mech:active .keycap{animation:none;transform:translateY(1px);box-shadow:0 0 0 var(--mk-ks),0 1px 2px rgba(0,0,0,.3)}
 @media (prefers-reduced-motion:reduce){.rp-led,.rib-printer svg,.rp-paper,.rp-line,.kbd-btn.mech .keycap{animation:none!important}}
 
-/* ---- logo: "Subham" written as an ink signature, then ".dev" pops in and the dot drops like an ink blot ---- */
-.mark.mark-sig{align-items:flex-end}
-.mk-sig{display:block;flex:none;overflow:hidden;max-width:160px;margin:-6px -7px -2.5px 0;transition:max-width .5s cubic-bezier(.6,0,.2,1)}
-.mk-sig svg{display:block;max-width:none;overflow:visible}
-.mk-ink{font:700 28px "Dancing Script",cursive;letter-spacing:.2px}
-.mk-ink tspan{fill:var(--ink);fill-opacity:0;stroke:var(--ink);stroke-width:.9;stroke-linejoin:round;stroke-dasharray:160;stroke-dashoffset:160;animation:mk-pen .55s cubic-bezier(.45,0,.35,1) forwards,mk-ink .45s ease forwards}
-@keyframes mk-pen{to{stroke-dashoffset:0}}
-@keyframes mk-ink{to{fill-opacity:1;stroke-width:.25}}
-.mark-sig .mk-tld{animation:mk-pop .45s cubic-bezier(.3,1.6,.5,1) 1.15s backwards}
-@keyframes mk-pop{from{opacity:0;transform:translateY(6px) scale(.6)}}
-.mark-sig .mk-dot{display:inline-block;transform-origin:50% 85%;animation:mk-blot .6s cubic-bezier(.5,0,.5,1) 1.3s backwards}
-@keyframes mk-blot{0%{opacity:0;transform:translateY(-16px) scale(.6)}55%{opacity:1;transform:translateY(0) scale(1.5,.55)}75%{transform:scale(.85,1.2)}100%{transform:none}}
-.nav.island .mk-sig{max-width:var(--ss);margin-right:2px}
-@media (prefers-reduced-motion:reduce){.mk-ink tspan{animation:none;fill-opacity:1;stroke-width:0}.mark-sig .mk-tld,.mark-sig .mk-dot{animation:none}}
+
 
 /* ---- resume download: full-screen printing show ---- */
 .ps-wrap{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(8,10,28,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:ps-in .3s ease both;cursor:pointer}
@@ -1641,3 +1628,20 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .palette li.typing small{opacity:0}
 .tw-caret{display:inline-block;width:.5em;height:1.05em;margin-left:1px;vertical-align:-3px;background:var(--gold);animation:tn-blink .5s steps(1) infinite}
 @media (prefers-reduced-motion:reduce){.palette,.kbd-btn.mech .keycap,.kbd-btn.mech .keycap::after{animation:none!important}}
+
+/* ---- brand monogram: bold "S" badge with a gold dot + "Subham.dev" wordmark ---- */
+.mark.mark-mono{align-items:center}
+.mk-mono{display:block;flex:none;width:32px;height:32px;margin-right:.55rem;transition:transform .35s cubic-bezier(.3,1.6,.5,1),width .5s cubic-bezier(.6,0,.2,1),height .5s cubic-bezier(.6,0,.2,1),margin .5s}
+.mk-mono svg{display:block;width:100%;height:100%;max-width:none;overflow:visible}
+.mm-bg{fill:var(--ink)}
+.mm-s{font:800 44px "Bricolage Grotesque",system-ui,sans-serif;fill:var(--bg)}
+.mm-dot{fill:var(--gold);transform-box:fill-box;transform-origin:50% 100%}
+.mk-word{display:block;overflow:hidden;max-width:8em;white-space:nowrap;transition:max-width .5s cubic-bezier(.6,0,.2,1),opacity .35s}
+.mark-mono .mk-tld{color:var(--gold)}
+.mark:hover .mk-mono,.mark:focus-visible .mk-mono{transform:rotate(-7deg) scale(1.06)}
+.mark:hover .mm-dot,.mark:focus-visible .mm-dot{animation:mm-hop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes mm-hop{40%{transform:translateY(-9px) scale(.9,1.1)}70%{transform:translateY(0) scale(1.2,.8)}100%{transform:none}}
+/* floating pill: just the badge */
+.nav.island .mk-word{max-width:0;opacity:0}
+.nav.island .mk-mono{margin-right:0;width:34px;height:34px}
+@media (prefers-reduced-motion:reduce){.mk-mono{transition:none}.mark:hover .mm-dot{animation:none}}
