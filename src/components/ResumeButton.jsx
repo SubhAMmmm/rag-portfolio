@@ -62,15 +62,21 @@ export function ResumeIconButton() {
     ];
   };
   return (
-    <a className="rib" data-state={state} href={RESUME_PDF} download={RESUME_FILE} onClick={onClick} aria-label="Download resume (PDF)">
-      <span className="rib-ring" aria-hidden="true" />
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-        <path className="rib-doc" d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
-        <path className="rib-doc" d="M14 3v5h5" />
-        <path className="rib-arrow" d="M12 10.5v6.5M9.2 14.3 12 17l2.8-2.7" />
-        <path className="rib-check" d="M8.6 14.2l2.3 2.3 4.6-4.8" />
+    <a className="rib rib-printer" data-state={state} href={RESUME_PDF} download={RESUME_FILE} onClick={onClick} aria-label="Download resume (PDF)">
+      {/* a tiny printer: the page peeks out, prints on hover, feeds out and lifts off on click */}
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+        <g className="rp-paper">
+          <rect x="9.5" y="2" width="13" height="15" rx="1.4" className="rp-sheet" />
+          <path className="rp-line l1" d="M12 6h8" /><path className="rp-line l2" d="M12 8.8h6.5" /><path className="rp-line l3" d="M12 11.6h7.5" />
+          <path className="rp-tick" d="M12.3 8.6l2.6 2.6 4.8-5" />
+        </g>
+        <rect x="3.5" y="13" width="25" height="12" rx="3.2" className="rp-body" />
+        <rect x="8" y="12.2" width="16" height="2.6" rx="1.3" className="rp-slot" />
+        <rect x="7" y="17.6" width="6" height="1.8" rx=".9" className="rp-key" />
+        <circle cx="24" cy="18.5" r="1.4" className="rp-led" />
+        <rect x="8.5" y="24" width="15" height="3.4" rx="1.2" className="rp-tray" />
       </svg>
-      <span className="rib-tip" role="tooltip">{state === "done" ? "Downloaded ✓" : "Download resume"}</span>
+      <span className="rib-tip" role="tooltip">{state === "loading" ? "Printing…" : state === "done" ? "Downloaded ✓" : "Download resume"}</span>
     </a>
   );
 }
