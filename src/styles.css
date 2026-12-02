@@ -2283,7 +2283,13 @@ main{position:relative}
 /* the navbar (at the top of the page) takes the hero's zenith colour, so it blends into the sky with no line;
    the hero itself stays exactly where it was */
 .nav:not(.island){background-color:transparent}
-.nav:not(.island)::after{--bg:var(--hero-zen,transparent);bottom:-51px}   /* feathered edge in the sky colour: no line when the hero scrolls under the bar */
+.nav:not(.island)::after{display:none}
+/* transparent navbar: the hero's sky runs up behind the bar (the hero box starts under it), and everything inside
+   the hero is offset by the same --navh so the content, the wheel and the sky rail stay exactly where they were */
+:root{--navh:65px}
+main>.hero{margin-top:calc(-1 * var(--navh));min-height:calc(100vh + 1px);padding-top:calc(clamp(7rem,14vh,11rem) + var(--navh)) !important}
+main>.hero .skyrail{top:calc(clamp(6rem,13vh,10rem) + var(--navh)) !important}
+@media (max-width:900px){main>.hero{min-height:0;padding-top:calc(5rem + var(--navh)) !important}}
 /* while the bar sits over the sky it uses the sky's palette (same as the hero text), not the site theme's,
    so a night sky in light mode or a day sky in dark mode never leaves dark-on-dark or light-on-light icons */
 :root[data-sky="dark"] .nav:not(.island){color:var(--ink);--sea:#5FD3C7;--ink:#F3EFE5;--muted:#DCDDEB;--surface:rgba(14,19,48,.62);--line:rgba(243,239,229,.32);--gold:#F0BC52;--gold-soft:rgba(240,188,82,.18);--bg:var(--hero-zen)}
@@ -2294,3 +2300,14 @@ main{position:relative}
 :root[data-sky="light"] .nav:not(.island){color:var(--ink);--sea:#0B6A63;--ink:#0B1430;--muted:#14204A;--surface:rgba(255,255,255,.62);--line:rgba(18,29,61,.24);--gold:#8E5C04;--gold-soft:rgba(142,92,4,.14);--bg:var(--hero-zen)}
 main>.hero{background:linear-gradient(var(--zen,var(--hor)) 0 160px,var(--hor) 70%)}
 main>.hero .sky{-webkit-mask-image:linear-gradient(transparent,#000 140px);mask-image:linear-gradient(transparent,#000 140px)}
+
+/* phone: room under the wheel so it rides just above a deeper strip of sea */
+@media (max-width:900px){main>.hero{padding-bottom:5.5rem}}
+/* logo scramble: each letter's slot is sized by its final character, so the word never changes width while it
+   decodes (the random glyphs used to nudge the resume button next to it on phones) */
+.mk-hand i{position:relative}
+.mk-hand i::before{content:attr(data-c);visibility:hidden}
+.mk-hand i>span{position:absolute;left:50%;top:0;translate:-50% 0;white-space:pre}
+.mk-hand i.scr{min-width:0}
+/* phone: the icon-only terminal button keeps one width before and after its mono font loads, so its neighbours never shift */
+@media (max-width:640px){.nav:not(.island) .term-nav{flex:none;width:45px;padding-inline:0;justify-content:center}}

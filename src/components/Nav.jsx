@@ -139,7 +139,7 @@ export default function Nav() {
         <div className="wrap">
           <a className="mark mark-mono" href="#top" aria-label="Subham.dev, back to top" onMouseEnter={write.replay} onFocus={write.replay}>
             <MonoMark /><span className={"mk-word mk-hand" + (write.run ? "" : " mk-wait")} aria-hidden="true">
-              {write.chars.map((ch, i) => <i key={i} className={(i >= 6 ? "mk-tld" : "") + (i < write.locked ? " ok" : " scr")}>{ch}</i>)}
+              {write.chars.map((ch, i) => <i key={i} data-c={WORD[i]} className={(i >= 6 ? "mk-tld" : "") + (i < write.locked ? " ok" : " scr")}><span>{ch}</span></i>)}
             </span>
           </a>
           <ul ref={ulRef} onMouseLeave={() => { setHover(""); setMx(0); }}

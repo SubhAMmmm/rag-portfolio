@@ -40,7 +40,8 @@ export default function Sky() {
     const ro = new ResizeObserver(() => { const { width, height } = el.getBoundingClientRect(); if (width) setVH(Math.max(420, Math.round(1000 * height / width))); });
     ro.observe(el); return () => ro.disconnect();
   }, []);
-  const H = VH - 130; // horizon
+  // horizon: tall phone layouts get a deeper sea so the water under the wheel is actually visible
+  const SEA = VH > 1000 ? 380 : 130, H = VH - SEA;
   const elev = solarElevation(minutes);
   const [zen, mid, hor] = skyColors(elev);
   const night = Math.max(0, Math.min(1, (-elev - 2) / 10));
@@ -54,7 +55,8 @@ export default function Sky() {
   // the top of the sky (highest at noon / midnight) and are drawn a little larger; wide layouts keep the real horizon
   const portrait = VH > 1000, R = portrait ? 1.5 : 1;
   const arc = Math.sin(Math.max(0, Math.min(1, f)) * Math.PI);
-  const y = portrait ? 70 + (1 - arc) * 170 + (isDay && elev < 0 ? -elev * 12 : 0)
+  // (+170 viewBox units on phones ≈ the navbar height, since the sky now runs up behind the transparent bar)
+  const y = portrait ? 240 + (1 - arc) * 170 + (isDay && elev < 0 ? -elev * 12 : 0)
     : isDay ? H - Math.max(-30, elev) / 90 * Math.min(560, H * 1.15) : 150 - arc * 100;
   const sunCol = mix("#FF8A3D", "#FFF4D6", Math.max(0, Math.min(1, elev / 25)));
 
@@ -90,7 +92,7 @@ export default function Sky() {
         <rect y={H} width="1000" height={VH - H} fill="url(#seaG)" />
         {isDay && y < H + 10 && <rect x={x - 26} y={H} width="52" height={VH - H} fill="url(#refl)" opacity={Math.max(0, Math.min(1, (elev + 4) / 10))} />}
         <g className="waves" stroke={mix(hor, "#FFFFFF", .3)} strokeOpacity=".35" strokeLinecap="round">
-          {Array.from({ length: 14 }, (_, i) => <line key={i} x1={(i * 137) % 1000} y1={H + 12 + (i * 23) % 110} x2={(i * 137) % 1000 + 40 + (i % 3) * 20} y2={H + 12 + (i * 23) % 110} strokeWidth={1.5} style={{ animationDelay: (i * .37).toFixed(2) + "s" }} />)}
+          {Array.from({ length: 14 }, (_, i) => <line key={i} x1={(i * 137) % 1000} y1={H + 12 + (i * 23) % (SEA - 20)} x2={(i * 137) % 1000 + 40 + (i % 3) * 20} y2={H + 12 + (i * 23) % (SEA - 20)} strokeWidth={1.5} style={{ animationDelay: (i * .37).toFixed(2) + "s" }} />)}
         </g>
       </svg>
       <svg className="sky-fx" viewBox={`0 0 1000 ${VH}`} preserveAspectRatio="xMidYMax slice">

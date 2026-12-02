@@ -126,9 +126,9 @@ export default function Backdrop() {
   useEffect(() => {
     const el = ref.current, main = el?.parentElement, hero = main?.querySelector(".hero");
     if (!main || !hero) return;
-    let raf = 0;
+    let raf = 0;   // offsetHeight, not scrollHeight: scrollHeight counts this backdrop itself, so it could only ever grow
     const measure = () => { raf = 0;
-      const top = hero.offsetTop + hero.offsetHeight, H = Math.max(0, main.scrollHeight - top), W = main.clientWidth;
+      const top = hero.offsetTop + hero.offsetHeight, H = Math.max(0, main.offsetHeight - top), W = main.clientWidth;
       setBox(b => (b && Math.abs(b.top - top) < 2 && Math.abs(b.H - H) < 40 && b.W === W) ? b : { top, H, W }); };
     const ro = new ResizeObserver(() => { if (!raf) raf = requestAnimationFrame(measure); });
     ro.observe(main); measure();
