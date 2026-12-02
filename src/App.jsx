@@ -14,6 +14,7 @@ import Frieze from "./components/Frieze.jsx";
 import Cursor from "./components/Cursor.jsx";
 import PrintShow from "./components/PrintShow.jsx";
 import DayNight from "./components/DayNight.jsx";
+import Backdrop from "./components/Backdrop.jsx";
 import { TimeProvider } from "./lib/time.jsx";
 import { ToastProvider, useToast, bus, confetti, copyText, reduceMotion } from "./lib/ui.jsx";
 import { EMAIL } from "./lib/data.js";
@@ -106,6 +107,7 @@ export default function App() {
       <Nav />
       <main id="top">
         <Hero />
+        <Backdrop />
         <Work />
         <Frieze />
         <ProdSim />
