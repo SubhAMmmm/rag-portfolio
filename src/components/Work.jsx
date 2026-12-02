@@ -16,7 +16,7 @@ const SCORE = ["~70% cost", "<30 min", "1 apply", "0 manual"];
 const STOPS = [
   { id: "soa", kind: "camp", label: "Base camp", sub: "University · 2020–24",
     d: { eyebrow: "Base camp · 2020 – 2024", title: "Siksha 'O' Anusandhan University", body: "Where the journey began: a B.Tech in Computer Science and Engineering, finished with a CGPA of 8.54 out of 10. Along the way I picked up certifications in Machine Learning (NPTEL, IIT Kharagpur), AI & ML (upGrad) and later Microsoft Fabric Data Engineer Associate.", found: "B.Tech CSE · CGPA 8.54 / 10", stack: ["Computer Science", "Machine Learning", "Python", "SQL"] } },
-  { id: "bsc", kind: "fort", label: "Brandscapes", sub: "Oct 2024 → now",
+  { id: "bsc", kind: "fort", label: "Brandscapes\nConsultancy\nPvt. Ltd.", sub: "Oct 2024 → now",
     d: { eyebrow: "Checkpoint · October 2024 → now", title: "Brandscapes Consultancy Pvt. Ltd.", body: "My current post as DevOps & GenAI Engineer. From here I set out on four expeditions for enterprise clients like Coca-Cola, VISA and Johnson & Johnson: GenAI platforms, CI/CD pipelines and cloud infrastructure on Azure and AWS.", found: "4 expeditions shipped · 2+ years on the trail", stack: ["Azure", "AWS", "GitHub Actions", "Terraform", "LangGraph"] } },
   ...WORK.map((w, i) => ({ id: "w" + i, kind: "mini", n: i + 1, label: SHORT[i], score: SCORE[i],
     d: { eyebrow: `Mini checkpoint ${i + 1} · ${w.client}`, title: w.title, body: w.body, found: w.outcome, stack: w.stack, metric: w.metric } }))
@@ -35,7 +35,7 @@ const L = {
     paper: "M46 72 L515 44 L532 70 L550 40 L975 32 L966 182 L992 198 L962 214 L972 562 L884 654 L752 650 L738 630 L722 654 L26 644 L36 424 L10 408 L36 394 Z",
     fold: "M972 562 Q920 578 878 563 Q894 612 884 654 Z", foldG: [926, 610, 878, 563],
     curl: { x: 46, y: 86, rx: 20, ry: 23, wedge: "M46 63 Q210 32 364 53 Q210 64 46 109 Z", g: [200, 40, 200, 84] },
-    at: { soa: [120, 525], bsc: [160, 245], w0: [372, 150], w1: [590, 225], w2: [800, 205], w3: [590, 452], here: [712, 520], s1: [300, 560], s2: [100, 352] },
+    at: { soa: [120, 525], bsc: [160, 245], w0: [372, 150], w1: [590, 225], w2: [800, 205], w3: [590, 452], here: [712, 520], s1: [300, 560], s2: [106, 392] },
     tagHere: [712, 556], cont: [962, 478],
     scene: {
       river: "M24 428 C200 404 300 452 450 412 S700 386 862 372", cliff: [880, 340],
@@ -157,10 +157,12 @@ const QY = { camp: -66, fort: -104, mini: -36, side: -30 };
 const TAGY = { camp: 36, fort: 46, mini: 34, side: 30 };
 
 function Stop({ s, x, y, i, seen, open, hot, setHot }) {
-  const small = s.kind === "side" || s.kind === "mini", tw = s.label.length * (s.kind === "side" ? 6.4 : 7.8) + 26;
+  // a label may hold "\n" for a second line (long names); the tag grows downward and the subtitle moves with it
+  const lines = s.label.split("\n"), name = lines.join(" "), ex = (lines.length - 1) * 16;
+  const small = s.kind === "side" || s.kind === "mini", tw = Math.max(...lines.map(l => l.length)) * (s.kind === "side" ? 6.4 : 7.8) + 26;
   return (
     <g className={"mk mk-" + s.kind + (hot === s.id ? " hot" : "") + (hot && hot !== s.id ? " dim" : "") + (seen ? " seen" : "")} transform={`translate(${x} ${y})`} style={{ "--i": i }}
-      role="button" tabIndex={0} aria-label={`${s.label}: explore`} onClick={e => open(s, e)}
+      role="button" tabIndex={0} aria-label={`${name}: explore`} onClick={e => open(s, e)}
       onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(s, e); } }}
       onMouseEnter={() => setHot(s.id)} onMouseLeave={() => setHot("")} onFocus={() => setHot(s.id)} onBlur={() => setHot("")}>
       <circle r={small ? 30 : s.kind === "fort" ? 58 : 46} cy={small ? 4 : s.kind === "fort" ? -26 : -10} className="mk-hit" />
@@ -171,11 +173,11 @@ function Stop({ s, x, y, i, seen, open, hot, setHot }) {
         <g className="mk-q" transform={`translate(0 ${QY[s.kind]})`}><g className="mk-qb"><circle r={small ? 10 : 11.5} /><text y={small ? 4 : 4.6}>{seen ? "✓" : "!"}</text></g></g>
       </g>
       <g className="mk-tag" transform={`translate(0 ${TAGY[s.kind]})`}>
-        <rect x={-tw / 2} y={s.kind === "side" ? -10 : -12} width={tw} height={s.kind === "side" ? 20 : 24} rx={s.kind === "side" ? 10 : 12} />
-        <text y={s.kind === "side" ? 4 : 4.8} className={s.kind === "side" ? "sm" : ""}>{s.label}</text>
+        <rect x={-tw / 2} y={s.kind === "side" ? -10 : -12} width={tw} height={(s.kind === "side" ? 20 : 24) + ex} rx={s.kind === "side" ? 10 : 12} />
+        <text y={s.kind === "side" ? 4 : 4.8} className={s.kind === "side" ? "sm" : ""}>{lines.map((l, k) => <tspan key={k} x="0" dy={k ? 16 : 0}>{l}</tspan>)}</text>
       </g>
-      {s.sub && <text className="mk-sub" y={TAGY[s.kind] + 25}>{s.sub}</text>}
-      {s.score && <g className="mk-score" transform={`translate(0 ${TAGY[s.kind] + 27})`}>
+      {s.sub && <text className="mk-sub" y={TAGY[s.kind] + 25 + ex}>{s.sub}</text>}
+      {s.score && <g className="mk-score" transform={`translate(0 ${TAGY[s.kind] + 27 + ex})`}>
         <rect x={-(s.score.length * 3.7 + 20)} y="-11" width={s.score.length * 7.4 + 40} height="22" rx="11" />
         <text x="0" y="4">★ {s.score}</text>
       </g>}
@@ -242,7 +244,9 @@ function Chest({ s, onClose }) {
 export default function Work() {
   const tall = useTall(), lay = tall ? L.tall : L.wide;
   const [go, setGo] = useState(false), [sel, setSel] = useState(null), [hot, setHot] = useState("");
-  const [seen, setSeen] = useState(() => { try { return JSON.parse(localStorage.getItem("map-seen")) || []; } catch { return []; } });
+  // the hunt starts fresh on every visit (every stop back to "!"); the old saved progress is cleared once
+  const [seen, setSeen] = useState([]);
+  useEffect(() => { try { localStorage.removeItem("map-seen"); } catch { /* private mode */ } }, []);
   const ref = useRef(null);
   useEffect(() => {
     if (reduceMotion) { setGo(true); return; }
@@ -252,7 +256,7 @@ export default function Work() {
   const open = (s, e) => {
     const r = e.currentTarget.getBoundingClientRect();
     setSel({ ...s, ox: e.clientX || r.left + r.width / 2, oy: e.clientY || r.top + r.height / 2 }); setHot("");
-    setSeen(v => { if (v.includes(s.id)) return v; const n = [...v, s.id]; try { localStorage.setItem("map-seen", JSON.stringify(n)); } catch {} return n; });
+    setSeen(v => v.includes(s.id) ? v : [...v, s.id]);
   };
   const path = route([...STOPS.map(s => lay.at[s.id]), lay.at.here, lay.end]);
   const side = SIDE.map(s => { const a = lay.at.soa, b = lay.at[s.id]; return `M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2 + (tall ? 0 : 30)},${(a[1] + b[1]) / 2 + (tall ? 30 : 0)} ${b[0]},${b[1]}`; });
@@ -273,7 +277,7 @@ export default function Work() {
             </div>
             <div className={"qprog" + (done >= ALL.length ? " done" : "")} role="status" aria-label={`${done} of ${ALL.length} treasures found`}>
               <span className="qp-lbl">{done >= ALL.length ? "All treasure found! 🏆" : "Treasures found"}</span>
-              <span className="qp-coins" aria-hidden="true">{ALL.map(x => <i key={x.id} className={seen.includes(x.id) ? "on" : undefined} title={x.label} />)}</span>
+              <span className="qp-coins" aria-hidden="true">{ALL.map(x => <i key={x.id} className={seen.includes(x.id) ? "on" : undefined} title={x.label.replace("\n", " ")} />)}</span>
               <span className="qp-n">{done}/{ALL.length}</span>
             </div>
           </div>
