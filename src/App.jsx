@@ -13,6 +13,7 @@ import Tldr from "./components/Tldr.jsx";
 import Frieze from "./components/Frieze.jsx";
 import Cursor from "./components/Cursor.jsx";
 import PrintShow from "./components/PrintShow.jsx";
+import DayNight from "./components/DayNight.jsx";
 import { TimeProvider } from "./lib/time.jsx";
 import { ToastProvider, useToast, bus, confetti, copyText, reduceMotion } from "./lib/ui.jsx";
 import { EMAIL } from "./lib/data.js";
@@ -23,11 +24,10 @@ function Effects() {
 
   useEffect(() => {
     const root = document.documentElement;
-    try { const t = localStorage.getItem("ss-theme"); if (t === "light" || t === "dark") root.dataset.theme = t; } catch {}
     const offTheme = bus.on("theme", () => {
       const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
       root.dataset.theme = dark ? "light" : "dark";
-      try { localStorage.setItem("ss-theme", root.dataset.theme); } catch {}
+      bus.emit("theme:manual");   // the day/night clock steps aside until the visitor time-travels again
     });
 
     const hire = async () => { bus.emit("wheel:spin"); confetti(); toast((await copyText(EMAIL)) ? `Excellent choice. My email is on your clipboard: ${EMAIL}` : `Excellent choice. Reach me at ${EMAIL}`); };
@@ -102,6 +102,7 @@ export default function App() {
     <ToastProvider>
       <TimeProvider>
       <Effects />
+      <DayNight />
       <Nav />
       <main id="top">
         <Hero />

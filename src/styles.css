@@ -1,6 +1,6 @@
 
 :root{
-  --bg:#EEF0F5; --surface:#FFFFFF; --ink:#1A2042; --muted:#585E7E; --line:#D3D7E4;
+  --bg:#F3E7CF; --surface:#FFF8EA; --ink:#1A2042; --muted:#6A5E4E; --line:#E0CFAE;
   --gold:#A06C08; --gold-soft:#F3E3BF; --sea:#0D756E; --sea-soft:#D3EEEB; --red:#C2412D; --red-soft:#F7DCD6;
   --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --mono:"IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
@@ -11,14 +11,14 @@
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#141933; --surface:#1C2243; --ink:#ECE8DE; --muted:#9298B4; --line:#2D3460;
-    --gold:#E8B44A; --gold-soft:#3A3524; --sea:#4FC4B9; --sea-soft:#1B3A45; --red:#FF7A66; --red-soft:#3D2430;
+    --bg:#1A140F; --surface:#251C15; --ink:#F1E6D2; --muted:#B9A78C; --line:#3B2E22;
+    --gold:#E8B44A; --gold-soft:#3A2E1C; --sea:#4FC4B9; --sea-soft:#1E3330; --red:#FF7A66; --red-soft:#3D2420;
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#141933; --surface:#1C2243; --ink:#ECE8DE; --muted:#9298B4; --line:#2D3460;
-  --gold:#E8B44A; --gold-soft:#3A3524; --sea:#4FC4B9; --sea-soft:#1B3A45; --red:#FF7A66; --red-soft:#3D2430;
+  --bg:#1A140F; --surface:#251C15; --ink:#F1E6D2; --muted:#B9A78C; --line:#3B2E22;
+  --gold:#E8B44A; --gold-soft:#3A2E1C; --sea:#4FC4B9; --sea-soft:#1E3330; --red:#FF7A66; --red-soft:#3D2420;
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:inherit}
@@ -1524,8 +1524,8 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 /* mechanical keys */
 /* light theme: a cream vintage-typewriter plate; dark theme: a dark plate (variables below) */
 .kbd-btn.mech{--mk-p1:#FBF8F1;--mk-p2:#EDE6D6;--mk-bd:#D8CFBB;--mk-tx:#6B6250;--mk-tx-h:#1A2042;--mk-bd-h:#C9962E;--mk-glow:rgba(201,150,46,.28);--mk-k1:#FFFFFF;--mk-k2:#E9E3D3;--mk-kbd:#B9AE95;--mk-kink:#1A2042;--mk-ks:#A89C80;--mk-hit1:#FFE29A;--mk-hit2:#F2B544;--mk-hit-tx:#3B2A06;--mk-sp1:#E0A82E;--mk-sp2:#0D756E}
-:root[data-theme="dark"] .kbd-btn.mech{--mk-p1:#262C47;--mk-p2:#161A2E;--mk-bd:#323B66;--mk-tx:#A9B1D6;--mk-tx-h:#F8D98E;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#FAFBFE;--mk-k2:#D3D8E6;--mk-kbd:#98A1BE;--mk-kink:#1A2042;--mk-ks:#6F7896;--mk-hit1:#FFD978;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#F0BC52;--mk-sp2:#5FD3C7}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kbd-btn.mech{--mk-p1:#262C47;--mk-p2:#161A2E;--mk-bd:#323B66;--mk-tx:#A9B1D6;--mk-tx-h:#F8D98E;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#FAFBFE;--mk-k2:#D3D8E6;--mk-kbd:#98A1BE;--mk-kink:#1A2042;--mk-ks:#6F7896;--mk-hit1:#FFD978;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#F0BC52;--mk-sp2:#5FD3C7}}
+:root[data-theme="dark"] .kbd-btn.mech{--mk-p1:#3A2C20;--mk-p2:#241B14;--mk-bd:#4D3B2A;--mk-tx:#D9C7A8;--mk-tx-h:#F8D98E;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#FAFBFE;--mk-k2:#D3D8E6;--mk-kbd:#98A1BE;--mk-kink:#1A2042;--mk-ks:#6F7896;--mk-hit1:#FFD978;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#F0BC52;--mk-sp2:#5FD3C7}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kbd-btn.mech{--mk-p1:#3A2C20;--mk-p2:#241B14;--mk-bd:#4D3B2A;--mk-tx:#D9C7A8;--mk-tx-h:#F8D98E;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#FAFBFE;--mk-k2:#D3D8E6;--mk-kbd:#98A1BE;--mk-kink:#1A2042;--mk-ks:#6F7896;--mk-hit1:#FFD978;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#F0BC52;--mk-sp2:#5FD3C7}}
 .kbd-btn.mech{position:relative;isolation:isolate;overflow:visible;background:linear-gradient(var(--mk-p1),var(--mk-p2));border-color:var(--mk-bd);color:var(--mk-tx);padding:0 .5rem 0 .75rem;gap:.5rem;transition:color .2s,border-color .25s,box-shadow .25s}
 .kbd-btn.mech>span{font:700 .64rem var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
 .kbd-btn.mech kbd{gap:4px}
@@ -1818,7 +1818,8 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 @keyframes ch-iris{to{-webkit-clip-path:circle(150vmax at var(--ox) var(--oy));clip-path:circle(150vmax at var(--ox) var(--oy))}}
 .ch-back::before{content:"";position:fixed;left:var(--ox);top:var(--oy);width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #FFD54A;box-shadow:0 0 18px #FFD54A;animation:ch-ring .6s ease-out forwards;pointer-events:none}
 @keyframes ch-ring{to{transform:scale(40);opacity:0}}
-.ch-back.out{-webkit-clip-path:circle(150vmax at var(--ox) var(--oy));clip-path:circle(150vmax at var(--ox) var(--oy));animation:ch-iris-x .38s cubic-bezier(.6,0,.4,1) .34s forwards}
+.ch-back.out{-webkit-clip-path:none;clip-path:none;animation:ch-fadeout .25s ease .42s forwards}
+@keyframes ch-fadeout{to{opacity:0}}
 .ch-back.out::before{display:none}
 @keyframes ch-iris-x{to{-webkit-clip-path:circle(0 at var(--ox) var(--oy));clip-path:circle(0 at var(--ox) var(--oy))}}
 .ch-stage{position:relative;width:min(540px,100%);display:flex;flex-direction:column;align-items:center}
@@ -2053,3 +2054,14 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 #prod .si-card .btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #22201D}
 #prod .si-card .btn-solid{background:#E5473A;color:#fff}
 #prod .si-card .btn-ghost{background:#fff;color:#22201D}
+/* dark mode: a lantern-lit wooden desk the paper maps lie on */
+:root[data-theme="dark"] body{background:radial-gradient(1100px 650px at 15% 0%,rgba(232,170,74,.10),transparent 62%),radial-gradient(900px 600px at 95% 55%,rgba(214,120,50,.07),transparent 60%),var(--bg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(1100px 650px at 15% 0%,rgba(232,170,74,.10),transparent 62%),radial-gradient(900px 600px at 95% 55%,rgba(214,120,50,.07),transparent 60%),var(--bg)}}
+/* dark mode: terminal button on the warm desk */
+:root[data-theme="dark"] .term-nav{background:#120D09;border-color:#4D3B2A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .term-nav{background:#120D09;border-color:#4D3B2A}}
+body{transition:background-color .6s ease,color .5s ease}
+/* chest overlay: the page underneath can't be dragged; only the card scrolls, without a visible scroll bar */
+.ch-back{touch-action:none;overscroll-behavior:contain}
+.ch-card{touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.ch-card::-webkit-scrollbar{display:none}

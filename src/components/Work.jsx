@@ -196,6 +196,13 @@ function Chest({ s, onClose }) {
   const close = () => { if (closing) return; if (reduceMotion) return onClose(); setClosing(true); setTimeout(onClose, 720); };
   useEffect(() => { const k = e => { if (e.key === "Escape") close(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
   useLayoutEffect(() => { if (card.current) setLift(card.current.offsetHeight / 2); }, []);
+  // lock the page behind the chest (and keep its layout from jumping when the scroll bar disappears)
+  useEffect(() => {
+    const h = document.documentElement, b = document.body, sw = innerWidth - h.clientWidth;
+    const prev = [h.style.overflow, b.style.overflow, b.style.paddingRight];
+    h.style.overflow = "hidden"; b.style.overflow = "hidden"; if (sw > 0) b.style.paddingRight = sw + "px";
+    return () => { h.style.overflow = prev[0]; b.style.overflow = prev[1]; b.style.paddingRight = prev[2]; };
+  }, []);
   useEffect(() => {
     if (reduceMotion) return;
     const t = [[330, 190], [560, 170]].map(([ms, f]) => setTimeout(() => blip(f, .05, .09), ms));
