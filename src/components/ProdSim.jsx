@@ -29,7 +29,7 @@ function Sandbox({ killOnMount = false, onKilled }) {
     const ctx = cv.getContext("2d"), dpr = Math.min(2, devicePixelRatio || 1), W = r.width, H = r.height;
     if (cv.width !== Math.round(W * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-    const cs = getComputedStyle(document.documentElement), v = n => cs.getPropertyValue(n).trim();
+    const cs = getComputedStyle(cv), v = n => cs.getPropertyValue(n).trim();   // read from the canvas so section-scoped colours apply
     const top = 8, bot = H - 18, y = val => bot - (Math.min(val, 600) / 600) * (bot - top);
     ctx.strokeStyle = v("--line"); ctx.lineWidth = 1; ctx.beginPath(); for (const gl of [0, 200, 400, 600]) { ctx.moveTo(0, y(gl)); ctx.lineTo(W, y(gl)); } ctx.stroke();
     ctx.setLineDash([4, 4]); ctx.strokeStyle = v("--red"); ctx.globalAlpha = .6; ctx.beginPath(); ctx.moveTo(0, y(300)); ctx.lineTo(W, y(300)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
