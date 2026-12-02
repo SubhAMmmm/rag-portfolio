@@ -18,11 +18,11 @@ export function skyColors(e) {
 }
 /** CSS variables for the hero so text and the wheel stay readable on any sky. */
 export function heroVars(e) {
-  const [, mid, hor] = skyColors(e);
+  const [zen, mid, hor] = skyColors(e);
   const dark = e < 3;
   return dark
-    ? { "--ink": "#F3EFE5", "--hero-on-ink": "#121A40", "--muted": "#DCDDEB", "--bg": mid, "--surface": "rgba(14,19,48,.62)", "--line": "rgba(243,239,229,.22)", "--gold": "#F0BC52", "--gold-soft": "rgba(240,188,82,.18)", "--sea": "#5FD3C7", "--hor": hor }
-    : { "--ink": "#121D3D", "--hero-on-ink": "#F7F4EC", "--muted": "#34426A", "--bg": mid, "--surface": "rgba(255,255,255,.62)", "--line": "rgba(18,29,61,.18)", "--gold": "#8E5C04", "--gold-soft": "rgba(142,92,4,.14)", "--sea": "#0B6A63", "--hor": hor };
+    ? { "--ink": "#F3EFE5", "--hero-on-ink": "#121A40", "--muted": "#DCDDEB", "--bg": mid, "--surface": "rgba(14,19,48,.62)", "--line": "rgba(243,239,229,.22)", "--gold": "#F0BC52", "--gold-soft": "rgba(240,188,82,.18)", "--sea": "#5FD3C7", "--hor": hor, "--zen": zen }
+    : { "--ink": "#121D3D", "--hero-on-ink": "#F7F4EC", "--muted": "#34426A", "--bg": mid, "--surface": "rgba(255,255,255,.62)", "--line": "rgba(18,29,61,.18)", "--gold": "#8E5C04", "--gold-soft": "rgba(142,92,4,.14)", "--sea": "#0B6A63", "--hor": hor, "--zen": zen };
 }
 
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
