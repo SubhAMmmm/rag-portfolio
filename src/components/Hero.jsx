@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useLayoutEffect } from "react";
 import Wheel from "./Wheel.jsx";
 import Sky, { heroVars, skyColors } from "./Sky.jsx";
 import SkyRail from "./SkyRail.jsx";
@@ -12,10 +12,10 @@ export default function Hero() {
   const e = solarElevation(minutes);
   // share the sky's top colour with the navbar so the bar melts into the sky
   const zen = skyColors(e)[0];
-  useEffect(() => { document.documentElement.style.setProperty("--hero-zen", zen); }, [zen]);
+  useLayoutEffect(() => { document.documentElement.style.setProperty("--hero-zen", zen); }, [zen]);
   // tell the navbar whether the sky behind it is dark, so its icons and links stay readable in either theme
   const skyDark = e < 3;
-  useEffect(() => { document.documentElement.dataset.sky = skyDark ? "dark" : "light"; }, [skyDark]);
+  useLayoutEffect(() => { document.documentElement.dataset.sky = skyDark ? "dark" : "light"; }, [skyDark]);   // before first paint: no colour swap after load
   return (
     <section className={"hero" + (e < 3 ? " is-dark" : " is-light")} style={heroVars(e)} data-component="Hero">
       <Sky />

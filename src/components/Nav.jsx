@@ -47,6 +47,18 @@ function useWrite() {
   return { run, replay, chars, locked };
 }
 
+/** The logo link. Its scramble state lives here, so the ~22 updates a second re-render only the logo, not the navbar. */
+function Mark() {
+  const write = useWrite();
+  return (
+    <a className="mark mark-mono" href="#top" aria-label="Subham.dev, back to top" onMouseEnter={write.replay} onFocus={write.replay}>
+      <MonoMark /><span className={"mk-word mk-hand" + (write.run ? "" : " mk-wait")} aria-hidden="true">
+        {write.chars.map((ch, i) => <i key={i} data-c={WORD[i]} className={(i >= 6 ? "mk-tld" : "") + (i < write.locked ? " ok" : " scr")}><span>{ch}</span></i>)}
+      </span>
+    </a>
+  );
+}
+
 const STEPS = [["top", "plan"], ["work", "build"], ["prod", "test"], ["ask", "release"], ["skills", "deploy"], ["contact", "monitor"]];
 
 export default function Nav() {
@@ -63,7 +75,6 @@ export default function Nav() {
   const dropRef = useRef(null), openY = useRef(0);
   const ulRef = useRef(null);
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
-  const write = useWrite();
   useEffect(() => {
     const on = () => {
       setScrolled(scrollY > 8);
@@ -137,11 +148,7 @@ export default function Nav() {
     <>
       <header className={"nav" + (scrolled ? " scrolled" : "") + (island ? " island" : "")} data-component="Nav">
         <div className="wrap">
-          <a className="mark mark-mono" href="#top" aria-label="Subham.dev, back to top" onMouseEnter={write.replay} onFocus={write.replay}>
-            <MonoMark /><span className={"mk-word mk-hand" + (write.run ? "" : " mk-wait")} aria-hidden="true">
-              {write.chars.map((ch, i) => <i key={i} data-c={WORD[i]} className={(i >= 6 ? "mk-tld" : "") + (i < write.locked ? " ok" : " scr")}><span>{ch}</span></i>)}
-            </span>
-          </a>
+          <Mark />
           <ul ref={ulRef} onMouseLeave={() => { setHover(""); setMx(0); }}
             onMouseMove={e => { const a = e.target.closest && e.target.closest("li > a"); if (!a) return; const r = a.getBoundingClientRect(); setMx(Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2)))); }} className={blob ? (blob.dir || "") + (blob.on ? " has-blob" : "") : undefined}
             style={blob ? { "--bl": blob.l + "px", "--br": blob.r + "px", "--mx": (mx * 10).toFixed(1) + "px" } : undefined}>

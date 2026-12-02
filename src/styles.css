@@ -1652,7 +1652,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .mk-hand i.mk-tld{color:var(--gold)}
 .mk-hand i.scr{opacity:.38;min-width:.5em;text-align:center;transform:translateY(-.04em)}
 .mk-hand i.ok{animation:mk-lock .28s cubic-bezier(.3,1.6,.5,1)}
-@keyframes mk-lock{from{transform:scale(1.25);filter:brightness(1.6)}}
+@keyframes mk-lock{from{transform:scale(1.25);opacity:.7}}
 .mk-hand.mk-wait i{opacity:0}
 .nav.island .mk-word.mk-hand{max-width:0;padding-right:0}
 @media (prefers-reduced-motion:reduce){.mk-hand i.ok{animation:none}}
@@ -2311,3 +2311,18 @@ main>.hero .sky{-webkit-mask-image:linear-gradient(transparent,#000 140px);mask-
 .mk-hand i.scr{min-width:0}
 /* phone: the icon-only terminal button keeps one width before and after its mono font loads, so its neighbours never shift */
 @media (max-width:640px){.nav:not(.island) .term-nav{flex:none;width:45px;padding-inline:0;justify-content:center}}
+/* wheel hub: the Docker whale sits on top of the hands, with a thin light outline so it reads on the day and night dials */
+.docker-pos{pointer-events:none}
+.docker-whale,.docker-boxes rect{stroke:rgba(255,255,255,.9);stroke-width:1.4;paint-order:stroke;stroke-linejoin:round}
+html.preload *,html.preload *::before,html.preload *::after{transition:none!important}
+/* smooth scrolling on phones between the hero and Work:
+   - the bar keeps one height when it becomes the dock, so the page never jumps by a pixel
+   - the dock slides in but doesn't float forever (a moving blurred layer over scrolling content repaints every frame)
+   - the faint margin scenery stays still behind the content
+   - no fade mask on the tall hero sky (masks on big layers are costly while scrolling; the bar is transparent now) */
+@media (max-width:640px){
+  .nav.island{height:var(--navh)}
+  .nav.island .wrap{animation:dock-up .6s cubic-bezier(.3,1.35,.5,1) both}
+}
+@media (max-width:700px){.bx-i *{animation:none!important}}
+main>.hero .sky{-webkit-mask-image:none;mask-image:none}

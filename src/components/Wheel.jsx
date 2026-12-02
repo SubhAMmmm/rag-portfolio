@@ -210,7 +210,16 @@ export default function Wheel() {
             <circle r="111" className="pseg-track" />
             {SEGMENTS.map((d, i) => <path key={i} d={d} className={"pseg" + (i < active ? " done" : i === active ? " now" : "")} />)}
             <circle r="96" className="hub-inner" />
-            <g transform="translate(-2,-38)" aria-hidden="true">
+            <g transform={`rotate(${minDeg})`} className="min-hand-g">
+              <path d="M-2.6,16 L-1.3,-80 L0,-92 L1.3,-80 L2.6,16 Z" className="min-hand" />
+              <circle cx="0" cy="16" r="4.2" className="min-hand-tail" />
+            </g>
+            <g transform={`rotate(${hourDeg})`}>
+              <polygon points="-5,0 0,-72 5,0" className="gnomon" />
+              <circle cx="0" cy="-72" r="7" className={"sun-dot" + (day ? "" : " moon")} />
+            </g>
+            {/* Docker whale drawn above the clock hands so they never hide it; taps pass through to the hand */}
+            <g transform="translate(-2,-40) scale(1.3)" aria-hidden="true" className="docker-pos">
               <g className="docker">
                 <g className="docker-boxes">
                   {[[-21, -9], [-12.5, -9], [-4, -9], [4.5, -9], [13, -9], [-12.5, -17.5], [-4, -17.5], [4.5, -17.5], [4.5, -26]].map(([x, y], i) =>
@@ -219,14 +228,6 @@ export default function Wheel() {
                 <path d="M-30,0 H22 C24,-3 27,-6 31,-5 C33,-4.5 34,-3 33,-1 C31,0.5 28,0.5 26,0.3 C22,12 10,19 -6,19 C-20,19 -28,11 -30,0 Z" className="docker-whale" />
                 <circle cx="-19" cy="6" r="1.7" className="docker-eye" />
               </g>
-            </g>
-            <g transform={`rotate(${minDeg})`} className="min-hand-g">
-              <path d="M-2.6,16 L-1.3,-80 L0,-92 L1.3,-80 L2.6,16 Z" className="min-hand" />
-              <circle cx="0" cy="16" r="4.2" className="min-hand-tail" />
-            </g>
-            <g transform={`rotate(${hourDeg})`}>
-              <polygon points="-5,0 0,-72 5,0" className="gnomon" />
-              <circle cx="0" cy="-72" r="7" className={"sun-dot" + (day ? "" : " moon")} />
             </g>
             <circle r="7" className="axle" />
             <polygon points="-13,-308 13,-308 0,-290" className="pointer" />
