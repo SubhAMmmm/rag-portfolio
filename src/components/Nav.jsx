@@ -76,8 +76,11 @@ export default function Nav() {
       setActive(a);
       if (Math.abs(scrollY - openY.current) > 40) setOpen(false);
     };
-    on(); addEventListener("scroll", on, { passive: true }); addEventListener("resize", on);
-    return () => { removeEventListener("scroll", on); removeEventListener("resize", on); };
+    // run the scroll work at most once per frame (scroll events can fire many times per frame on Windows)
+    let raf = 0;
+    const tick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; on(); }); };
+    on(); addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick);
+    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", tick); removeEventListener("resize", tick); };
   }, []);
 
   useEffect(() => {
@@ -102,8 +105,10 @@ export default function Nav() {
       setBlob(b => ({ l, r, on: true, dir: !b || !b.on ? "" : l > b.l ? "right" : l < b.l ? "left" : b.dir }));
     };
     place();
-    const ro = new ResizeObserver(place); ro.observe(ul);
-    return () => ro.disconnect();
+    // while the bar morphs into the pill its width changes every frame: re-measure at most once per frame
+    let raf = 0;
+    const ro = new ResizeObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; place(); }); }); ro.observe(ul);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
   }, [target, island]);
 
   // packet travel: from the link you're on (or the logo) to the clicked one, then the page scrolls there

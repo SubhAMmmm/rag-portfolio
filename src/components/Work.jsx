@@ -164,6 +164,8 @@ function Stop({ s, x, y, i, seen, open, hot, setHot }) {
       onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(s, e); } }}
       onMouseEnter={() => setHot(s.id)} onMouseLeave={() => setHot("")} onFocus={() => setHot(s.id)} onBlur={() => setHot("")}>
       <circle r={small ? 30 : s.kind === "fort" ? 58 : 46} cy={small ? 4 : s.kind === "fort" ? -26 : -10} className="mk-hit" />
+      {/* fixed hover area from the speech bubble down to the glyph, so the hover can't flicker as the marker lifts */}
+      <rect className="mk-hit" x={small ? -34 : s.kind === "fort" ? -62 : -46} y={QY[s.kind] - ({ fort: 24, camp: 14 }[s.kind] || 6) - 22} width={small ? 68 : s.kind === "fort" ? 124 : 92} height={-(QY[s.kind] - ({ fort: 24, camp: 14 }[s.kind] || 6) - 22) + (small ? 18 : 22)} />
       <ellipse className="mk-glow" rx={small ? 26 : s.kind === "fort" ? 62 : 40} ry={small ? 9 : 13} cy={small ? 14 : s.kind === "fort" ? 21 : 14} />
       <g className="mk-in"><g className="mk-pop"><Glyph s={s} /></g>
         <g className="mk-q" transform={`translate(0 ${QY[s.kind]})`}><g className="mk-qb"><circle r={small ? 10 : 11.5} /><text y={small ? 4 : 4.6}>{seen ? "✓" : "!"}</text></g></g>
@@ -177,7 +179,10 @@ function Stop({ s, x, y, i, seen, open, hot, setHot }) {
         <rect x={-(s.score.length * 3.7 + 20)} y="-11" width={s.score.length * 7.4 + 40} height="22" rx="11" />
         <text x="0" y="4">★ {s.score}</text>
       </g>}
-      <g transform={`translate(0 ${QY[s.kind] - (s.kind === "fort" ? 22 : 6)})`}><g className="mk-tip"><rect x="-46" y="-14" width="92" height="28" rx="14" /><text y="5">Explore ›</text></g></g>
+      <g transform={`translate(0 ${QY[s.kind] - ({ fort: 24, camp: 14 }[s.kind] || 6)})`}><g className="mk-tip"><g className="mk-tip-in">
+        <g className="tip-sh" transform="translate(3 3)"><rect x="-60" y="-16" width="120" height="28" rx="13" /><path d="M-8 11 L0 21 L8 11 Z" /></g><rect className="tip-b" x="-60" y="-16" width="120" height="28" rx="13" /><path className="tip-b" d="M-8 11 L0 20 L8 11" /><rect className="tip-cover" x="-6.5" y="9.6" width="13" height="3.2" />
+        <g className="tip-ic" transform="translate(-42 -2)"><path d="M-6 -1 h12 v7 h-12 Z" className="tic-box" /><path d="M-6 -1 v-2 a6 4 0 0 1 12 0 v2 Z" className="tic-lid" /><path d="M-1 1 h2 v2 h-2 Z" className="tic-lock" /></g>
+        <text x="7" y="3">Open chest ›</text></g></g></g>
     </g>
   );
 }
@@ -254,9 +259,16 @@ export default function Work() {
           <p>My journey so far, as a treasure map. Each company is a checkpoint and each project a mini checkpoint with the treasure it found. There's no X on this map yet: the trail keeps going.</p>
         </div>
         <div className={"tmap" + (go ? " go" : "")} ref={ref}>
-          <div className="im-bar">
-            <span className="im-hint"><i aria-hidden="true">👆</i> Tap any checkpoint to open its treasure chest</span>
-            <span className="im-prog" aria-label={`${done} of ${ALL.length} explored`}><b style={{ width: (done / ALL.length * 100) + "%" }} /><em>{done}/{ALL.length} explored</em></span>
+          <div className="qbar">
+            <div className="qcard">
+              <span className="qc-ic" aria-hidden="true"><b>!</b></span>
+              <span className="qc-tx"><b>Treasure hunt</b><span>Tap a checkpoint with a <i className="qc-bang" aria-label="yellow exclamation marker">!</i> to dig up its story</span></span>
+            </div>
+            <div className={"qprog" + (done >= ALL.length ? " done" : "")} role="status" aria-label={`${done} of ${ALL.length} treasures found`}>
+              <span className="qp-lbl">{done >= ALL.length ? "All treasure found! 🏆" : "Treasures found"}</span>
+              <span className="qp-coins" aria-hidden="true">{ALL.map(x => <i key={x.id} className={seen.includes(x.id) ? "on" : undefined} title={x.label} />)}</span>
+              <span className="qp-n">{done}/{ALL.length}</span>
+            </div>
           </div>
           <svg viewBox={lay.vb} className="tm-svg" role="group" aria-label="Career treasure map">
             <defs>
