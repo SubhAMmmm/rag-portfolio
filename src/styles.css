@@ -2280,9 +2280,17 @@ main{position:relative}
 @media (max-width:700px){.bx{--bx-op:.14}.bx-i{--s:112px}.bx-i.small{--s:92px}:root[data-theme="dark"] .bx{--bx-op:.12}}
 @media (prefers-reduced-motion:reduce){.bx-i *{animation:none!important}}
 @media print{.bx{display:none}}
-/* the hero sky runs up behind the navbar, so the bar's soft bottom edge blends into sky instead of meeting it at a line */
-main>.hero{margin-top:-64px;padding-top:calc(clamp(7rem,14vh,11rem) + 64px)!important;min-height:100vh}
-@media (max-width:900px){main>.hero{padding-top:calc(5rem + 64px)!important;min-height:0}}
-main>.hero .sky,main>.hero .sky-fx{top:64px;height:calc(100% - 64px)}
+/* the navbar (at the top of the page) takes the hero's zenith colour, so it blends into the sky with no line;
+   the hero itself stays exactly where it was */
+.nav:not(.island){background-color:transparent}
+.nav:not(.island)::after{--bg:var(--hero-zen,transparent);bottom:-51px}   /* feathered edge in the sky colour: no line when the hero scrolls under the bar */
+/* while the bar sits over the sky it uses the sky's palette (same as the hero text), not the site theme's,
+   so a night sky in light mode or a day sky in dark mode never leaves dark-on-dark or light-on-light icons */
+:root[data-sky="dark"] .nav:not(.island){color:var(--ink);--sea:#5FD3C7;--ink:#F3EFE5;--muted:#DCDDEB;--surface:rgba(14,19,48,.62);--line:rgba(243,239,229,.32);--gold:#F0BC52;--gold-soft:rgba(240,188,82,.18);--bg:var(--hero-zen)}
+/* day sky: ".dev" in warm cream with a soft shadow (brown/gold is lost on the blue), links slightly heavier */
+:root[data-sky="light"] .nav:not(.island) .mk-tld{color:#FFE7A3;text-shadow:0 1px 2px rgba(10,20,50,.55)}
+:root[data-sky="light"] .nav:not(.island) .mark .mk-hand{text-shadow:0 1px 0 rgba(255,255,255,.28)}
+:root[data-sky="light"] .nav:not(.island) ul a{font-weight:550}
+:root[data-sky="light"] .nav:not(.island){color:var(--ink);--sea:#0B6A63;--ink:#0B1430;--muted:#14204A;--surface:rgba(255,255,255,.62);--line:rgba(18,29,61,.24);--gold:#8E5C04;--gold-soft:rgba(142,92,4,.14);--bg:var(--hero-zen)}
 main>.hero{background:linear-gradient(var(--zen,var(--hor)) 0 160px,var(--hor) 70%)}
-main>.hero .sky{-webkit-mask-image:linear-gradient(transparent,#000 48px);mask-image:linear-gradient(transparent,#000 48px)}
+main>.hero .sky{-webkit-mask-image:linear-gradient(transparent,#000 140px);mask-image:linear-gradient(transparent,#000 140px)}
