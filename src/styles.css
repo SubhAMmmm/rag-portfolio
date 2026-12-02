@@ -1679,3 +1679,190 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 @keyframes pk-ok{0%{opacity:0;transform:translateY(-6px) scale(.6)}18%{opacity:1;transform:translateY(0) scale(1)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 
 @media (prefers-reduced-motion:reduce){.nav ul .nav-pkt-layer{display:none}}
+/* ===== Work: cartoon treasure map ===== */
+.tmap{position:relative}
+.im-bar{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;margin-bottom:.6rem}
+.im-hint{display:inline-flex;align-items:center;gap:.5rem;padding:.42rem .85rem;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--ink);font-size:.88rem;font-weight:600}
+.im-hint i{font-style:normal;display:inline-block;animation:im-tap 1.4s ease-in-out infinite}
+@keyframes im-tap{0%,100%{transform:translateY(0)}40%{transform:translateY(-4px)}55%{transform:translateY(1px) scale(.92)}}
+.im-prog{position:relative;display:inline-flex;align-items:center;min-width:150px;height:30px;padding:0 .85rem;border-radius:999px;overflow:hidden;background:var(--surface);border:1px solid var(--line);font:500 .78rem "IBM Plex Mono",monospace;color:var(--ink)}
+.im-prog b{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--gold) 30%,transparent);transition:width .6s cubic-bezier(.3,1.3,.5,1)}
+.im-prog em{position:relative;font-style:normal}
+.tm-svg{display:block;width:100%;height:auto;max-width:none;overflow:visible;font-family:"Bricolage Grotesque",system-ui,sans-serif;filter:drop-shadow(0 18px 24px rgba(40,25,5,.28))}
+:root[data-theme="dark"] .tm-svg{filter:drop-shadow(0 18px 30px rgba(0,0,0,.6)) brightness(.95)}
+.tm-svg path,.tm-svg circle,.tm-svg rect,.tm-svg ellipse{stroke-linejoin:round;stroke-linecap:round}
+.tm-paper{fill:url(#tm-paper)}
+.tm-edge{fill:none;stroke:#2B2622;stroke-width:2.4}
+.tm-roll{fill:url(#tm-roll-g);stroke:#2B2622;stroke-width:2.2}
+.tm-roll-end{fill:#E2B978;stroke:#2B2622;stroke-width:2.2}
+.tm-spiral{fill:none;stroke:#2B2622;stroke-width:1.8}
+.tm-fold{fill:url(#tm-fold-g);stroke:#2B2622;stroke-width:2.2}
+.tm-fold-sh{fill:rgba(70,40,8,.45);filter:url(#tm-soft);transform:translate(-7px,-5px)}
+.tm-cont text{text-anchor:end;font:400 19px "Caveat Brush",cursive;fill:#3B2A17;paint-order:stroke;stroke:#FFF6DF;stroke-width:5px}
+/* scenery */
+.patch{fill:#9CCF7A;opacity:.55;filter:url(#tm-soft)}
+.pine{fill:#2F8F5B;stroke:#22201D;stroke-width:1.6}
+.leaf{fill:#6DBF4B;stroke:#22201D;stroke-width:1.6}
+.tr{fill:#7A4B26;stroke:#22201D;stroke-width:1.2}
+.mtn{fill:#A9A8B1;stroke:#22201D;stroke-width:1.8}.mtn-sh{fill:#8B8A95}.snow{fill:#fff;stroke:#22201D;stroke-width:1.2}
+.mtn-base{fill:#8D8C96;opacity:.6;filter:url(#tm-soft)}
+.lake{fill:#7EC4EC;stroke:#22201D;stroke-width:2.2}
+.lake-in{fill:none;stroke:#B9E2F7;stroke-width:10;opacity:.6;transform:translate(0,8px)}
+.river-o{fill:none;stroke:#22201D;stroke-width:27}
+.river{fill:none;stroke:#7EC4EC;stroke-width:22}
+.river-hi{fill:none;stroke:#C2E7FA;stroke-width:3;stroke-dasharray:22 30;animation:tm-flow 3s linear infinite}
+@keyframes tm-flow{to{stroke-dashoffset:-104}}
+.river-hi{animation-name:tm-flow-back}
+@keyframes tm-flow-back{to{stroke-dashoffset:104}}
+.cliff{fill:#A9764A;stroke:#22201D;stroke-width:2}.crack{fill:none;stroke:#5E3B1E;stroke-width:1.5}
+.fall{fill:#7EC4EC;stroke:#22201D;stroke-width:1.6}.fall-hi{stroke:#E4F6FF;stroke-width:2;stroke-dasharray:6 6;animation:tm-flow 1s linear infinite}
+.splash circle{fill:#fff;stroke:#22201D;stroke-width:1.4}
+.palm .pt{fill:none;stroke:#7A4B26;stroke-width:4}.palm .pl{fill:#3FAE5B;stroke:#22201D;stroke-width:1.4}
+.cmp-c{fill:#D8CBB2;stroke:#22201D;stroke-width:2}
+.cb{fill:#5A5A60;stroke:#22201D;stroke-width:1}.cb2{fill:#9A9AA2;stroke:#22201D;stroke-width:1}
+.cs{fill:#7A7A82;stroke:#22201D;stroke-width:.8}.cs2{fill:#BDBDC4;stroke:#22201D;stroke-width:.8}
+.cmp-dot{fill:#22201D}.cmp-n{text-anchor:middle;font:800 15px "Bricolage Grotesque",system-ui;fill:#22201D}
+
+
+/* trail */
+.tm-trail{fill:none;stroke:#22201D;stroke-width:2.6;stroke-dasharray:9 8}
+.tm-draw{fill:none;stroke:#fff;stroke-width:18;stroke-dasharray:1 1;stroke-dashoffset:1}
+.go .tm-draw{stroke-dashoffset:0;transition:stroke-dashoffset 3s cubic-bezier(.45,0,.4,1) .2s}
+.tm-side{fill:none;stroke:#6B5A48;stroke-width:2;stroke-dasharray:2 6;opacity:0;transition:opacity .6s 1s}
+.go .tm-side{opacity:.9}
+/* boat + you are here */
+.tm-boat-b{animation:tm-bob 2.6s ease-in-out infinite}
+@keyframes tm-bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-3deg)}}
+.hull{fill:#9A5B2C;stroke:#22201D;stroke-width:2}.seat{stroke:#5E3B1E;stroke-width:2}
+.pin{fill:#E5473A;stroke:#22201D;stroke-width:1.8}.pin-h{fill:#fff}
+.tm-here rect{fill:#E5473A;stroke:#22201D;stroke-width:1.6}.tm-here circle{fill:#fff;animation:tm-blink 1.2s ease-in-out infinite}
+.tm-here text{text-anchor:middle;font:700 11.5px "Bricolage Grotesque",system-ui;fill:#fff}
+@keyframes tm-blink{50%{opacity:.25}}
+/* stops */
+.mk{cursor:pointer;outline:none;transition:opacity .22s ease}
+.tmap:not(.go) .mk{opacity:0}
+.go .mk{animation:mk-fadein .45s ease calc(var(--i) * .4s + .3s) backwards}
+@keyframes mk-fadein{from{opacity:0}}
+.mk-hit{fill:transparent}
+.mk-in{transform-box:fill-box;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.go .mk-pop{animation:mk-drop .65s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * .4s + .3s) both}
+@keyframes mk-drop{from{translate:0 -26px;scale:.3}to{translate:0 0;scale:1}}
+.tent{fill:#F2884B;stroke:#22201D;stroke-width:2}.tent2{fill:#CF6332;stroke:#22201D;stroke-width:2}.tdoor{fill:#4A2412}
+.pole{stroke:#22201D;stroke-width:2.4}
+.flag{fill:#E5473A;stroke:#22201D;stroke-width:1.6}
+.mk-wave{transform-box:fill-box;transform-origin:0 50%;animation:mk-flag 1.8s ease-in-out infinite}
+@keyframes mk-flag{50%{transform:skewY(-8deg) scaleX(.86)}}
+.stone{fill:#C9C6BE;stroke:#22201D;stroke-width:2}.stone2{fill:#DAD7CF;stroke:#22201D;stroke-width:2}
+.hill{fill:#8FC86E;stroke:#22201D;stroke-width:1.8}.brick{fill:none;stroke:#8E8A80;stroke-width:1.2}
+.roof{fill:#3E64B0;stroke:#22201D;stroke-width:2}.slit{fill:#2B2622}
+.banner{fill:#E5473A;stroke:#22201D;stroke-width:1.4}.banner-s{fill:#FFD54A}
+.portc{fill:none;stroke:#C9A56A;stroke-width:1.4}.flag-s{stroke-width:1.2}
+.xmark .xo{fill:none;stroke:#22201D;stroke-width:7;stroke-linecap:round}.xmark .xi{fill:none;stroke:#E0392B;stroke-width:4;stroke-linecap:round}
+.gate{fill:#6B4326;stroke:#22201D;stroke-width:1.6}.win{fill:#3E5C8A;stroke:#22201D;stroke-width:1.2}
+.mk-dot{fill:#E5473A;stroke:#22201D;stroke-width:2.4}
+.mini-n{text-anchor:middle;font:800 15px "Bricolage Grotesque",system-ui;fill:#fff}
+.sideq{fill:#F6E7C4;stroke:#22201D;stroke-width:2;stroke-dasharray:4 3}
+.sideq-t{text-anchor:middle;font:800 13px "Bricolage Grotesque",system-ui;fill:#7A4B26}
+.mk-tag rect{fill:#fff;stroke:#22201D;stroke-width:1.8;transition:fill .2s}
+.mk-tag text{text-anchor:middle;font-weight:700;font-size:13.5px;fill:#22201D;transition:fill .2s}
+.mk-tag text.sm{font-size:11px;font-weight:600}
+.mk-sub{text-anchor:middle;font:500 11px "IBM Plex Mono",monospace;fill:#5A4632;paint-order:stroke;stroke:#FDF3DA;stroke-width:5px}
+.mk-score rect{fill:#FFD54A;stroke:#22201D;stroke-width:1.6}
+.mk-score text{text-anchor:middle;font:700 11.5px "IBM Plex Mono",monospace;fill:#22201D}
+/* quest bubble: bounces until explored */
+.mk-qb{animation:mk-q 1.3s cubic-bezier(.3,0,.5,1) calc(var(--i) * -.2s) infinite}
+@keyframes mk-q{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.mk-qb circle{fill:#FFD54A;stroke:#22201D;stroke-width:2}
+.mk-qb text{text-anchor:middle;font:900 14px "Bricolage Grotesque",system-ui;fill:#22201D}
+.mk.seen .mk-qb{animation:none}.mk.seen .mk-qb circle{fill:#4CBF7A}.mk.seen .mk-qb text{fill:#fff;font-size:12px}
+/* hover / focus */
+.mk-glow{fill:#FFD54A;opacity:0;transition:opacity .25s,transform .35s;transform-box:fill-box;transform-origin:center;transform:scale(.5)}
+.mk-fort .mk-glow{transform-origin:center}
+.mk.hot .mk-glow{opacity:.75;transform:scale(1);animation:mk-glow 1.1s ease-in-out .35s infinite}
+@keyframes mk-glow{50%{transform:scale(1.2);opacity:.45}}
+.mk.hot .mk-in{transform:translateY(-8px) scale(1.12)}
+.mk-tip{opacity:0;pointer-events:none;transform-box:fill-box;transform-origin:center;transition:opacity .18s,transform .25s cubic-bezier(.3,1.5,.5,1);transform:scale(.85)}
+.mk-tip rect{fill:#22201D}.mk-tip text{text-anchor:middle;font-weight:700;font-size:13px;fill:#fff}
+.mk.hot .mk-tip{opacity:1;transform:none}
+.mk.hot .mk-q{opacity:0;transition:opacity .15s}
+.mk.hot .mk-tag rect{fill:#22201D}.mk.hot .mk-tag text{fill:#fff}
+.mk.dim{opacity:.45}
+.mk:focus-visible .mk-tag rect{stroke:#E5473A;stroke-width:3}
+@media (hover:none){.mk.dim{opacity:1!important}}
+@media (max-width:700px){.im-hint{font-size:.8rem}}
+@media (prefers-reduced-motion:reduce){.go .tm-draw{transition:none}.river-hi,.fall-hi,.cmp,.tm-boat-b,.tm-here circle,.mk-wave,.mk-qb,.im-hint i,.mk-glow{animation:none!important}.go .mk-pop{animation:none}.mk{transition:none}.go .mk{animation:none}}
+/* opening a checkpoint: spyglass iris → shovel digs → chest rises → lid bursts open → the card unfolds like a map */
+.ch-back{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;overflow:hidden;background:radial-gradient(circle at var(--ox) var(--oy),rgba(40,30,10,.45),rgba(8,10,28,.82) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);-webkit-clip-path:circle(0 at var(--ox) var(--oy));clip-path:circle(0 at var(--ox) var(--oy));animation:ch-iris .55s cubic-bezier(.6,0,.25,1) forwards}
+@keyframes ch-iris{to{-webkit-clip-path:circle(150vmax at var(--ox) var(--oy));clip-path:circle(150vmax at var(--ox) var(--oy))}}
+.ch-back::before{content:"";position:fixed;left:var(--ox);top:var(--oy);width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #FFD54A;box-shadow:0 0 18px #FFD54A;animation:ch-ring .6s ease-out forwards;pointer-events:none}
+@keyframes ch-ring{to{transform:scale(40);opacity:0}}
+.ch-back.out{-webkit-clip-path:circle(150vmax at var(--ox) var(--oy));clip-path:circle(150vmax at var(--ox) var(--oy));animation:ch-iris-x .38s cubic-bezier(.6,0,.4,1) .34s forwards}
+.ch-back.out::before{display:none}
+@keyframes ch-iris-x{to{-webkit-clip-path:circle(0 at var(--ox) var(--oy));clip-path:circle(0 at var(--ox) var(--oy))}}
+.ch-stage{position:relative;width:min(540px,100%);display:flex;flex-direction:column;align-items:center}
+/* the card: unfolds out of the chest like a folded map, then its lines ink in */
+.ch-card{position:relative;z-index:3;width:100%;max-height:min(64vh,600px);overflow-y:auto;padding:1.5rem 1.5rem 1.4rem;border-radius:20px;background:var(--surface);color:var(--ink);border:2px solid #22201D;box-shadow:6px 8px 0 #22201D,0 30px 60px -20px rgba(0,0,0,.6);transform-origin:50% 100%;animation:ch-unfold .62s cubic-bezier(.3,1.15,.4,1) 1.05s both}
+@keyframes ch-unfold{0%{opacity:0;transform:translateY(110px) scale(.12,.05)}28%{opacity:1;transform:translateY(0) scale(.3,.05)}60%{transform:scale(1.02,.05)}100%{opacity:1;transform:none}}
+.ch-card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,transparent 33%,rgba(0,0,0,.14) 33.3%,transparent 33.8%,transparent 66.4%,rgba(0,0,0,.14) 66.7%,transparent 67.1%),linear-gradient(180deg,transparent 49.6%,rgba(0,0,0,.14) 50%,transparent 50.4%);animation:ch-crease .5s ease-out 1.55s forwards}
+@keyframes ch-crease{to{opacity:0}}
+.ch-card>*:not(.ch-x){animation:ch-line .42s ease-out both}
+.ch-card>:nth-child(2){animation-delay:1.45s}.ch-card>:nth-child(3){animation-delay:1.52s}.ch-card>:nth-child(4){animation-delay:1.6s}.ch-card>:nth-child(5){animation-delay:1.68s}.ch-card>:nth-child(6){animation-delay:1.76s}.ch-card>:nth-child(7){animation-delay:1.84s}
+@keyframes ch-line{from{opacity:0;transform:translateY(10px)}}
+.ch-x{animation:ch-line .3s ease-out 1.5s both}
+.ch-back.out .ch-card{animation:ch-fold .38s cubic-bezier(.6,0,.8,.4) forwards}
+@keyframes ch-fold{0%{transform:none}45%{transform:scale(1,.05)}100%{opacity:0;transform:translateY(110px) scale(.12,.05)}}
+.ch-back.out .ch-card>*{animation:none}
+.ch-x{position:absolute;top:.9rem;right:.9rem;width:34px;height:34px;border-radius:50%;border:2px solid #22201D;background:#FFD54A;color:#22201D;cursor:pointer;font-size:.85rem;font-weight:800}
+.ch-x:hover{transform:rotate(90deg);transition:transform .25s}
+.ch-eye{margin:0 2.5rem .3rem 0;font:500 .76rem "IBM Plex Mono",monospace;color:var(--sea);text-transform:uppercase;letter-spacing:.06em}
+.ch-card h3{margin:0 0 .8rem;font-size:clamp(1.35rem,3.6vw,1.7rem);line-height:1.15;font-weight:760;letter-spacing:-.01em}
+.ch-metric{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .6rem;margin:0 0 .9rem}.ch-metric b{white-space:nowrap}
+.ch-metric b{font-size:2.3rem;line-height:1;color:var(--gold);font-weight:800}
+.ch-metric span{color:var(--muted);font-size:.92rem}
+.ch-body{margin:0 0 1rem;color:var(--muted);line-height:1.6}
+.ch-found{display:flex;gap:.8rem;align-items:flex-start;margin:0 0 1rem;padding:.8rem .95rem;border-radius:14px;background:color-mix(in srgb,#FFD54A 22%,transparent);border:2px dashed color-mix(in srgb,var(--gold) 70%,transparent);line-height:1.45}
+.ch-found i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#FFD54A;border:2px solid #22201D;color:#22201D;font-style:normal;font-size:.9rem}
+.ch-found span{display:block;font:600 .7rem "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);margin-bottom:.15rem}
+.ch-stack{display:flex;flex-wrap:wrap;gap:.4rem;list-style:none;margin:0;padding:0}
+.ch-stack li{padding:.22rem .65rem;border-radius:999px;border:1.5px solid var(--line);font-size:.82rem;color:var(--ink);background:var(--bg)}
+/* the dig: mound, shovel, dirt, then the chest rises out of the ground. It starts centred on screen, then drops under the card */
+.ch-dig{position:relative;z-index:2;width:170px;height:128px;margin-top:34px;animation:ch-drop .55s cubic-bezier(.3,1.3,.5,1) 1.05s both}
+@keyframes ch-drop{from{transform:translateY(calc(var(--lift) * -1 - 30px)) scale(1.3)}to{transform:none}}
+.ch-mound{position:absolute;left:8px;right:8px;bottom:0;height:34px;z-index:3;border-radius:50% 50% 10px 10px/100% 100% 10px 10px;background:radial-gradient(circle at 30% 40%,#A06A38 0 3px,transparent 4px) 0 0/22px 14px,linear-gradient(#8A5A2E,#6B4220);border:2px solid #22201D;transform-origin:50% 100%;animation:ch-mound .25s cubic-bezier(.3,1.6,.5,1) .12s both,ch-flat .3s ease-in .95s forwards}
+@keyframes ch-mound{from{transform:scale(.2,0)}}
+@keyframes ch-flat{to{transform:scaleY(.4);opacity:.75}}
+.ch-hole{position:absolute;left:0;right:0;bottom:14px;height:160px;overflow:hidden;z-index:2}
+.ch-chest{position:absolute;left:15px;bottom:0;width:140px;height:92px;animation:ch-rise .4s cubic-bezier(.3,1.5,.5,1) .68s both}
+@keyframes ch-rise{from{transform:translateY(100px)}}
+.ch-box{position:absolute;left:0;right:0;bottom:0;height:58px;border-radius:6px 6px 10px 10px;border:2px solid #22201D;background:linear-gradient(90deg,transparent 14px,#FFD54A 14px 22px,transparent 22px calc(100% - 22px),#FFD54A calc(100% - 22px) calc(100% - 14px),transparent calc(100% - 14px)),linear-gradient(180deg,#B5733A,#7A4A1F)}
+.ch-box::before{content:"";position:absolute;left:8px;right:8px;top:-8px;height:16px;border-radius:50%;background:radial-gradient(ellipse,#FFF3B8,#FFD54A 55%,transparent 75%);opacity:0;animation:ch-glow .4s ease-out 1s forwards}
+@keyframes ch-glow{to{opacity:1}}
+.ch-lock{position:absolute;left:50%;top:6px;width:16px;height:18px;margin-left:-8px;border-radius:4px;background:#FFD54A;border:2px solid #22201D}
+.ch-lid{position:absolute;left:-2px;right:-2px;top:0;height:38px;z-index:1;border-radius:30px 30px 4px 4px;border:2px solid #22201D;background:linear-gradient(90deg,transparent 16px,#FFD54A 16px 24px,transparent 24px calc(100% - 24px),#FFD54A calc(100% - 24px) calc(100% - 16px),transparent calc(100% - 16px)),linear-gradient(180deg,#C98544,#8A5523);transform-origin:0 100%;animation:ch-shake .3s ease-in-out .7s,ch-open .42s cubic-bezier(.3,1.7,.5,1) 1s both}
+@keyframes ch-shake{25%{transform:rotate(-4deg)}75%{transform:rotate(3deg)}}
+@keyframes ch-open{to{transform:translate(-10px,-30px) rotate(-18deg)}}
+.ch-back.out .ch-lid{animation:ch-shut .2s ease-in forwards}
+@keyframes ch-shut{from{transform:translate(-10px,-30px) rotate(-18deg)}to{transform:none}}
+.ch-back.out .ch-chest{animation:ch-sink .25s ease-in .18s forwards}
+@keyframes ch-sink{to{transform:translateY(100px)}}
+.ch-back.out .ch-box::before{opacity:0;animation:none}
+.ch-shovel{position:absolute;left:112px;bottom:10px;width:30px;height:92px;max-width:none;z-index:4;transform-origin:50% 0;opacity:0;animation:ch-shovel .7s ease-in-out .12s both}
+.ch-shovel .sh-h{stroke:#7A4A1F;stroke-width:6;stroke-linecap:round}.ch-shovel .sh-g{stroke:#22201D;stroke-width:6;stroke-linecap:round}
+.ch-shovel .sh-b{fill:#B7BCC6;stroke:#22201D;stroke-width:3;stroke-linejoin:round}
+@keyframes ch-shovel{0%{opacity:0;transform:translate(40px,-40px) rotate(45deg)}14%{opacity:1;transform:translate(0,-14px) rotate(28deg)}32%{transform:translate(-8px,6px) rotate(-6deg)}50%{transform:translate(0,-14px) rotate(30deg)}68%{transform:translate(-8px,6px) rotate(-6deg)}86%{opacity:1;transform:translate(10px,-24px) rotate(34deg)}100%{opacity:0;transform:translate(50px,-50px) rotate(55deg)}}
+.ch-dirt{position:absolute;left:96px;bottom:24px;width:9px;height:9px;border-radius:50%;background:#8A5A2E;border:1.5px solid #22201D;opacity:0;z-index:4;animation:ch-dirt .55s cubic-bezier(.2,.6,.4,1) .36s both}
+.ch-dirt.d1{--dx:-40px;--dy:-46px}.ch-dirt.d2{--dx:-14px;--dy:-60px}.ch-dirt.d3{--dx:26px;--dy:-50px}
+.ch-dirt.d4{--dx:-52px;--dy:-38px;animation-delay:.6s}.ch-dirt.d5{--dx:6px;--dy:-64px;animation-delay:.6s}.ch-dirt.d6{--dx:40px;--dy:-42px;animation-delay:.6s}
+@keyframes ch-dirt{0%{opacity:1;transform:translate(0,0)}50%{opacity:1;transform:translate(calc(var(--dx) * .6),var(--dy))}100%{opacity:0;transform:translate(var(--dx),18px)}}
+.ch-rays{position:absolute;left:50%;top:40px;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:repeating-conic-gradient(rgba(255,213,74,.5) 0 8deg,transparent 8deg 20deg);-webkit-mask:radial-gradient(circle,#000 8%,transparent 62%);mask:radial-gradient(circle,#000 8%,transparent 62%);opacity:0;animation:ch-rays 1.4s ease-out 1s both,ch-spin 14s linear infinite;pointer-events:none;z-index:0}
+@keyframes ch-rays{0%{opacity:0;scale:.2}25%{opacity:1}100%{opacity:.4;scale:1}}
+@keyframes ch-spin{to{rotate:360deg}}
+.ch-back.out .ch-rays{opacity:0;transition:opacity .2s}
+.ch-coin{position:absolute;left:50%;top:44px;width:15px;height:15px;margin-left:-7px;border-radius:50%;background:#FFD54A;border:2px solid #22201D;opacity:0;z-index:5;animation:ch-coin .85s cubic-bezier(.2,.6,.4,1) 1.02s both}
+.ch-coin.c1{--cx:-70px;--cy:-90px}.ch-coin.c2{--cx:-30px;--cy:-120px;animation-delay:1.06s}.ch-coin.c3{--cx:10px;--cy:-130px;animation-delay:1.1s}.ch-coin.c4{--cx:44px;--cy:-110px;animation-delay:1.04s}.ch-coin.c5{--cx:76px;--cy:-80px;animation-delay:1.12s}.ch-coin.c6{--cx:-56px;--cy:-60px;animation-delay:1.16s}
+@keyframes ch-coin{0%{opacity:1;transform:translate(0,0) rotateY(0)}45%{opacity:1;transform:translate(calc(var(--cx) * .6),var(--cy)) rotateY(360deg)}100%{opacity:0;transform:translate(var(--cx),30px) rotateY(720deg)}}
+.ch-spark{position:absolute;font-style:normal;color:#FFD54A;font-size:18px;opacity:0;z-index:5;text-shadow:0 0 8px #FFD54A;animation:ch-spark .7s ease-out both}
+.ch-spark.s1{left:4px;top:30px;animation-delay:1.05s}.ch-spark.s2{right:0;top:20px;animation-delay:1.15s}.ch-spark.s3{left:40px;top:-10px;animation-delay:1.25s;font-size:13px}.ch-spark.s4{right:30px;top:-18px;animation-delay:1.1s;font-size:14px}.ch-spark.s5{left:50%;top:-30px;animation-delay:1.3s}
+@keyframes ch-spark{0%{opacity:0;transform:scale(.2) rotate(0)}50%{opacity:1;transform:scale(1.2) rotate(90deg)}100%{opacity:0;transform:scale(.6) rotate(180deg)}}
+@media (max-width:700px){.ch-card{max-height:56vh;padding:1.25rem 1.1rem}.ch-dig{transform-origin:50% 0}}
+@media (prefers-reduced-motion:reduce){.ch-back,.ch-card,.ch-card>*,.ch-x,.ch-dig,.ch-chest,.ch-lid,.ch-mound,.ch-rays,.ch-card::after{animation:none!important;clip-path:none!important;-webkit-clip-path:none!important}.ch-back::before,.ch-shovel,.ch-dirt,.ch-coin,.ch-spark,.ch-card::after{display:none}.ch-lid{transform:translate(-10px,-30px) rotate(-18deg)}.ch-mound{opacity:0}}
