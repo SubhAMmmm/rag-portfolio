@@ -21,13 +21,7 @@ const STOPS = [
   ...WORK.map((w, i) => ({ id: "w" + i, kind: "mini", n: i + 1, label: SHORT[i], score: SCORE[i],
     d: { eyebrow: `Mini checkpoint ${i + 1} · ${w.client}`, title: w.title, body: w.body, found: w.outcome, stack: w.stack, metric: w.metric } }))
 ];
-const SIDE = [
-  { id: "s1", kind: "side", label: "Side quest: GitOps",
-    d: { eyebrow: "Side quest", title: "GitOps CI/CD pipeline on AWS", body: "Containerized with Docker and paired Jenkins CI with Argo CD GitOps across segregated Kubernetes namespaces, so cluster state reconciles from Git with no manual kubectl steps.", found: "Cluster state reconciles straight from Git", stack: ["Jenkins", "Argo CD", "Docker", "Kubernetes", "AWS"] } },
-  { id: "s2", kind: "side", label: "Side quest: ML",
-    d: { eyebrow: "Side quest", title: "Lead conversion prediction model", body: "A logistic-regression model in Python with data preprocessing and feature selection, evaluated on precision, recall and ROC-AUC to sharpen sales targeting.", found: "Sharper sales targeting", stack: ["Python", "scikit-learn", "Logistic regression"] } }
-];
-const ALL = [...STOPS, ...SIDE];
+const ALL = STOPS;
 
 const L = {
   wide: {
@@ -35,7 +29,7 @@ const L = {
     paper: "M46 72 L515 44 L532 70 L550 40 L975 32 L966 182 L992 198 L962 214 L972 562 L884 654 L752 650 L738 630 L722 654 L26 644 L36 424 L10 408 L36 394 Z",
     fold: "M972 562 Q920 578 878 563 Q894 612 884 654 Z", foldG: [926, 610, 878, 563],
     curl: { x: 46, y: 86, rx: 20, ry: 23, wedge: "M46 63 Q210 32 364 53 Q210 64 46 109 Z", g: [200, 40, 200, 84] },
-    at: { soa: [120, 525], bsc: [160, 245], w0: [372, 150], w1: [590, 225], w2: [800, 205], w3: [590, 452], here: [712, 520], s1: [300, 560], s2: [106, 392] },
+    at: { soa: [120, 525], bsc: [160, 245], w0: [372, 150], w1: [590, 225], w2: [800, 205], w3: [590, 452], here: [712, 520] },
     tagHere: [712, 556], cont: [962, 478],
     scene: {
       river: "M24 428 C200 404 300 452 450 412 S700 386 862 372", cliff: [880, 340],
@@ -49,7 +43,7 @@ const L = {
     paper: "M42 62 L390 42 L398 300 L416 312 L392 326 L398 990 L320 1082 L252 1084 L236 1062 L220 1086 L24 1078 L34 700 L12 688 L33 676 Z",
     fold: "M398 990 Q352 1008 305 1003 Q318 1046 320 1082 Z", foldG: [352, 1044, 305, 1003],
     curl: { x: 42, y: 74, rx: 16, ry: 18, wedge: "M42 56 Q140 33 234 51 Q130 58 42 92 Z", g: [130, 36, 130, 74] },
-    at: { soa: [110, 160], bsc: [282, 362], w0: [124, 490], w1: [300, 620], w2: [120, 760], w3: [302, 885], here: [170, 1010], s1: [314, 100], s2: [326, 192] },
+    at: { soa: [110, 160], bsc: [282, 362], w0: [124, 490], w1: [300, 620], w2: [120, 760], w3: [302, 885], here: [170, 1010] },
     tagHere: [268, 1012], cont: [302, 1066],
     scene: {
       river: null, cliff: null,
@@ -259,7 +253,6 @@ export default function Work() {
     setSeen(v => v.includes(s.id) ? v : [...v, s.id]);
   };
   const path = route([...STOPS.map(s => lay.at[s.id]), lay.at.here, lay.end]);
-  const side = SIDE.map(s => { const a = lay.at.soa, b = lay.at[s.id]; return `M${a[0]},${a[1]} Q${(a[0] + b[0]) / 2 + (tall ? 0 : 30)},${(a[1] + b[1]) / 2 + (tall ? 30 : 0)} ${b[0]},${b[1]}`; });
   const [hx, hy] = lay.at.here, c = lay.curl;
   const done = seen.filter(id => ALL.some(s => s.id === id)).length;
   return (
@@ -291,7 +284,6 @@ export default function Work() {
             <path d={lay.paper} className="tm-paper" />
             <g clipPath="url(#tm-clip)"><Scene sc={lay.scene} /></g>
             {/* rolled-up corner */}
-            {side.map((d, k) => <path key={k} d={d} className="tm-side" />)}
             <path d={path} className="tm-trail" mask="url(#tm-reveal)" />
             {/* the trail runs on under the folded corner: no X yet */}
             <linearGradient id="tm-fold-g" gradientUnits="userSpaceOnUse" x1={lay.foldG[0]} y1={lay.foldG[1]} x2={lay.foldG[2]} y2={lay.foldG[3]}><stop offset="0" stopColor="#B98F55" /><stop offset=".18" stopColor="#E6C88F" /><stop offset=".55" stopColor="#FFF3D6" /><stop offset=".85" stopColor="#F7E2B4" /><stop offset="1" stopColor="#E2C182" /></linearGradient>
@@ -309,8 +301,7 @@ export default function Work() {
             <linearGradient id="tm-roll-g" gradientUnits="userSpaceOnUse" x1={c.g[0]} y1={c.g[1]} x2={c.g[2]} y2={c.g[3]}><stop offset="0" stopColor="#F9E3B4" /><stop offset=".35" stopColor="#F3D29A" /><stop offset=".75" stopColor="#D9AC66" /><stop offset="1" stopColor="#B98845" /></linearGradient>
             <path d={c.wedge} className="tm-roll" />
             <ellipse cx={c.x} cy={c.y} rx={c.rx} ry={c.ry} className="tm-roll-end" />
-            <path d={`M${c.x + c.rx * .5} ${c.y} a${c.rx * .5} ${c.ry * .5} 0 1 0 ${-c.rx * .5} ${c.ry * .5} a${c.rx * .3} ${c.ry * .3} 0 1 1 ${-c.rx * .1} ${-c.ry * .55}`} className="tm-spiral" />
-            {SIDE.map((s, k) => <Stop key={s.id} s={s} x={lay.at[s.id][0]} y={lay.at[s.id][1]} i={1.4 + k * .35} seen={seen.includes(s.id)} open={open} hot={hot} setHot={setHot} />)}
+            <path d={`M${c.x + c.rx * .5} ${c.y} a${c.rx * .5} ${c.ry * .5} 0 1 0 ${-c.rx * .5} ${c.ry * .5} a${c.rx * .3} ${c.ry * .3} 0 1 1 ${-c.rx * .1} ${-c.ry * .55}`} className="tm-spiral" /> open={open} hot={hot} setHot={setHot} />)}
             {STOPS.map((s, k) => <Stop key={s.id} s={s} x={lay.at[s.id][0]} y={lay.at[s.id][1]} i={k} seen={seen.includes(s.id)} open={open} hot={hot} setHot={setHot} />)}
           </svg>
         </div>
