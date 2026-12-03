@@ -24,7 +24,7 @@ export default function Hero() {
         <div className="hero-copy">
           <h1 className="name"><span>Subham</span><span>Sahu</span></h1>
           <p className="role">I build delivery pipelines, and the AI products that run through them.</p>
-          <p className="intro">DevOps and GenAI engineer with 2+ years of shipping Azure and AWS infrastructure, CI/CD, and agentic RAG platforms used by Coca-Cola, VISA, and Johnson & Johnson.</p>
+          <p className="intro">DevOps and GenAI engineer with 2+ years of shipping Azure and AWS infrastructure, CI/CD, and agentic RAG platforms for global enterprise clients.</p>
           <div className="hero-actions">
             <a className="btn btn-solid roll" href="#ask" aria-label="Ask my resume anything">
               <span className="roll-txt" aria-hidden="true"><span>Ask my resume anything</span><span>It answers in seconds →</span></span>

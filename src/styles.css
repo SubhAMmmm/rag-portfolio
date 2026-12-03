@@ -1633,18 +1633,15 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .mark.mark-mono{align-items:center}
 .mk-mono{display:block;flex:none;width:32px;height:32px;margin-right:.55rem;transform:rotate(-7deg);transition:transform .35s cubic-bezier(.3,1.6,.5,1),width .5s cubic-bezier(.6,0,.2,1),height .5s cubic-bezier(.6,0,.2,1),margin .5s}
 .mk-mono svg{display:block;width:100%;height:100%;max-width:none;overflow:visible}
-.mm-bg{fill:var(--ink)}
-.mm-s{font:800 44px "Bricolage Grotesque",system-ui,sans-serif;fill:var(--bg)}
 .mm-dot{fill:var(--gold);transform-box:fill-box;transform-origin:50% 100%}
 .mk-word{display:block;overflow:hidden;max-width:8em;white-space:nowrap;transition:max-width .5s cubic-bezier(.6,0,.2,1),opacity .35s}
 .mark-mono .mk-tld{color:var(--gold)}
 .mark:hover .mk-mono,.mark:focus-visible .mk-mono{transform:rotate(-12deg) scale(1.08)}
-.mark:hover .mm-dot,.mark:focus-visible .mm-dot{animation:mm-hop .55s cubic-bezier(.3,1.6,.5,1)}
 @keyframes mm-hop{40%{transform:translateY(-9px) scale(.9,1.1)}70%{transform:translateY(0) scale(1.2,.8)}100%{transform:none}}
 /* floating pill: just the badge */
 .nav.island .mk-word{max-width:0;opacity:0}
 .nav.island .mk-mono{margin-right:0;width:34px;height:34px}
-@media (prefers-reduced-motion:reduce){.mk-mono{transition:none}.mark:hover .mm-dot{animation:none}}
+@media (prefers-reduced-motion:reduce){.mk-mono{transition:none}}
 
 /* ---- wordmark: "Subham.dev" in Caveat Brush, revealed by a scramble-decode ---- */
 .mk-word.mk-hand{display:flex;align-items:center;max-width:14em;padding:.3em .15em .3em 0;margin:-.3em 0 -.3em;font:400 1.5rem/1 "Caveat Brush",cursive;letter-spacing:.005em;color:var(--ink)}
@@ -2326,3 +2323,27 @@ html.preload *,html.preload *::before,html.preload *::after{transition:none!impo
 }
 @media (max-width:700px){.bx-i *{animation:none!important}}
 main>.hero .sky{-webkit-mask-image:none;mask-image:none}
+/* divider logo: SUBHAM | dev */
+.mark-div{text-decoration:none;margin-right:auto}
+.mark>.mk-div{display:inline-flex;align-items:center;font:400 2rem/1 "Bebas Neue",var(--display);color:var(--ink);white-space:nowrap;padding-top:.08em;transition:font-size .5s cubic-bezier(.6,0,.2,1)}
+.mk-div .mk-s{margin-right:.06em}
+.mk-rest{display:inline-flex;overflow:hidden;max-width:3.4em;transition:max-width .5s cubic-bezier(.6,0,.2,1),opacity .35s}
+.mk-rest i{font-style:normal;position:relative;display:inline-block;margin-right:.06em}
+.mk-rest i:last-child{margin-right:0}
+.mk-rest i::before{content:attr(data-c);visibility:hidden}
+.mk-rest i>span{position:absolute;left:50%;top:0;translate:-50% 0}
+.mk-rest i.scr{opacity:.45}
+.mk-rest i.ok{animation:mk-lock .28s cubic-bezier(.3,1.6,.5,1)}
+.mk-wait .mk-rest i{opacity:0}
+.mk-bar{flex:none;width:2px;height:.8em;margin:-.08em .32em 0;border-radius:1px;background:var(--gold);transform-origin:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.mark-div .mk-tld{font:500 .9rem/1 var(--mono);letter-spacing:.08em;color:var(--gold);margin-top:-.1em}
+.mark-div:hover .mk-bar,.mark-div:focus-visible .mk-bar{transform:scaleY(1.3)}
+:root[data-sky="light"] .nav:not(.island) .mk-bar{background:#FFE7A3;box-shadow:0 1px 2px rgba(10,20,50,.45)}
+/* floating pill: folds to "S | dev" */
+.nav.island .mk-rest{max-width:0;opacity:0}
+.nav.island .mk-div{font-size:1.7rem}
+@media (prefers-reduced-motion:reduce){.mk-rest i.ok{animation:none}.mk-rest,.mk-div,.mk-bar{transition:none}}
+/* lock the logo's width to its Bebas size, so the fallback font shown for a split second before Bebas loads can never
+   push the buttons beside it (that read as a flicker on refresh) */
+.mark-div{flex:none}
+.nav:not(.island) .mk-div{width:4.36em;overflow-x:clip}

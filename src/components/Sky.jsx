@@ -35,9 +35,10 @@ export default function Sky() {
   // keep the drawing scaled by width so stars and the sun stay crisp on tall phones
   const ref = useRef(null);
   const [VH, setVH] = useState(600);
+  const [W, setW] = useState(1000);
   useEffect(() => {
     const el = ref.current && ref.current.parentElement; if (!el) return;
-    const ro = new ResizeObserver(() => { const { width, height } = el.getBoundingClientRect(); if (width) setVH(Math.max(420, Math.round(1000 * height / width))); });
+    const ro = new ResizeObserver(() => { const { width, height } = el.getBoundingClientRect(); if (width) { setVH(Math.max(420, Math.round(1000 * height / width))); setW(width); } });
     ro.observe(el); return () => ro.disconnect();
   }, []);
   // horizon: tall phone layouts get a deeper sea so the water under the wheel is actually visible
@@ -64,10 +65,10 @@ export default function Sky() {
   const [shot, setShot] = useState(null);
   useEffect(() => {
     if (reduceMotion || night < .6) { setShot(null); return; }
-    let t; const spawn = () => { setShot({ id: Math.random(), x: 120 + Math.random() * 600, y: 40 + Math.random() * 160 }); t = setTimeout(spawn, 7000 + Math.random() * 6000); };
+    let t; const spawn = () => { setShot({ id: Math.random(), x: 120 + Math.random() * 600, y: 95000 / W + Math.random() * 160 }); t = setTimeout(spawn, 7000 + Math.random() * 6000); };
     t = setTimeout(spawn, 2500);
     return () => clearTimeout(t);
-  }, [night >= .6]);
+  }, [night >= .6, W]);
   const catchStar = () => { setShot(null); toast("You caught a shooting star. Wish granted:"); setTimeout(() => bus.emit("hire"), 900); };
 
   return (
@@ -80,7 +81,8 @@ export default function Sky() {
           <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={sunCol} stopOpacity=".55" /><stop offset="1" stopColor={sunCol} stopOpacity="0" /></linearGradient>
         </defs>
         <rect width="1000" height={H} fill="url(#skyG)" />
-        <g opacity={night}>{STARS.map((s, i) => <circle key={i} cx={s.x} cy={s.fy * H * .85} r={s.r} className="star" style={{ animationDelay: s.d + "s" }} />)}</g>
+        {/* no stars in the navbar band, so nothing twinkles behind the logo */}
+        <g opacity={night}>{STARS.filter(s => s.fy * H * .85 * W / 1000 > 80).map((s, i) => <circle key={i} cx={s.x} cy={s.fy * H * .85} r={s.r} className="star" style={{ animationDelay: s.d + "s" }} />)}</g>
         {isDay ? <>
           <circle cx={x} cy={y} r={120 * R} fill="url(#glow)" />
           <circle cx={x} cy={y} r={22 * R} fill={sunCol} />

@@ -6,19 +6,11 @@ import { blip } from "../lib/sound.js";
 const LINKS = [["work", "Work"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
 // phone helm menu: the four sections fan out below the wheel like spoke ends
 const FAN = [150, 113, 67, 30].map(a => [Math.round(Math.cos(a * Math.PI / 180) * 104), Math.round(Math.sin(a * Math.PI / 180) * 96) + 14]);
-/** Brand monogram: a rounded badge with a bold "S" and a gold dot (colours follow the theme). */
-function MonoMark() {
-  return (
-    <span className="mk-mono" aria-hidden="true">
-      <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" className="mm-bg" /><text x="29" y="47" textAnchor="middle" className="mm-s">S</text><circle cx="48" cy="45" r="5.5" className="mm-dot" /></svg>
-    </span>
-  );
-}
-
-/** "Subham.dev" in a brush hand (Caveat Brush), revealed by a scramble-decode: every position flickers through random
-    characters, then locks into its real letter, left to right. Plays on load (after the font) and again on hover. */
-const WORD = "Subham.dev";
-const NOISE = "abcdefghkmnopqrsuvwxyz#$%&@*+=?0123456789";
+/** Divider logo: a tall condensed SUBHAM, a thin gold bar, then a small mono "dev". "UBHAM" is revealed by a
+    scramble-decode (each letter flickers through random characters, then locks in, left to right) on load and on hover;
+    in the floating pill it folds away so the logo becomes "S | dev". */
+const WORD = "UBHAM";
+const NOISE = "ABCDEFGHKMNPQRSTUVWXYZ#$%&@+=?0123456789";
 function useWrite() {
   const [run, setRun] = useState(0), last = useRef(0);
   const [chars, setChars] = useState(() => WORD.split("").map(() => " "));
@@ -27,7 +19,7 @@ function useWrite() {
     let off = false;
     const go = () => { if (!off) setRun(r => r || 1); };
     const t = setTimeout(go, 1800);
-    (document.fonts && document.fonts.load ? document.fonts.load('400 22px "Caveat Brush"') : Promise.resolve()).then(go, go);
+    (document.fonts && document.fonts.load ? document.fonts.load('400 32px "Bebas Neue"') : Promise.resolve()).then(go, go);
     return () => { off = true; clearTimeout(t); };
   }, []);
   useEffect(() => {
@@ -47,13 +39,15 @@ function useWrite() {
   return { run, replay, chars, locked };
 }
 
-/** The logo link. Its scramble state lives here, so the ~22 updates a second re-render only the logo, not the navbar. */
 function Mark() {
   const write = useWrite();
   return (
-    <a className="mark mark-mono" href="#top" aria-label="Subham.dev, back to top" onMouseEnter={write.replay} onFocus={write.replay}>
-      <MonoMark /><span className={"mk-word mk-hand" + (write.run ? "" : " mk-wait")} aria-hidden="true">
-        {write.chars.map((ch, i) => <i key={i} data-c={WORD[i]} className={(i >= 6 ? "mk-tld" : "") + (i < write.locked ? " ok" : " scr")}><span>{ch}</span></i>)}
+    <a className="mark mark-div" href="#top" aria-label="Subham.dev, back to top" onMouseEnter={write.replay} onFocus={write.replay}>
+      <span className={"mk-div" + (write.run ? "" : " mk-wait")} aria-hidden="true">
+        <span className="mk-s">S</span>
+        <span className="mk-rest">{write.chars.map((ch, i) => <i key={i} data-c={WORD[i]} className={i < write.locked ? "ok" : "scr"}><span>{ch}</span></i>)}</span>
+        <span className="mk-bar" />
+        <span className="mk-tld">dev</span>
       </span>
     </a>
   );
