@@ -2347,3 +2347,16 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
    push the buttons beside it (that read as a flicker on refresh) */
 .mark-div{flex:none}
 .nav:not(.island) .mk-div{width:4.36em;overflow-x:clip}
+/* smooth pill collapse (desktop): the bar keeps one height in the page (the pill drops 12px inside it instead of the
+   bar growing), the button labels slide shut instead of vanishing, and every size change shares one timing */
+@media (min-width:641px){
+  .nav{height:var(--navh)}
+  .nav.island{padding-top:0}
+  .nav .wrap{transition:width .5s cubic-bezier(.6,0,.2,1),height .5s cubic-bezier(.6,0,.2,1),margin .5s cubic-bezier(.6,0,.2,1),padding .5s cubic-bezier(.6,0,.2,1),gap .5s cubic-bezier(.6,0,.2,1),border-radius .5s cubic-bezier(.6,0,.2,1),top .5s cubic-bezier(.6,0,.2,1),background-color .4s,box-shadow .5s .1s,border-color .4s .1s}
+  .nav .wrap{top:0}
+  .nav.island .wrap{top:12px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .nav .term-nav em,.nav .kbd-btn.mech>span{display:inline-block;overflow:hidden;max-width:var(--lw,5em);transition:max-width .5s cubic-bezier(.6,0,.2,1),opacity .3s,margin .5s cubic-bezier(.6,0,.2,1)}
+  .nav.island .term-nav em,.nav.island .kbd-btn.mech>span{display:inline-block;max-width:0;opacity:0;margin-left:-.4rem}
+  .nav .term-nav,.nav .kbd-btn.mech,.nav .theme-btn{transition:height .5s cubic-bezier(.6,0,.2,1),width .5s cubic-bezier(.6,0,.2,1),padding .5s cubic-bezier(.6,0,.2,1),color .2s,border-color .25s,box-shadow .25s,background-color .25s}
+}
+@media (min-width:641px){.nav .kbd-btn.mech>span{--lw:9em}}

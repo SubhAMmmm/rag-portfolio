@@ -72,7 +72,7 @@ export default function Nav() {
   useEffect(() => {
     const on = () => {
       setScrolled(scrollY > 8);
-      setIsland(scrollY > 140);
+      setIsland(v => v ? scrollY > 100 : scrollY > 140); // a little hysteresis so it never flickers at the threshold
       const max = document.documentElement.scrollHeight - innerHeight;
       setPct(max > 0 ? Math.min(100, Math.round(scrollY / max * 100)) : 100);
       let st = "plan"; for (const [id, s] of STEPS) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * .5) st = s; }
