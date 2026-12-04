@@ -280,23 +280,17 @@ export function PirateBack() {
 // side-on hull: raised stern castle on the left, the rail dips in front of the wheel, the bow rises on the right
 const SHEER = "M-486,-40 L-372,-40 C-352,40 -312,160 -246,184 L240,184 C330,178 404,118 456,24";
 const HULL = SHEER + " C470,120 428,246 334,300 L-300,302 C-404,284 -470,206 -486,-40 Z";
-// one smooth, seamless wave per layer (no overlapping copies): round crests, tighter troughs, horizontal tangents
-// at every crest and trough so the curve never kinks; filled down past the hero's bottom edge
-const crestsOf = (P, x0) => Array.from({ length: Math.ceil(1900 / P) + 1 }, (_, i) => x0 + (i - Math.ceil((x0 + 950) / P)) * P).filter(x => x > -950 - P && x < 950 + P);
-function wavePath(P, x0, yc, yt) {
-  const cs = crestsOf(P, x0), f = n => n.toFixed(1);
-  let d = `M${f(cs[0])},${yc}`;
-  for (const x of cs.slice(0, -1)) {
-    const t = x + P / 2, n = x + P;
-    d += ` C${f(x + P * .22)},${yc} ${f(t - P * .13)},${yt} ${f(t)},${yt} C${f(t + P * .13)},${yt} ${f(n - P * .22)},${yc} ${f(n)},${yc}`;
-  }
-  return d + ` L${f(cs[cs.length - 1])},1600 L${f(cs[0])},1600 Z`;
-}
-const WB = [240, -420, 216, 262], WF = [240, -300, 258, 292];   // period, a crest x, crest y, trough y (front sits half a period over)
-const WAVES_BACK = wavePath(...WB), WAVES_FRONT = wavePath(...WF);
-// foam: a little curl just off each crest
-const FOAM_BACK = crestsOf(WB[0], WB[1]).map(x => `M${x - 26},${WB[2] + 12} q14,-12 30,-8`).join(" ");
-const FOAM_FRONT = crestsOf(WF[0], WF[1]).map(x => `M${x - 24},${WF[2] + 10} q16,-12 34,-6`).join(" ");
+// the original hand-drawn (uneven) waves and white curls, repeated end to end every 1120 units instead of two
+// overlapping copies, so crests never collide into broken curves; one continuous path per layer
+const WB_SEG = "C-500,214 -460,214 -420,246 C-380,276 -330,270 -300,236 C-262,196 -210,204 -180,244 C-150,280 -90,276 -60,240 C-24,200 30,204 60,246 C90,282 150,276 180,238 C214,198 270,206 300,246 C330,282 390,276 420,240 C452,204 506,210 560,250";
+const WF_SEG = "C-520,262 -480,262 -450,282 C-414,306 -370,300 -344,276 C-312,250 -264,254 -240,282 C-214,310 -160,306 -134,278 C-104,248 -50,252 -24,282 C4,312 60,306 86,278 C116,248 170,252 196,282 C222,310 278,306 304,278 C334,248 390,252 416,282 C444,310 500,304 560,284";
+const SPAN = 1120, TILES = [-1, 0, 1];
+const shiftX = (d, dx) => d.replace(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g, (_, x, y) => `${+x + dx},${y}`);
+const shiftM = (d, dx) => d.replace(/M(-?\d+(?:\.\d+)?),/g, (_, x) => `M${+x + dx},`);   // curls: only their start points move
+const tile = (y0, seg) => `M${-560 - SPAN},${y0} ` + TILES.map(k => shiftX(seg, k * SPAN)).join(" ") + ` L${560 + SPAN},1600 L${-560 - SPAN},1600 Z`;
+const WAVES_BACK = tile(250, WB_SEG), WAVES_FRONT = tile(284, WF_SEG);
+const FOAM_BACK = TILES.map(k => shiftM("M-420,246 c-6,-16 4,-26 16,-22 M-180,244 c-6,-16 4,-26 16,-22 M60,246 c-6,-16 4,-26 16,-22 M300,246 c-6,-16 4,-26 16,-22", k * SPAN)).join(" ");
+const FOAM_FRONT = TILES.map(k => shiftM("M-450,282 q20,-14 40,-4 M-240,282 q20,-14 40,-4 M-24,282 q20,-14 40,-4 M196,282 q20,-14 40,-4 M416,282 q20,-14 40,-4", k * SPAN)).join(" ");
 
 function Hand() {
   return (<>
