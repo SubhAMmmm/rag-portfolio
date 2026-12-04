@@ -153,12 +153,11 @@ export default function Nav() {
                   onMouseEnter={() => setHover(id)} onFocus={() => setHover(id)} onBlur={() => setHover("")}>{label}</a>
               </li>
             ))}
-            {/* packet travel: a glowing data packet zips along a wire to the clicked link, which answers "200 OK" */}
+            {/* packet travel: a glowing data packet zips along a wire to the clicked link, which pings when it lands */}
             {pkt && <li className="nav-pkt-layer" aria-hidden="true" key={pkt.k} style={{ "--pf": pkt.from + "px", "--pt": pkt.to + "px", "--pd": pkt.dur + "ms" }}>
               <span className="pk-wire" style={{ left: Math.min(pkt.from, pkt.to), width: Math.abs(pkt.to - pkt.from) }} />
               <span className={"pk-dot" + (pkt.to < pkt.from ? " back" : "")}><i /></span>
               <span className="pk-ring" />
-              <span className="pk-ok">200 OK</span>
             </li>}
             {/* the same labels in the contrast colour, clipped to the blob, so text stays readable wherever the blob is */}
             <li className="nav-ink" aria-hidden="true">

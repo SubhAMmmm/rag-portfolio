@@ -1651,7 +1651,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .nav.island .mk-word.mk-hand{max-width:0;padding-right:0}
 @media (prefers-reduced-motion:reduce){.mk-hand i.ok{animation:none}}
 
-/* packet travel: click a nav link → a glowing packet runs along a wire to it → the link pings "200 OK" → scroll */
+/* packet travel: click a nav link → a glowing packet runs along a wire to it → the link pings → scroll */
 .nav ul .nav-pkt-layer{position:absolute;inset:0;display:block;pointer-events:none;z-index:3}
 .pk-wire{position:absolute;bottom:-5px;height:2px;border-radius:2px;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--sea) 55%,transparent) 0 5px,transparent 5px 9px);opacity:0}
 .pk-wire{animation:pk-wire-in var(--pd) ease-out both,pk-fade .5s ease-in calc(var(--pd) + .35s) forwards}
@@ -1668,9 +1668,6 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 @keyframes pk-gone{to{opacity:0;scale:2.4}}
 .pk-ring{position:absolute;top:50%;left:var(--pt);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid var(--sea);opacity:0;animation:pk-ring .6s cubic-bezier(.2,.7,.3,1) var(--pd) forwards}
 @keyframes pk-ring{0%{opacity:.9;scale:.4}100%{opacity:0;scale:1.9}}
-.pk-ok{position:absolute;top:calc(100% + 8px);left:var(--pt);translate:-50% 0;padding:.18rem .5rem;border-radius:999px;font:600 .68rem/1.2 "IBM Plex Mono",monospace;letter-spacing:.02em;white-space:nowrap;color:var(--bg);background:var(--sea);box-shadow:0 6px 14px -6px color-mix(in srgb,var(--sea) 80%,transparent);opacity:0;animation:pk-ok 1.05s cubic-bezier(.3,1.5,.5,1) var(--pd) forwards}
-.pk-ok::before{content:"";display:inline-block;width:6px;height:6px;margin-right:5px;border-radius:50%;background:currentColor;vertical-align:1px}
-@keyframes pk-ok{0%{opacity:0;transform:translateY(-6px) scale(.6)}18%{opacity:1;transform:translateY(0) scale(1)}75%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-4px)}}
 
 @media (prefers-reduced-motion:reduce){.nav ul .nav-pkt-layer{display:none}}
 /* ===== Work: cartoon treasure map ===== */
