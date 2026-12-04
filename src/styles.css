@@ -2406,3 +2406,13 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
   .pirate .ship-sea,.pirate .ship-sea>g{mask:none}
   .wheel-box{width:100%}
 }
+
+/* phones and tablets: smooth scrolling past the ship. Decorative SVG animations inside the hero are switched off
+   (each one repaints its whole SVG every frame), and nothing blurs what's behind it while it scrolls.
+   The ship still rocks (a cheap GPU transform), tilts with the device, and the eyes still follow. */
+@media (hover:none),(max-width:900px){
+  .pirate-head,.parrot-head,.orbit,.wave,.docker,.docker-boxes rect,.hero .star,.hero .waves line{animation:none!important}
+  .hero .stage,.hero .round-btn,.hero .btn-ghost,.hero .timetravel,.hero .skypill{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .nav.island .wrap{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:color-mix(in srgb,var(--surface) 96%,transparent)!important}
+  .hero{contain:paint}
+}

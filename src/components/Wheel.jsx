@@ -4,7 +4,7 @@ import { istTime, sunTimes, fmtH, solarElevation } from "../lib/sun.js";
 import { useTime } from "../lib/time.jsx";
 import { blip } from "../lib/sound.js";
 import { bus, reduceMotion, useToast } from "../lib/ui.jsx";
-import { PirateBack, PirateFront, pirateTurn } from "./Pirate.jsx";
+import { PirateBack, PirateFront, pirateTurn, LITE } from "./Pirate.jsx";
 
 const pt = (deg, r) => { const a = deg * Math.PI / 180; return [+(r * Math.sin(a)).toFixed(2), +(-r * Math.cos(a)).toFixed(2)]; };
 const BOLTS = Array.from({ length: 16 }, (_, i) => pt(i * 22.5 + 11.25, 136));
@@ -75,9 +75,12 @@ export default function Wheel() {
   useEffect(() => {
     if (reduceMotion) apply(0); else { apply(225); requestAnimationFrame(() => animateTo(0, 1900)); }
     if (!reduceMotion) auto.current = setInterval(() => { if (inView.current && !document.hidden && !drag.current.on && Date.now() > pausedUntil.current) goTo(activeRef.current + 1); }, 3500);
+    // phones/tablets: hold the auto-turn while the page is scrolling, so the wheel and pirate don't repaint mid-scroll
+    const onScroll = () => { pausedUntil.current = Math.max(pausedUntil.current, Date.now() + 1200); };
+    if (LITE) addEventListener("scroll", onScroll, { passive: true });
     const io = new IntersectionObserver(es => { inView.current = es[0].isIntersecting; }, { threshold: .15 });
     io.observe(svgRef.current);
-    return () => { clearInterval(auto.current); io.disconnect(); cancelAnimationFrame(anim.current); };
+    return () => { clearInterval(auto.current); io.disconnect(); cancelAnimationFrame(anim.current); removeEventListener("scroll", onScroll); };
   }, [apply, animateTo, goTo]);
 
   // loop + spin requested from elsewhere

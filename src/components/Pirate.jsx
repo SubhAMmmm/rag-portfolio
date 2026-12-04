@@ -31,6 +31,8 @@ export function pirateTurn(r) {
   }
   st.r = r; kick();
 }
+// phones and tablets: skip the purely decorative SVG animations (each one repaints a whole SVG every frame)
+export const LITE = typeof matchMedia !== "undefined" && matchMedia("(hover: none), (max-width: 900px)").matches;
 const kick = () => { if (!st.raf && !reduceMotion) st.raf = requestAnimationFrame(frame); };
 function frame(t) {
   st.raf = 0;
@@ -46,8 +48,12 @@ function frame(t) {
   draw();
   if (Math.abs(st.h) > .15 || Math.abs(st.lean) > .05 || Math.abs(st.vel) > .02 || Math.abs(st.roll) > .005 || Math.abs(st.rollV) > .002 || Math.abs(st.push) > .005 || Math.abs(st.tilt - st.roll) > .01) kick();
 }
+let drawn = "";
 function draw() {
   const lean = st.lean;
+  const key = lean.toFixed(2) + "|" + st.h.toFixed(1);
+  if (key === drawn) return;                            // nothing he does has changed: don't repaint his SVGs
+  drawn = key;
   if (st.back) st.back.setAttribute("transform", `rotate(${lean.toFixed(2)} ${PIVOT[0]} ${PIVOT[1]})`);
   const f = st.front; if (!f) return;
   [-1, 1].forEach((s, k) => {
@@ -104,7 +110,7 @@ export function PirateBack() {
   const body = useRef(null), eye = useRef(null), pupil = useRef(null), tilt = useRef(null);
   const peye = useRef(null), ppupil = useRef(null), ptilt = useRef(null);   // the parrot looks too
   useSqueeze(body);
-  useEffect(() => { st.back = body.current; st.scene = body.current?.ownerSVGElement?.parentElement || null; draw(); return () => { st.back = null; st.scene = null; }; }, []);
+  useEffect(() => { st.back = body.current; st.scene = body.current?.ownerSVGElement?.parentElement || null; drawn = ""; draw(); return () => { st.back = null; st.scene = null; }; }, []);
   // his good eye follows the cursor (or a finger) anywhere on the page, and his head tilts a little toward it
   useEffect(() => {
     let raf = 0, px = 0, py = 0, cur = { a: 0, x: 0, y: 0 }, goal = { a: 0, x: 0, y: 0 };
@@ -217,7 +223,7 @@ export function PirateBack() {
         <path d={`M${MX - 40},-634 H${MX + 40} M${MX - 38},-622 H${MX + 38}`} stroke={WOOD_D} strokeWidth="2.5" />
         <rect x={MX - 3} y="-712" width="6" height="70" fill={WOOD_D} />
         <path d={FLAG[0]} fill="#17161D" stroke="#08080C" strokeWidth="2.5" strokeLinejoin="round">
-          {!reduceMotion && <animate attributeName="d" dur="2.4s" repeatCount="indefinite" values={[...FLAG, FLAG[0]].join(";")} />}
+          {!reduceMotion && !LITE && <animate attributeName="d" dur="2.4s" repeatCount="indefinite" values={[...FLAG, FLAG[0]].join(";")} />}
         </path>
         <Skull x={MX + 40} y={-680} s={.38} />
       </g>
@@ -305,7 +311,7 @@ export function PirateFront() {
   useEffect(() => {
     const g = root.current;
     st.front = { arms: [0, 1].map(k => [...g.querySelectorAll(`[data-arm="${k}"]`)]), hands: [0, 1].map(k => g.querySelector(`[data-hand="${k}"]`)) };
-    draw();
+    drawn = ""; draw();
     return () => { st.front = null; };
   }, []);
   return (
