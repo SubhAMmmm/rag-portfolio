@@ -4,7 +4,7 @@ import { istTime, sunTimes, fmtH, solarElevation } from "../lib/sun.js";
 import { useTime } from "../lib/time.jsx";
 import { blip } from "../lib/sound.js";
 import { bus, reduceMotion, useToast } from "../lib/ui.jsx";
-import { PirateBack, PirateFront, pirateTurn, LITE } from "./Pirate.jsx";
+import { PirateBack, PirateFront, ShipSea, pirateTurn, LITE } from "./Pirate.jsx";
 
 const pt = (deg, r) => { const a = deg * Math.PI / 180; return [+(r * Math.sin(a)).toFixed(2), +(-r * Math.cos(a)).toFixed(2)]; };
 const BOLTS = Array.from({ length: 16 }, (_, i) => pt(i * 22.5 + 11.25, 136));
@@ -164,6 +164,7 @@ export default function Wheel() {
   return (
     <div className="wheel-box" data-component="Wheel">
       <div className="helm-scene">
+      <div className="helm-rock">
       <PirateBack />
       <div className={"wheel-stage" + (hubHover ? " hub-hover" : "") + (hubDrag ? " hub-drag" : "")}>
         <svg id="wheel" ref={svgRef} viewBox="-310 -310 620 620" tabIndex={0} role="group" aria-roledescription="rotating wheel"
@@ -257,6 +258,8 @@ export default function Wheel() {
         <span className="portrait-tip">Drag the sundial’s hand to move the sky through the day</span>
       </div>
       <PirateFront />
+      </div>
+      <ShipSea />
       </div>
       <div className="wheel-controls steer-nav">
         <SteerArrow dir="prev" onClick={() => { stopAuto(); goTo(activeRef.current - 1); }} />
