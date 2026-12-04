@@ -10,7 +10,7 @@ const KEYS = [
   [12, "#4E8DD6", "#8EC1EC", "#DCEEFA"], [30, "#3F86D9", "#7DB8EE", "#D5ECFB"], [90, "#2F7AD6", "#6FB0EE", "#CFE8FB"]
 ];
 const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-const mix = (a, b, t) => "#" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
+export const mix = (a, b, t) => "#" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, "0")).join("");
 export function skyColors(e) {
   let i = 0; while (i < KEYS.length - 2 && e > KEYS[i + 1][0]) i++;
   const [e0, ...a] = KEYS[i], [e1, ...b] = KEYS[i + 1], t = Math.max(0, Math.min(1, (e - e0) / (e1 - e0)));

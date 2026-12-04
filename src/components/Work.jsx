@@ -301,7 +301,7 @@ export default function Work() {
             <linearGradient id="tm-roll-g" gradientUnits="userSpaceOnUse" x1={c.g[0]} y1={c.g[1]} x2={c.g[2]} y2={c.g[3]}><stop offset="0" stopColor="#F9E3B4" /><stop offset=".35" stopColor="#F3D29A" /><stop offset=".75" stopColor="#D9AC66" /><stop offset="1" stopColor="#B98845" /></linearGradient>
             <path d={c.wedge} className="tm-roll" />
             <ellipse cx={c.x} cy={c.y} rx={c.rx} ry={c.ry} className="tm-roll-end" />
-            <path d={`M${c.x + c.rx * .5} ${c.y} a${c.rx * .5} ${c.ry * .5} 0 1 0 ${-c.rx * .5} ${c.ry * .5} a${c.rx * .3} ${c.ry * .3} 0 1 1 ${-c.rx * .1} ${-c.ry * .55}`} className="tm-spiral" /> open={open} hot={hot} setHot={setHot} />)}
+            <path d={`M${c.x + c.rx * .5} ${c.y} a${c.rx * .5} ${c.ry * .5} 0 1 0 ${-c.rx * .5} ${c.ry * .5} a${c.rx * .3} ${c.ry * .3} 0 1 1 ${-c.rx * .1} ${-c.ry * .55}`} className="tm-spiral" />
             {STOPS.map((s, k) => <Stop key={s.id} s={s} x={lay.at[s.id][0]} y={lay.at[s.id][1]} i={k} seen={seen.includes(s.id)} open={open} hot={hot} setHot={setHot} />)}
           </svg>
         </div>

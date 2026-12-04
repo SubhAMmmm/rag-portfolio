@@ -1,6 +1,6 @@
 import React, { useLayoutEffect } from "react";
 import Wheel from "./Wheel.jsx";
-import Sky, { heroVars, skyColors } from "./Sky.jsx";
+import Sky, { heroVars, skyColors, mix } from "./Sky.jsx";
 import SkyRail from "./SkyRail.jsx";
 import HeroTiles from "./HeroTiles.jsx";
 import { RESUME_PDF, RESUME_FILE } from "../lib/data.js";
@@ -11,8 +11,11 @@ export default function Hero() {
   const { minutes } = useTime();
   const e = solarElevation(minutes);
   // share the sky's top colour with the navbar so the bar melts into the sky
-  const zen = skyColors(e)[0];
+  const [zen, , hor] = skyColors(e);
   useLayoutEffect(() => { document.documentElement.style.setProperty("--hero-zen", zen); }, [zen]);
+  // and the sea's colours, so the waves around the pirate's boat are the same water as the hero sea
+  const seaTop = mix(hor, zen, .35), seaBot = mix(zen, "#02040E", .45);
+  useLayoutEffect(() => { const r = document.documentElement.style; r.setProperty("--sea-top", seaTop); r.setProperty("--sea-bot", seaBot); }, [seaTop, seaBot]);
   // tell the navbar whether the sky behind it is dark, so its icons and links stay readable in either theme
   const skyDark = e < 3;
   useLayoutEffect(() => { document.documentElement.dataset.sky = skyDark ? "dark" : "light"; }, [skyDark]);   // before first paint: no colour swap after load
