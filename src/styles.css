@@ -1375,7 +1375,7 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
   .si-stages .si-ver{grid-row:span 2;align-self:stretch;display:flex;align-items:center;color:#fff;border-color:transparent}
   .si-stages span{flex:none;font-size:.58rem;padding:.14rem .2rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .si-stages span.now{transform:none}
-  .si-stats{gap:.5rem;flex:none}
+  .si-stats{gap:.5rem;flex:none;margin-left:auto}
   .si-lives i{width:9px;height:9px}
   .si-shield{font-size:.65rem}
   .si-score{font-size:.95rem}
