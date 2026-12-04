@@ -1316,6 +1316,7 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .si-stages span.done{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
 .si-stages span.now{background:#2496ED;border-color:#2496ED;color:#fff;transform:scale(1.08)}
 .si-stats{display:flex;align-items:center;gap:.9rem}
+.si-brand{display:none}
 .si-lives{display:inline-flex;gap:3px}
 .si-lives i{width:12px;height:12px;border-radius:3px;border:1.5px solid #2496ED;opacity:.35}
 .si-lives i.on{background:#2496ED;opacity:1}
@@ -1376,6 +1377,11 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
   .si-stages span{flex:none;font-size:.58rem;padding:.14rem .2rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .si-stages span.now{transform:none}
   .si-stats{gap:.5rem;flex:none;margin-left:auto}
+  .si-brand{display:flex;align-items:center;gap:.5rem;min-width:0}
+  .si-brand svg{flex:none;display:block;border-radius:11px;box-shadow:0 4px 12px -4px rgba(36,150,237,.6)}
+  .si-brand-t{display:flex;flex-direction:column;line-height:1.1;min-width:0}
+  .si-brand-t b{font:800 1.02rem var(--display,inherit);letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+  .si-brand-t small{font:600 .62rem var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
   .si-lives i{width:9px;height:9px}
   .si-shield{font-size:.65rem}
   .si-score{font-size:.95rem}

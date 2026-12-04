@@ -613,6 +613,17 @@ export default function ShipIt() {
   return (
     <div className="shipit" ref={boxRef} tabIndex={0} aria-label="Ship It game. Press space or tap to jump.">
       <div className="si-hud">
+        {/* phones: the game's name fills the left of the top row */}
+        <div className="si-brand" aria-hidden="true">
+          <svg viewBox="0 0 40 40" width="34" height="34">
+            <rect width="40" height="40" rx="11" fill="#2496ED" />
+            <rect x="13" y="9" width="7" height="6" rx="1" fill="#F0BC52" /><rect x="21" y="9" width="7" height="6" rx="1" fill="#E5473A" />
+            <path d="M6,19 H31 C32,17 34,15.5 36,16.5 C35.5,18.5 34,19.5 32.5,19.6 C30,27 23,31 14,31 C9,31 6,26 6,19 Z" fill="#fff" />
+            <circle cx="11.5" cy="23" r="1.3" fill="#1A2042" />
+            <path d="M5,34 q3,-2.4 6,0 t6,0 t6,0 t6,0 t6,0" fill="none" stroke="#BFE3FF" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+          <span className="si-brand-t"><b>Ship It!</b><small>{best > 0 ? <>Best {best.toLocaleString("en-IN")}</> : "DevOps runner"}</small></span>
+        </div>
         <div className="si-stages" aria-label={`Stage: ${stageName}, version ${(ui.version || 0) + 1}`}>
           <span className={"si-ver v" + Math.min(4, (ui.version || 0) + 1)}>v{(ui.version || 0) + 1}</span>
           {STAGES.map((s, i) => <span key={s} className={i < ui.stage % 8 ? "done" : i === ui.stage % 8 ? "now" : ""}>{s}</span>)}
