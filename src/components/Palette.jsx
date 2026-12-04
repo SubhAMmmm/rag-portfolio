@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { bus, scrollToId, reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
-import { EMAIL } from "../lib/data.js";
 import { useTime } from "../lib/time.jsx";
 
 export default function Palette() {
@@ -10,19 +9,11 @@ export default function Palette() {
   const inRef = useRef(null), ret = useRef(null);
   const focusLater = (id, ms = 450) => setTimeout(() => document.getElementById(id)?.focus({ preventScroll: true }), ms);
   const COMMANDS = useMemo(() => [
-    { t: "Ask my resume anything", h: "Real RAG", f: () => { scrollToId("ask"); focusLater("askInput"); } },
     { t: "Play 24 hours of sky", h: "Time-lapse over Bhubaneswar", f: () => { scrollToId("top"); setTimeout(clock.playDay, 400); } },
-    { t: "Open the terminal", h: "Press ` anytime", f: () => bus.emit("term:open") },
-    { t: "Chaos Engineering Lab", h: "Break a live cluster or play Ship It!", f: () => scrollToId("prod") },
     { t: "Run the whole DevOps loop", h: "Turns the wheel", f: () => bus.emit("wheel:loop") },
     { t: "X-ray mode", h: "See the React components", f: () => bus.emit("xray") },
-    { t: "Read the 30-second version", h: "For busy recruiters", f: () => bus.emit("tldr:open") },
     { t: "Release the chaos monkey", h: "Break the page, watch it heal", f: () => bus.emit("chaos") },
-    { t: "Run terraform plan on my skills", h: "Toolbox as infrastructure", f: () => { scrollToId("skills"); setTimeout(() => bus.emit("skills:plan"), 400); } },
-    { t: "Go to work", h: "Four platforms that shipped", f: () => scrollToId("work") },
-    { t: "Ship me a message", h: "Contact", f: () => { scrollToId("contact"); focusLater("shipText", 550); } },
-    { t: "Copy my email", h: EMAIL, f: () => navigator.clipboard?.writeText(EMAIL) },
-    { t: "Switch colour theme", h: "Light or dark", f: () => bus.emit("theme") }
+    { t: "Ship me a message", h: "Contact", f: () => { scrollToId("contact"); focusLater("shipText", 550); } }
   ], [clock.playDay]);
   // typewriter: on open, every command is typed out letter by letter (staggered), with key clicks and a bell at the end
   const [tick, setTick] = useState(1e9);

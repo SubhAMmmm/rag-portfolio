@@ -2360,3 +2360,7 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
   .nav .term-nav,.nav .kbd-btn.mech,.nav .theme-btn{transition:height .5s cubic-bezier(.6,0,.2,1),width .5s cubic-bezier(.6,0,.2,1),padding .5s cubic-bezier(.6,0,.2,1),color .2s,border-color .25s,box-shadow .25s,background-color .25s}
 }
 @media (min-width:641px){.nav .kbd-btn.mech>span{--lw:9em}}
+/* terminal button, light theme: a paper key like the Commands button, navy text and a deep-teal prompt */
+:root[data-theme="light"] .term-nav{background:linear-gradient(#FBF8F1,#EDE6D6);color:#1A2042;border-color:#D8CFBB;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 2px 6px -3px rgba(26,32,66,.25)}
+:root[data-theme="light"] .term-nav span{color:#0B7A71}
+:root[data-theme="light"] .term-nav:hover,:root[data-theme="light"] .term-nav:focus-visible{background:linear-gradient(#FFFDF8,#F1EBDD);border-color:#0B8A80;box-shadow:0 0 0 3px rgba(11,138,128,.16),0 6px 16px -8px rgba(11,138,128,.5)}
