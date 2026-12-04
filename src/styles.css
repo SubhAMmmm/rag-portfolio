@@ -1369,10 +1369,11 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 @media (max-width:640px){
   .shipit{border-radius:18px}
   .si-canvas{height:220px}
-  .si-hud{padding:.5rem .65rem;gap:.35rem .6rem;flex-wrap:nowrap}
-  .si-stages{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;min-width:0;flex:1}
-  .si-stages::-webkit-scrollbar{display:none}
-  .si-stages span{flex:none;font-size:.55rem;padding:.1rem .32rem}
+  /* all 8 stages always visible: their own full-width block below the stats, 2 rows of 4 beside the version badge */
+  .si-hud{padding:.5rem .65rem;gap:.45rem .6rem;flex-wrap:wrap}
+  .si-stages{order:2;flex:1 0 100%;min-width:0;display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr));gap:.25rem;align-items:center}
+  .si-stages .si-ver{grid-row:span 2;align-self:stretch;display:flex;align-items:center;color:#fff;border-color:transparent}
+  .si-stages span{flex:none;font-size:.58rem;padding:.14rem .2rem;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .si-stages span.now{transform:none}
   .si-stats{gap:.5rem;flex:none}
   .si-lives i{width:9px;height:9px}
