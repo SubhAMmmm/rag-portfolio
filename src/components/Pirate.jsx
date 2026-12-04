@@ -137,16 +137,20 @@ export function PirateBack() {
     addEventListener("pointerdown", onMove, { passive: true });
 
     // phones and tablets: tilting the device rolls the boat toward the low side, and he looks that way
-    const touch = matchMedia("(pointer: coarse)").matches && typeof DeviceOrientationEvent !== "undefined";
+    // any touch device (iPads with a trackpad report a "fine" pointer, so check touch points too)
+    const touch = (navigator.maxTouchPoints > 0 || matchMedia("(pointer: coarse)").matches) && typeof DeviceOrientationEvent !== "undefined";
     let sx = 0, sy = 0, lx = 9, ly = 9, eyeAt = null;
     const forget = () => { eyeAt = null; };
     addEventListener("resize", forget, { passive: true });
     const onTilt = ev => {
       if (ev.gamma == null || ev.beta == null) return;
-      const ang = ((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) % 360;
+      // iOS Safari's window.orientation is reliable (0, 90, -90, 180); elsewhere use the Screen Orientation API
+      const raw = typeof window.orientation === "number" ? window.orientation : (screen.orientation ? screen.orientation.angle : 0);
+      const ang = ((raw % 360) + 360) % 360;
       let lr, fb;
       if (ang === 90) { lr = ev.beta; fb = 0; }
-      else if (ang === 270 || ang === -90) { lr = -ev.beta; fb = 0; }
+      else if (ang === 270) { lr = -ev.beta; fb = 0; }
+      else if (ang === 180) { lr = -ev.gamma; fb = -ev.beta - 45; }
       else { lr = ev.gamma; fb = ev.beta - 45; }           // portrait: held at ~45° is "level"
       const tx = Math.max(-1, Math.min(1, lr / 30)), ty = Math.max(-1, Math.min(1, fb / 30));
       sx += (tx - sx) * .12; sy += (ty - sy) * .12;         // smooth out sensor jitter
@@ -160,18 +164,24 @@ export function PirateBack() {
       px = eyeAt[0] + sx * 450; py = eyeAt[1] - scrollY + sy * 300;
       if (!raf) raf = requestAnimationFrame(look);
     };
-    // iOS asks permission for motion sensors, and only from a tap
+    // iOS asks permission for motion sensors, and only from a real tap: keep offering on each tap until it's answered
+    let asking = false, listening = false;
+    const listen = () => { if (!listening) { listening = true; addEventListener("deviceorientation", onTilt); } };
+    const stopAsking = () => { removeEventListener("touchend", ask); removeEventListener("click", ask); };
     const ask = () => {
-      removeEventListener("touchend", ask);
-      DeviceOrientationEvent.requestPermission().then(res => { if (res === "granted") addEventListener("deviceorientation", onTilt); }).catch(() => {});
+      if (asking) return; asking = true;
+      DeviceOrientationEvent.requestPermission()
+        .then(res => { stopAsking(); if (res === "granted") listen(); })
+        .catch(() => {})                       // not a tap iOS accepts (e.g. the end of a scroll): try again next tap
+        .finally(() => { asking = false; });
     };
     if (touch) {
-      if (typeof DeviceOrientationEvent.requestPermission === "function") addEventListener("touchend", ask, { passive: true });
-      else addEventListener("deviceorientation", onTilt);
+      if (typeof DeviceOrientationEvent.requestPermission === "function") { addEventListener("touchend", ask, { passive: true }); addEventListener("click", ask); }
+      else listen();
     }
     return () => {
       removeEventListener("pointermove", onMove); removeEventListener("pointerdown", onMove); cancelAnimationFrame(raf);
-      removeEventListener("deviceorientation", onTilt); removeEventListener("touchend", ask); removeEventListener("resize", forget); st.tilt = 0;
+      removeEventListener("deviceorientation", onTilt); stopAsking(); removeEventListener("resize", forget); st.tilt = 0;
     };
   }, []);
   return (
