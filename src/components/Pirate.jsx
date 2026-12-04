@@ -102,6 +102,7 @@ function useSqueeze(ref) {
 
 export function PirateBack() {
   const body = useRef(null), eye = useRef(null), pupil = useRef(null), tilt = useRef(null);
+  const peye = useRef(null), ppupil = useRef(null), ptilt = useRef(null);   // the parrot looks too
   useSqueeze(body);
   useEffect(() => { st.back = body.current; st.scene = body.current?.ownerSVGElement?.parentElement || null; draw(); return () => { st.back = null; st.scene = null; }; }, []);
   // his good eye follows the cursor (or a finger) anywhere on the page, and his head tilts a little toward it
@@ -120,6 +121,14 @@ export function PirateBack() {
       const ease = reduceMotion ? 1 : .14;
       cur = { a: cur.a + (goal.a - cur.a) * ease, x: cur.x + (goal.x - cur.x) * ease, y: cur.y + (goal.y - cur.y) * ease };
       h.setAttribute("transform", `translate(${cur.x.toFixed(2)} ${cur.y.toFixed(2)}) rotate(${cur.a.toFixed(2)} 0 -330)`);
+      // the parrot: its eye follows the same point and its head cocks a little further than his
+      const pe = peye.current, pp = ppupil.current, pt = ptilt.current;
+      if (pe && pp && pt) {
+        const q = pe.getBoundingClientRect(), qx = px - (q.left + q.width / 2), qy = py - (q.top + q.height / 2), qd = Math.hypot(qx, qy);
+        const qk = Math.min(1, qd / 80) * 3 / (qd || 1);   // up to 3 units inside its little eye
+        pp.setAttribute("transform", `translate(${(qx * qk).toFixed(2)} ${(qy * qk).toFixed(2)})`);
+        pt.setAttribute("transform", `translate(${(cur.x * .6).toFixed(2)} ${(cur.y * .6).toFixed(2)}) rotate(${(cur.a * 1.6).toFixed(2)} -122 -374)`);
+      }
       if (Math.abs(goal.a - cur.a) > .05 || Math.abs(goal.x - cur.x) > .05 || Math.abs(goal.y - cur.y) > .05) raf = requestAnimationFrame(look);
     };
     let touchedAt = 0;
@@ -239,11 +248,11 @@ export function PirateBack() {
           <path d="M-150,-318 L-205,-300 L-196,-286 Z M-148,-312 L-198,-276 L-186,-266 Z" fill="#F07A28" stroke="#8C3A0A" strokeWidth="3" strokeLinejoin="round" />
           <ellipse cx="-128" cy="-350" rx="24" ry="32" fill="#7DC242" stroke="#2F5A12" strokeWidth="4" transform="rotate(-12 -128 -350)" />
           <path d="M-140,-362 C-160,-352 -160,-322 -146,-312 C-136,-330 -134,-348 -140,-362 Z" fill="#4E9A26" stroke="#2F5A12" strokeWidth="3" />
-          <g className="parrot-head">
+          <g ref={ptilt}><g className="parrot-head">
             <circle cx="-122" cy="-390" r="18" fill="#7DC242" stroke="#2F5A12" strokeWidth="4" />
             <path d="M-108,-394 C-94,-396 -90,-384 -98,-374 C-100,-382 -104,-384 -110,-382 Z" fill="#F7C331" stroke="#8C5A0A" strokeWidth="3" strokeLinejoin="round" />
-            <circle cx="-118" cy="-396" r="6" fill="#fff" stroke={INK} strokeWidth="2" /><circle cx="-116.5" cy="-396" r="2.6" fill={INK} />
-          </g>
+            <circle ref={peye} cx="-118" cy="-396" r="6" fill="#fff" stroke={INK} strokeWidth="2" /><g ref={ppupil}><circle cx="-118" cy="-396" r="2.6" fill={INK} /></g>
+          </g></g>
           <path d="M-136,-320 l-4,8 M-124,-318 l0,9" stroke="#8C5A0A" strokeWidth="4" strokeLinecap="round" />
         </g>
       </g>
