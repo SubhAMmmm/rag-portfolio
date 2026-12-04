@@ -95,6 +95,21 @@ export default function Wheel() {
     return () => { offA(); offB(); clearTimeout(timer); };
   }, [goTo, animateTo, toast]);
 
+  // touch: a finger that lands on the rim steers the wheel (the page must not scroll under it);
+  // one that lands on the hub or the corners can still scroll the page
+  useEffect(() => {
+    const svg = svgRef.current; let grab = false;
+    const ts = e => {
+      const t = e.touches[0], r = svg.getBoundingClientRect();
+      const d = Math.hypot(t.clientX - (r.left + r.width / 2), t.clientY - (r.top + r.height / 2)) / (r.width / 2);
+      grab = d > .42 && d < .97;
+    };
+    const tm = e => { if (grab && e.cancelable) e.preventDefault(); };
+    svg.addEventListener("touchstart", ts, { passive: true });
+    svg.addEventListener("touchmove", tm, { passive: false });
+    return () => { svg.removeEventListener("touchstart", ts); svg.removeEventListener("touchmove", tm); };
+  }, []);
+
   // drag
   const drag = useRef({ on: false });
   const center = e => { const r = svgRef.current.getBoundingClientRect(); return { dx: e.clientX - (r.left + r.width / 2), dy: e.clientY - (r.top + r.height / 2), w: r.width }; };
@@ -245,6 +260,7 @@ export default function Wheel() {
         <span className="steer-hub" aria-hidden="true"><i /></span>
         <SteerArrow dir="next" onClick={() => { stopAuto(); goTo(activeRef.current + 1); }} />
       </div>
+      <p className="wheel-touch-hint" aria-hidden="true">Spin the wheel · tilt your screen to rock the ship</p>
       <p className="sr-only" aria-live="polite">Stage {active + 1} of 8, {s.name}: {s.title}</p>
     </div>
   );

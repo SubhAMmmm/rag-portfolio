@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 
-/* Custom cursor: a small rocket. Its nose is the hotspot and points up-left like a normal arrow.
+/* Custom cursor: a pirate cutlass. The blade tip is the hotspot and points up-left like a normal arrow.
    - follows the pointer exactly every frame (no easing, no trail)
-   - the exhaust flickers; over clickable things it boosts and the window glows gold; a click flares it
+   - over clickable things it grows and a gleam runs down the blade; a click slashes and pops gold doubloons
    - gives way to the native I-beam in text fields; only on devices with a real mouse/trackpad */
 const CLICKABLE = "a,button,[role=button],[role=tab],summary,label,select,.knob-g,.spoke,.hub-g,[data-cursor=hover]";
 const TEXT = "input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable=true]";
@@ -22,12 +22,15 @@ export default function Cursor() {
       c.classList.toggle("text", text);
       c.classList.toggle("hover", !text && !!(t && t.closest(CLICKABLE)));
     };
-    // click: a shockwave ring + sparks at the click point (removed when their animation ends)
+    // click: a ring + gold doubloons flying out from the click point (removed when the ring's animation ends)
     const burst = (bx, by, gold) => {
       const b = document.createElement("div");
       b.className = "cur-burst" + (gold ? " gold" : "");
       b.style.left = bx + "px"; b.style.top = by + "px";
-      b.innerHTML = "<i class='cur-wave'></i>" + Array.from({ length: 8 }, (_, i) => `<i class='cur-spark' style='--a:${i * 45 + 22}deg'></i>`).join("");
+      b.innerHTML = "<i class='cur-wave'></i>" + Array.from({ length: 8 }, (_, i) => {
+        const a = (i / 8) * Math.PI * 2 + Math.random() * .4, d = 22 + Math.random() * 18;
+        return `<i class='cur-coin' style='--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d + 12).toFixed(1)}px'></i>`;
+      }).join("");
       document.body.appendChild(b);
       b.firstChild.addEventListener("animationend", () => b.remove(), { once: true });
       setTimeout(() => b.remove(), 3000);   // safety net
@@ -50,19 +53,13 @@ export default function Cursor() {
 
   return (
     <div className="cur" ref={el} aria-hidden="true">
-      {/* drawn pointing up with the nose at (0,0) = the hotspot, then tilted to point up-left */}
-      <svg className="cur-rocket" viewBox="-12 -2 24 34" width="19" height="27">
-        <defs>
-          <linearGradient id="cur-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="#CBD5E1" /></linearGradient>
-          <linearGradient id="cur-fire" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FDE047" /><stop offset=".55" stopColor="#F97316" /><stop offset="1" stopColor="#EF4444" stopOpacity="0" /></linearGradient>
-        </defs>
-        <g className="cur-flame"><path d="M-3.2 19.5 Q-2.6 25 0 30 Q2.6 25 3.2 19.5 Z" fill="url(#cur-fire)" /><path d="M-1.4 19.5 Q-1 23 0 25.5 Q1 23 1.4 19.5 Z" fill="#FEF9C3" /></g>
-        <path d="M-5 12.5 L-9.5 19 L-9 20.5 L-4.6 18 Z" className="cur-fin" />
-        <path d="M5 12.5 L9.5 19 L9 20.5 L4.6 18 Z" className="cur-fin" />
-        <path d="M0 0 C4.6 3.6 6 10 5 18.6 L-5 18.6 C-6 10 -4.6 3.6 0 0 Z" className="cur-body" />
-        <path d="M0 0 C1.8 1.4 3 2.9 3.7 4.6 L-3.7 4.6 C-3 2.9 -1.8 1.4 0 0 Z" className="cur-nose" />
-        <circle cx="0" cy="9.6" r="2.4" className="cur-window" />
-        <rect x="-3.4" y="18.4" width="6.8" height="1.8" rx=".6" className="cur-nozzle" />
+      {/* tip at (2,2) = the hotspot */}
+      <svg className="cur-sword" viewBox="0 0 40 40" width="30" height="30">
+        <path className="cur-blade" d="M2,2 C10,6 20,14 25,22 L22,25 C15,19 7,10 2,2 Z" />
+        <path className="cur-gleam" d="M5,5 C11,9 17,14 21,19" />
+        <path className="cur-guard" d="M20,27 C22,21 27,19 31,21" />
+        <path className="cur-grip" d="M24,24 L33,33" />
+        <circle className="cur-pommel" cx="34.5" cy="34.5" r="3" />
       </svg>
     </div>
   );

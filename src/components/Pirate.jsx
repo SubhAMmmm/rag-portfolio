@@ -22,7 +22,7 @@ const rotAbout = ([x, y], deg, [cx, cy]) => { const a = rad(deg), dx = x - cx, d
 
 /* ---------- turning: shared state between the wheel and the two layers ---------- */
 const GRIP = 34, RIM = 200, PIVOT = [0, -300], SHOULDER = 124;
-const st = { r: null, h: 0, vel: 0, lean: 0, last: 0, raf: 0, front: null, back: null, scene: null, roll: 0, rollV: 0, push: 0 };
+const st = { r: null, h: 0, vel: 0, lean: 0, last: 0, raf: 0, front: null, back: null, scene: null, roll: 0, rollV: 0, push: 0, tilt: 0 };
 export function pirateTurn(r) {
   if (st.r != null) {
     let d = r - st.r; if (Math.abs(d) > 90) d = 0;     // ignore jumps (first frame, resets)
@@ -40,11 +40,11 @@ function frame(t) {
   // the boat heels away from the way he steers (the right arrow rolls it left, the left arrow right), then eases back
   // upright on a loose spring, a bit unsteady
   st.push = st.push * .965 + Math.max(-3, Math.min(3, st.vel * .9)) * .035;   // slow build-up
-  st.rollV += (st.push * 2.5 - st.roll) * .007 - st.rollV * .11;              // soft, slow, barely-overshooting spring
+  st.rollV += (st.push * 2.5 + st.tilt - st.roll) * .007 - st.rollV * .11;              // soft, slow, barely-overshooting spring
   st.roll += st.rollV;
   if (st.scene) st.scene.style.rotate = Math.abs(st.roll) < .005 ? "" : `${st.roll.toFixed(3)}deg`;
   draw();
-  if (Math.abs(st.h) > .15 || Math.abs(st.lean) > .05 || Math.abs(st.vel) > .02 || Math.abs(st.roll) > .005 || Math.abs(st.rollV) > .002 || Math.abs(st.push) > .005) kick();
+  if (Math.abs(st.h) > .15 || Math.abs(st.lean) > .05 || Math.abs(st.vel) > .02 || Math.abs(st.roll) > .005 || Math.abs(st.rollV) > .002 || Math.abs(st.push) > .005 || Math.abs(st.tilt - st.roll) > .01) kick();
 }
 function draw() {
   const lean = st.lean;
@@ -88,8 +88,21 @@ function Skull({ x, y, s = 1 }) {
   );
 }
 
+// phones: squeeze the hull, barrels and rigging toward the centre line so the whole ship fits on screen
+const SQUEEZE = "(max-width: 640px)";
+function useSqueeze(ref) {
+  useEffect(() => {
+    const svg = ref.current?.ownerSVGElement || ref.current; if (!svg) return;
+    const mq = matchMedia(SQUEEZE);
+    const set = () => svg.querySelectorAll(".squeeze").forEach(g => mq.matches ? g.setAttribute("transform", "matrix(.78 0 0 1 0 0)") : g.removeAttribute("transform"));
+    set(); mq.addEventListener("change", set);
+    return () => mq.removeEventListener("change", set);
+  }, [ref]);
+}
+
 export function PirateBack() {
   const body = useRef(null), eye = useRef(null), pupil = useRef(null), tilt = useRef(null);
+  useSqueeze(body);
   useEffect(() => { st.back = body.current; st.scene = body.current?.ownerSVGElement?.parentElement || null; draw(); return () => { st.back = null; st.scene = null; }; }, []);
   // his good eye follows the cursor (or a finger) anywhere on the page, and his head tilts a little toward it
   useEffect(() => {
@@ -109,10 +122,48 @@ export function PirateBack() {
       h.setAttribute("transform", `translate(${cur.x.toFixed(2)} ${cur.y.toFixed(2)}) rotate(${cur.a.toFixed(2)} 0 -330)`);
       if (Math.abs(goal.a - cur.a) > .05 || Math.abs(goal.x - cur.x) > .05 || Math.abs(goal.y - cur.y) > .05) raf = requestAnimationFrame(look);
     };
-    const onMove = ev => { px = ev.clientX; py = ev.clientY; if (!raf) raf = requestAnimationFrame(look); };
+    let touchedAt = 0;
+    const onMove = ev => { px = ev.clientX; py = ev.clientY; touchedAt = performance.now(); if (!raf) raf = requestAnimationFrame(look); };
     addEventListener("pointermove", onMove, { passive: true });
     addEventListener("pointerdown", onMove, { passive: true });
-    return () => { removeEventListener("pointermove", onMove); removeEventListener("pointerdown", onMove); cancelAnimationFrame(raf); };
+
+    // phones and tablets: tilting the device rolls the boat toward the low side, and he looks that way
+    const touch = matchMedia("(pointer: coarse)").matches && typeof DeviceOrientationEvent !== "undefined";
+    let sx = 0, sy = 0, lx = 9, ly = 9, eyeAt = null;
+    const forget = () => { eyeAt = null; };
+    addEventListener("resize", forget, { passive: true });
+    const onTilt = ev => {
+      if (ev.gamma == null || ev.beta == null) return;
+      const ang = ((screen.orientation && screen.orientation.angle) ?? window.orientation ?? 0) % 360;
+      let lr, fb;
+      if (ang === 90) { lr = ev.beta; fb = 0; }
+      else if (ang === 270 || ang === -90) { lr = -ev.beta; fb = 0; }
+      else { lr = ev.gamma; fb = ev.beta - 45; }           // portrait: held at ~45° is "level"
+      const tx = Math.max(-1, Math.min(1, lr / 30)), ty = Math.max(-1, Math.min(1, fb / 30));
+      sx += (tx - sx) * .12; sy += (ty - sy) * .12;         // smooth out sensor jitter
+      const roll = Math.abs(sx) < .03 ? 0 : Math.round(sx * 50) / 10;   // up to ±5° of roll, in 0.1° steps
+      if (roll !== st.tilt) { st.tilt = roll; kick(); }
+      if (Math.abs(sx - lx) < .02 && Math.abs(sy - ly) < .02) return;   // nothing visible changed
+      if (performance.now() - touchedAt < 2500) return;   // a finger on the screen wins for a moment
+      lx = sx; ly = sy;
+      const e = eye.current; if (!e) return;
+      if (!eyeAt) { const r = e.getBoundingClientRect(); if (!r.width) return; eyeAt = [r.left + r.width / 2, r.top + r.height / 2 + scrollY]; }
+      px = eyeAt[0] + sx * 450; py = eyeAt[1] - scrollY + sy * 300;
+      if (!raf) raf = requestAnimationFrame(look);
+    };
+    // iOS asks permission for motion sensors, and only from a tap
+    const ask = () => {
+      removeEventListener("touchend", ask);
+      DeviceOrientationEvent.requestPermission().then(res => { if (res === "granted") addEventListener("deviceorientation", onTilt); }).catch(() => {});
+    };
+    if (touch) {
+      if (typeof DeviceOrientationEvent.requestPermission === "function") addEventListener("touchend", ask, { passive: true });
+      else addEventListener("deviceorientation", onTilt);
+    }
+    return () => {
+      removeEventListener("pointermove", onMove); removeEventListener("pointerdown", onMove); cancelAnimationFrame(raf);
+      removeEventListener("deviceorientation", onTilt); removeEventListener("touchend", ask); removeEventListener("resize", forget); st.tilt = 0;
+    };
   }, []);
   return (
     <svg className="pirate pirate-back" viewBox={VB} aria-hidden="true">
@@ -122,7 +173,7 @@ export function PirateBack() {
       </defs>
 
       {/* stays and shrouds from the mast and yard down to the boat */}
-      <g className="rig">
+      <g className="rig squeeze">
         <line x1={MX + 8} y1="-640" x2="560" y2="-96" />
         <line x1={MX + 8} y1="-640" x2="-470" y2="-50" />
         <line x1="-236" y1="-576" x2="-470" y2="-50" /><line x1="262" y1="-580" x2="460" y2="20" />
@@ -130,10 +181,10 @@ export function PirateBack() {
       </g>
 
       {/* barrels lashed on deck, their tops showing above the rail */}
-      {[[300, 186], [356, 192]].map(([x, y]) => <g key={x} transform={`translate(${x} ${y})`}>
+      <g className="squeeze">{[[300, 186], [356, 192]].map(([x, y]) => <g key={x} transform={`translate(${x} ${y})`}>
         <path d="M-24,0 C-28,-24 -28,-48 -24,-70 L24,-70 C28,-48 28,-24 24,0 Z" fill={WOOD_L} stroke={WOOD_D} strokeWidth="3" />
         <path d="M-27,-18 H27 M-27,-52 H27" stroke="#4A4A55" strokeWidth="5" />
-      </g>)}
+      </g>)}</g>
 
       {/* mast, sail, crow's nest, flag */}
       <g className="mast">
@@ -204,8 +255,8 @@ export function PirateBack() {
 // side-on hull: raised stern castle on the left, the rail dips in front of the wheel, the bow rises on the right
 const SHEER = "M-486,-40 L-372,-40 C-352,40 -312,160 -246,184 L240,184 C330,178 404,118 456,24";
 const HULL = SHEER + " C470,120 428,246 334,300 L-300,302 C-404,284 -470,206 -486,-40 Z";
-const WAVES_BACK = "M-560,250 C-500,214 -460,214 -420,246 C-380,276 -330,270 -300,236 C-262,196 -210,204 -180,244 C-150,280 -90,276 -60,240 C-24,200 30,204 60,246 C90,282 150,276 180,238 C214,198 270,206 300,246 C330,282 390,276 420,240 C452,204 506,210 560,248 L560,420 L-560,420 Z";
-const WAVES_FRONT = "M-560,284 C-520,262 -480,262 -450,282 C-414,306 -370,300 -344,276 C-312,250 -264,254 -240,282 C-214,310 -160,306 -134,278 C-104,248 -50,252 -24,282 C4,312 60,306 86,278 C116,248 170,252 196,282 C222,310 278,306 304,278 C334,248 390,252 416,282 C444,310 500,304 560,282 L560,420 L-560,420 Z";
+const WAVES_BACK = "M-560,250 C-500,214 -460,214 -420,246 C-380,276 -330,270 -300,236 C-262,196 -210,204 -180,244 C-150,280 -90,276 -60,240 C-24,200 30,204 60,246 C90,282 150,276 180,238 C214,198 270,206 300,246 C330,282 390,276 420,240 C452,204 506,210 560,248 L560,1600 L-560,1600 Z";
+const WAVES_FRONT = "M-560,284 C-520,262 -480,262 -450,282 C-414,306 -370,300 -344,276 C-312,250 -264,254 -240,282 C-214,310 -160,306 -134,278 C-104,248 -50,252 -24,282 C4,312 60,306 86,278 C116,248 170,252 196,282 C222,310 278,306 304,278 C334,248 390,252 416,282 C444,310 500,304 560,282 L560,1600 L-560,1600 Z";
 
 function Hand() {
   return (<>
@@ -231,6 +282,7 @@ function Hook() {
 
 export function PirateFront() {
   const root = useRef(null);
+  useSqueeze(root);
   useEffect(() => {
     const g = root.current;
     st.front = { arms: [0, 1].map(k => [...g.querySelectorAll(`[data-arm="${k}"]`)]), hands: [0, 1].map(k => g.querySelector(`[data-hand="${k}"]`)) };
@@ -249,7 +301,7 @@ export function PirateFront() {
         <mask id="pr-sea-m" maskUnits="userSpaceOnUse" x="-780" y="180" width="1560" height="250"><rect x="-780" y="180" width="1560" height="250" fill="url(#pr-fade)" /></mask>
         <mask id="pr-sea-d" maskUnits="userSpaceOnUse" x="-780" y="180" width="1560" height="250"><rect x="-780" y="180" width="1560" height="120" fill="#fff" /><rect x="-780" y="300" width="1560" height="130" fill="url(#pr-fade-d)" /></mask>
       </defs>
-      <g className="ship-near">
+      <g className="ship-near squeeze">
         <path d="M440,30 L560,-96" stroke={WOOD_D} strokeWidth="20" strokeLinecap="round" />
         <path d="M440,30 L560,-96" stroke={WOOD} strokeWidth="11" strokeLinecap="round" />
         <path d={HULL} fill="url(#pr-hull)" stroke={WOOD_D} strokeWidth="5" strokeLinejoin="round" />

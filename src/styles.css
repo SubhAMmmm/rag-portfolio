@@ -1449,40 +1449,37 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 @media (max-width:640px){.steer{width:70px;height:45px}}
 @media (prefers-reduced-motion:reduce){.steer svg{animation:none!important;transition:none}.steer-flow{animation:none!important}}
 
-/* ---------- custom cursor (desktop only): a small rocket, no trail ---------- */
+/* ---------- custom cursor (desktop only): a pirate cutlass, blade tip = hotspot ---------- */
 html.has-cursor,html.has-cursor *{cursor:none!important}
 html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),html.has-cursor textarea,html.has-cursor [contenteditable=true]{cursor:text!important}
 .cur{position:fixed;left:0;top:0;z-index:2147483000;pointer-events:none;width:0;height:0;opacity:0;transition:opacity .2s}
 .cur.on{opacity:1}
 .cur.text{opacity:0}
-/* svg (0,0) = nose: viewBox starts at -12,-2 and is drawn at 19/24 scale -> nose sits at 9.5px,1.6px */
-.cur-rocket{position:absolute;left:-9.5px;top:-1.6px;width:19px;height:27px;max-width:none;max-height:none;overflow:visible;
-  transform-origin:9.5px 1.6px;rotate:-38deg;transition:scale .22s cubic-bezier(.2,.8,.3,1.5);filter:drop-shadow(0 2px 2.5px rgba(10,16,48,.4))}
-.cur-body{fill:url(#cur-body);stroke:#1E3A8A;stroke-width:1.1;stroke-linejoin:round}
-.cur-nose{fill:#326CE5}
-.cur-fin{fill:#326CE5;stroke:#1E3A8A;stroke-width:.8;stroke-linejoin:round}
-.cur-window{fill:#60A5FA;stroke:#1E3A8A;stroke-width:1;transition:fill .2s}
-.cur-nozzle{fill:#475569}
-.cur-flame{transform-box:fill-box;transform-origin:50% 0;animation:cur-flick .16s ease-in-out infinite alternate;transition:scale .2s}
-@keyframes cur-flick{from{transform:scaleY(.8) scaleX(.95)}to{transform:scaleY(1.05) scaleX(1.05)}}
-/* hover: gold rocket, bigger, with a boosted flame */
-.cur-body,.cur-nose,.cur-fin{transition:fill .18s}
-.cur.hover .cur-rocket{scale:1.25}
-.cur.hover .cur-body{fill:#FBBF24}
-.cur.hover .cur-nose,.cur.hover .cur-fin{fill:#EF4444}
-.cur.hover .cur-window{fill:#FFFFFF}
-.cur.hover .cur-flame{scale:1.2 1.7;animation-duration:.07s}
-.cur.hover /* click: the rocket kicks back, the flame flares, and a burst pops at the click point */
-.cur.down .cur-rocket{scale:.8}
-.cur.hover.down .cur-rocket{scale:1}
-.cur.down .cur-flame{scale:1.4 2.4}
-.cur.down .cur-burst{position:fixed;z-index:2147482999;width:0;height:0;pointer-events:none}
-.cur-wave{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;border:2.5px solid #60A5FA;animation:cur-wave .5s ease-out forwards}
-.cur-burst.gold .cur-wave{border-color:#F59E0B}
-@keyframes cur-wave{from{scale:.15;opacity:1}to{scale:1.5;opacity:0}}
-.cur-spark{position:absolute;left:-2px;top:-2px;width:4px;height:4px;border-radius:50%;background:#FDE047;box-shadow:0 0 6px #F97316;rotate:var(--a);animation:cur-spark .5s ease-out forwards}
-@keyframes cur-spark{from{transform:translateY(0) scale(1.2);opacity:1}to{transform:translateY(-26px) scale(.3);opacity:0}}
-@media (prefers-reduced-motion:reduce){.cur-flame{animation:none}.cur-burst{display:none}}
+/* viewBox 0..40 drawn at 30px: the tip (2,2) sits at 1.5px,1.5px */
+.cur-sword{position:absolute;left:-1.5px;top:-1.5px;width:30px;height:30px;max-width:none;max-height:none;overflow:visible;
+  transform-origin:1.5px 1.5px;transition:scale .22s cubic-bezier(.2,.8,.3,1.5),rotate .12s ease-out;filter:drop-shadow(0 2px 2.5px rgba(10,16,48,.45))}
+.cur-blade{fill:#E6EBF2;stroke:#1B1A22;stroke-width:2;stroke-linejoin:round;transition:fill .18s}
+.cur-gleam{fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;opacity:.9}
+.cur-guard{fill:none;stroke:#E0A82E;stroke-width:3.2;stroke-linecap:round}
+.cur-grip{stroke:#5A3414;stroke-width:5;stroke-linecap:round}
+.cur-pommel{fill:#E0A82E;stroke:#1B1A22;stroke-width:1.5}
+/* hover: the sword grows, the blade turns bright and the gleam runs along it */
+.cur.hover .cur-sword{scale:1.2}
+.cur.hover .cur-blade{fill:#FFFFFF}
+.cur.hover .cur-gleam{stroke:#FFE7A3;stroke-dasharray:6 22;animation:cur-gleam .8s linear infinite}
+@keyframes cur-gleam{from{stroke-dashoffset:28}to{stroke-dashoffset:0}}
+/* click: a quick slash, and gold doubloons pop at the click point */
+.cur.down .cur-sword{scale:.9;rotate:-14deg}
+.cur.hover.down .cur-sword{scale:1.1}
+.cur-burst{position:fixed;z-index:2147482999;width:0;height:0;pointer-events:none}
+.cur-wave{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.85);animation:cur-wave .45s ease-out forwards}
+.cur-burst.gold .cur-wave{border-color:#F0BC52}
+@keyframes cur-wave{from{scale:.15;opacity:1}to{scale:1.4;opacity:0}}
+.cur-coin{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#FFF2B8,#E0A82E 60%,#9A6A10);box-shadow:0 0 0 1.2px #7a5208;
+  animation:cur-coin .65s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes cur-coin{to{transform:translate(var(--dx),var(--dy)) rotate(260deg) scale(.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.cur-gleam{animation:none!important}.cur-burst{display:none}}
 /* phones: the terraform plan wraps instead of scrolling sideways */
 @media (max-width:640px){.tf-out{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;font-size:.72rem;line-height:1.6}}
 
@@ -2390,3 +2387,22 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
 :root[data-sky="dark"] .pirate .wv-front{fill:color-mix(in srgb,var(--sea-top,#16244A) 75%,var(--sea-bot,#070B1E))}
 :root[data-sky="dark"] .pirate .wv-back{fill:color-mix(in srgb,var(--sea-top,#16244A) 80%,#5FA8D8)}
 :root[data-sky="dark"] .pirate .wv-foam{stroke:color-mix(in srgb,var(--sea-top,#16244A) 45%,#fff);opacity:.6}
+
+/* touch screens (phones, iPads): no arrows, the wheel is steered by finger; it owns every touch that starts on it so a drag never turns into a page scroll */
+.wheel-touch-hint{display:none}
+@media (hover:none),(pointer:coarse),(max-width:1024px){
+  .wheel-controls.steer-nav{display:none}
+  .wheel-touch-hint{display:block;position:relative;z-index:3;margin:.4rem 0 0;text-align:center;font-size:.78rem;color:var(--muted,#6b7280);opacity:.85}
+}
+@media (hover:none),(pointer:coarse){
+  #wheel{touch-action:pan-y;-webkit-touch-callout:none}
+  /* cheaper painting while scrolling: no big blur under the wheel */
+  .helm-shadow{display:none}
+}
+.helm-scene{will-change:transform}
+/* phones: the whole ship fits on screen (hull squeezed a little), and the sea runs on under it to the bottom of the hero */
+@media (max-width:640px){
+  .hero .helm-scene{width:min(380px,calc((100vw - 16px) * .78));max-width:none;margin-inline:auto}
+  .pirate .ship-sea,.pirate .ship-sea>g{mask:none}
+  .wheel-box{width:100%}
+}
