@@ -26,6 +26,7 @@ function Cluster({ enter }) {
           const [c, ns] = NODE[g.name] || ["#4A5578", "misc"];
           return (
             <div className="kc-node" key={g.name} style={{ "--c": c, "--i": r }}>
+              <span className="kc-lock" aria-hidden="true" />
               <div className="kc-side">
                 <div className="kc-node-head">
                   <span className="kc-node-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[ns]}</svg></span>
@@ -65,7 +66,19 @@ export default function Skills() {
   const [view, setView] = useState("plan");
   const [applied, setApplied] = useState([]);
   const [applying, setApplying] = useState(false);
-  const outRef = useRef(null), segRef = useRef(null);
+  const outRef = useRef(null), segRef = useRef(null), tfRef = useRef(null);
+  const [unrolled, setUnrolled] = useState(false); // the scroll unrolls the first time it scrolls into view
+  useEffect(() => {
+    const el = tfRef.current; if (!el) return;
+    const paper = el.querySelector(".tf-paper");
+    const size = () => el.style.setProperty("--ph", paper.offsetHeight + "px");
+    size();
+    const ro = new ResizeObserver(size); ro.observe(paper);
+    if (reduceMotion || typeof IntersectionObserver === "undefined") { setUnrolled(true); return () => ro.disconnect(); }
+    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setUnrolled(true); io.disconnect(); } }, { threshold: 0.2 });
+    io.observe(el);
+    return () => { io.disconnect(); ro.disconnect(); };
+  }, [view]);
   const [ind, setInd] = useState(null);           // sliding pill under the active view button
   const [switched, setSwitched] = useState(false); // animate the views only after the visitor switches
   useLayoutEffect(() => {
@@ -74,7 +87,7 @@ export default function Skills() {
     const ro = new ResizeObserver(place); ro.observe(segRef.current);
     return () => ro.disconnect();
   }, [view]);
-  const show = v => { if (v !== view) setSwitched(true); setView(v); if (v === "plan") setApplied([]); };
+  const show = v => { if (v !== view) { setSwitched(true); setUnrolled(false); } setView(v); if (v === "plan") setApplied([]); };
   useEffect(() => bus.on("skills:plan", () => { setView("plan"); setApplied([]); }), []);
   useEffect(() => { if (outRef.current && applied.length) outRef.current.scrollTop = outRef.current.scrollHeight; }, [applied]);
 
@@ -103,12 +116,18 @@ export default function Skills() {
           </div>
         </div>
         {view === "plan" ? (
-          <div className={"tf" + (switched ? " enter" : "")} key="plan">
-            <pre className="tf-out" ref={outRef} tabIndex={0}><Plan />{applied.map((l, i) => <React.Fragment key={i}>{"\n"}<span className={l.c || ""}>{l.t}</span></React.Fragment>)}</pre>
-            <div className="tf-actions">
-              <button className="btn btn-solid" type="button" onClick={apply} disabled={applying || applied.length > 0}>terraform apply</button>
-              <span className="muted">{applied.length && !applying ? <>Provisioned. <a href="#contact">Get in touch</a> to put it to work.</> : "Apply to provision these skills on your team."}</span>
+          <div className={"tf" + (switched ? " enter" : "") + (unrolled ? " open" : "") + (applied.length && !applying ? " done" : "")} key="plan" ref={tfRef}>
+            <span className="tf-rod" aria-hidden="true" />
+            <div className="tf-paper">
+              <div className="tf-title"><span aria-hidden="true">🏴‍☠️</span> Captain’s orders <small>· skills.tf</small></div>
+              <pre className="tf-out" ref={outRef} tabIndex={0}><Plan />{applied.map((l, i) => <React.Fragment key={i}>{"\n"}<span className={l.c || ""}>{l.t}</span></React.Fragment>)}</pre>
+              <div className="tf-actions">
+                <button className="btn btn-solid tf-seal" type="button" onClick={apply} disabled={applying || applied.length > 0}><i aria-hidden="true">⚓</i>terraform apply</button>
+                <span className="muted">{applied.length && !applying ? <>Provisioned. <a href="#contact">Get in touch</a> to put it to work.</> : "Apply to provision these skills on your team."}</span>
+              </div>
+              <span className="tf-stamp" aria-hidden="true">Provisioned<small>⚓ seal of the crew ⚓</small></span>
             </div>
+            <span className="tf-rod b" aria-hidden="true" />
           </div>
         ) : (
           <Cluster key="list" enter={switched} />

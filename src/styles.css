@@ -1951,44 +1951,93 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 #ask .console-form .btn-solid:disabled{background:#E9B3AC;color:#fff;opacity:1}
 #ask .console-foot{background:#FBEFD2}
 #ask .link-btn{color:#22201D;text-decoration-color:#E5473A}
-/* ===== Toolbox (skills) in the treasure-map cartoon style ===== */
-#skills .tf,#skills .kc{--ink:#22201D;--bg:#FFFDF5;--surface:#FFF6DF;--line:#D9C6A0;--muted:#6B5A45;--sea:#2A87A0;--gold:#B7791F;
-  color:#22201D;border:2.5px solid #22201D;border-radius:22px;box-shadow:7px 8px 0 #22201D;
-  background:radial-gradient(circle at 1px 1px,rgba(120,90,50,.2) 1.2px,transparent 0) 0 0/20px 20px,radial-gradient(ellipse at 50% 30%,#FFFBEE,#FBEFD2 70%,#F1D9A8)}
-/* view toggle: a sticker switch */
-#skills .seg{background:#FFF6DF;border:2px solid #22201D;box-shadow:3px 3px 0 #22201D;padding:4px}
-#skills .seg-btn{color:#4A3B2A;font-weight:700}
-#skills .seg-btn[aria-pressed="true"],#skills .seg.plan .seg-btn[aria-pressed="true"]{color:#22201D}
-#skills .seg-ind,#skills .seg.plan .seg-ind{top:4px;bottom:4px;background:#FFD54A;border:2px solid #22201D;box-shadow:none}
-/* terraform plan: a ledger on map paper */
-#skills .tf{padding:0;overflow:hidden}
-#skills .tf::before{content:"📜  terraform plan · skills.tf";display:block;padding:.7rem 1.1rem;background:#FFD54A;border-bottom:2.5px solid #22201D;font:800 .9rem "Bricolage Grotesque",system-ui;letter-spacing:-.01em}
-#skills .tf-out{padding:1.1rem 1.25rem;color:#22201D}
-#skills .tf-out .add{color:#2F8F4E;font-weight:600}
-#skills .tf-out .str{color:#C0392B}
-#skills .tf-out .dim{color:#8A7558}
-#skills .tf-out .ok{color:#2F8F4E;font-weight:700}
-#skills .tf-actions{margin:0;padding:1rem 1.25rem;background:#FBEFD2;border-top:2.5px solid #22201D}
-#skills .tf-actions .muted{color:#4A3B2A}
-#skills .tf-actions a{color:#22201D;text-decoration-color:#E5473A}
-#skills .tf-actions .btn-solid{font-family:var(--mono);font-weight:700;background:#7B42BC;color:#fff;border:2px solid #22201D;box-shadow:3px 3px 0 #22201D;transition:transform .15s,box-shadow .15s,background .15s}
-#skills .tf-actions .btn-solid:hover:not(:disabled){background:#8D55D0;color:#fff;transform:translate(-1px,-1px);box-shadow:4px 4px 0 #22201D}
-#skills .tf-actions .btn-solid:active:not(:disabled){transform:translate(2px,2px);box-shadow:0 0 0 #22201D}
-#skills .tf-actions .btn-solid:disabled{background:#C7B0E0;opacity:1}
-/* list view: each group a sticker card, each tool a chip */
-#skills .kc-head{color:#4A3B2A}
-#skills .kc-stat{background:#fff;border:2px solid #22201D;box-shadow:2px 2px 0 #22201D;color:#22201D;font-weight:600}
-#skills .kc-node{background:#fff;border:2px solid #22201D;border-radius:16px;box-shadow:4px 4px 0 #22201D;overflow:hidden;transition:transform .2s,box-shadow .2s}
-#skills .kc-node::before{width:10px;border-right:2px solid #22201D}
-#skills .kc-node:hover{border-color:#22201D;transform:translate(-2px,-2px);box-shadow:6px 6px 0 #22201D}
-#skills .kc-side{border-right-color:#D9C6A0;border-bottom-color:#D9C6A0}
-#skills .kc-node-ic{border:2px solid #22201D;background:color-mix(in srgb,var(--c) 22%,#fff)}
-#skills .kc-node-ic svg{stroke:#22201D}
-#skills .kc-cap b{color:#22201D}
-#skills .kc-cap i{height:8px;border:1.5px solid #22201D;background:#fff}
-#skills .kc-pod{background:#FFFDF5;border:1.5px solid #22201D;border-radius:999px;color:#22201D;font-weight:500}
-#skills .kc-pod i{border:1px solid #22201D}
-#skills .kc-pod:hover{background:#FFD54A;border-color:#22201D;transform:translate(-1px,-2px);box-shadow:2px 2px 0 #22201D}
+/* ===== Toolbox (skills) as pirate gear: a captain's scroll and treasure chests ===== */
+#skills{--tb-ink:#22201D;--tb-wood:#7A4A28;--tb-wood-d:#3F2513;--tb-brass:#F2C744;--tb-brass-d:#C08A22;--tb-paper:#F7E8C4;--tb-paper-d:#E7CC92}
+/* view toggle: a wooden plank switch with a brass slider */
+#skills .seg{background:linear-gradient(180deg,#8E5A32,#6E4224);border:2.5px solid var(--tb-ink);box-shadow:3px 3px 0 var(--tb-ink),inset 0 2px 0 rgba(255,220,170,.25);padding:4px}
+#skills .seg-btn{color:#FBE6C2;font-weight:700;text-shadow:0 1px 0 rgba(0,0,0,.35)}
+#skills .seg-btn[aria-pressed="true"],#skills .seg.plan .seg-btn[aria-pressed="true"]{color:var(--tb-ink);text-shadow:none}
+#skills .seg-ind,#skills .seg.plan .seg-ind{top:4px;bottom:4px;background:linear-gradient(180deg,#FFE27A,var(--tb-brass) 55%,var(--tb-brass-d));border:2px solid var(--tb-ink);box-shadow:inset 0 1px 0 rgba(255,250,220,.7)}
+
+/* terraform plan: a parchment scroll between two wooden rollers */
+#skills .tf{--ink:#22201D;--muted:#7A5A36;position:relative;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;filter:drop-shadow(7px 8px 0 var(--tb-ink))}
+#skills .tf-rod{position:relative;z-index:2;display:block;height:26px;margin:0 6px -13px;border:2.5px solid var(--tb-ink);border-radius:13px;
+  background:repeating-linear-gradient(90deg,transparent 0 38px,rgba(0,0,0,.12) 38px 40px),linear-gradient(180deg,#B57A47,#8A5229 40%,#5E3517 70%,#7E4A25)}
+#skills .tf-rod.b{margin:-13px 6px 0}
+#skills .tf-rod::before,#skills .tf-rod::after{content:"";position:absolute;top:-8px;width:20px;height:38px;border:2.5px solid var(--tb-ink);border-radius:9px;
+  background:linear-gradient(90deg,var(--tb-brass-d),#FFE27A 40%,var(--tb-brass) 60%,#A9741A)}
+#skills .tf-rod::before{left:-14px}
+#skills .tf-rod::after{right:-14px}
+#skills .tf-paper{position:relative;z-index:1;margin:0 22px;padding-top:13px;padding-bottom:13px;border-left:2.5px solid var(--tb-ink);border-right:2.5px solid var(--tb-ink);overflow:hidden;
+  background:radial-gradient(circle at 18% 22%,rgba(160,100,40,.10),transparent 30%),radial-gradient(circle at 82% 70%,rgba(160,100,40,.12),transparent 28%),linear-gradient(90deg,var(--tb-paper-d),var(--tb-paper) 7%,#FBF0D5 50%,var(--tb-paper) 93%,var(--tb-paper-d));
+  box-shadow:inset 0 14px 18px -12px rgba(90,50,15,.55),inset 0 -14px 18px -12px rgba(90,50,15,.55)}
+#skills .tf-title{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:1rem 1.25rem .5rem;font:800 1.15rem "Bricolage Grotesque",system-ui;letter-spacing:-.01em;color:var(--tb-ink)}
+#skills .tf-title small{font:600 .82rem var(--mono);color:#7A5A36;letter-spacing:0}
+#skills .tf-title::before,#skills .tf-title::after{content:"";flex:1;max-width:220px;height:6px;
+  background:radial-gradient(circle,#8A5A2B 1.6px,transparent 2px) 0 50%/9px 6px repeat-x}
+#skills .tf-out{padding:.6rem 1.6rem 1.1rem;color:var(--tb-ink)}
+#skills .tf-out .add{color:#23703F;font-weight:600}
+#skills .tf-out .str{color:#A3301C}
+#skills .tf-out .dim{color:#8A6A45}
+#skills .tf-out .ok{color:#23703F;font-weight:700}
+#skills .tf-actions{margin:0 1.25rem;padding:1.1rem .35rem 1.2rem;background:none;border-top:2px dashed #B08A55}
+#skills .tf-actions .muted{color:#5A4128}
+#skills .tf-actions a{color:var(--tb-ink);text-decoration-color:#B3261E}
+/* apply: a red wax seal */
+#skills .tf-seal{position:relative;font-family:var(--mono);font-weight:700;padding-left:3.3rem;margin-left:.4rem;color:#FFEBD6;border:2.5px solid var(--tb-ink);box-shadow:3px 3px 0 var(--tb-ink);
+  background:radial-gradient(circle at 30% 25%,#E35B45,#B3261E 60%,#8E1B14);text-shadow:0 1px 0 rgba(60,0,0,.5);transition:transform .15s,box-shadow .15s,filter .15s}
+#skills .tf-seal i{position:absolute;left:-10px;top:50%;width:50px;height:50px;margin-top:-25px;display:grid;place-items:center;font-style:normal;font-size:1.3rem;color:#FFD9C4;
+  border:2.5px solid var(--tb-ink);border-radius:47% 53% 44% 56%/55% 44% 56% 45%;background:radial-gradient(circle at 35% 30%,#E35B45,#B3261E 58%,#851810);
+  box-shadow:inset 0 0 0 5px #B3261E,inset 0 0 0 7px rgba(255,210,190,.4),inset -3px -4px 6px rgba(60,0,0,.35);transition:transform .45s cubic-bezier(.3,1.6,.5,1)}
+#skills .tf-seal:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--tb-ink);filter:brightness(1.07)}
+#skills .tf-seal:hover:not(:disabled) i{transform:rotate(-18deg) scale(1.06)}
+#skills .tf-seal:active:not(:disabled){transform:translate(2px,2px);box-shadow:0 0 0 var(--tb-ink)}
+#skills .tf-seal:disabled{opacity:1;filter:saturate(.35) brightness(1.1)}
+/* after apply: a red stamp lands on the scroll */
+#skills .tf-stamp{position:absolute;right:clamp(1rem,5vw,3.5rem);bottom:6.2rem;z-index:3;display:flex;flex-direction:column;align-items:center;padding:.35rem 1rem .4rem;
+  font:900 clamp(1.1rem,2.4vw,1.7rem) "Bricolage Grotesque",system-ui;letter-spacing:.08em;text-transform:uppercase;color:#B3261E;border:4px double #B3261E;border-radius:10px;
+  opacity:0;transform:rotate(-12deg) scale(2.2);pointer-events:none;mix-blend-mode:multiply}
+#skills .tf-stamp small{font:700 .62rem var(--mono);letter-spacing:.06em;text-transform:none}
+#skills .tf.done .tf-stamp{animation:tb-stamp .5s cubic-bezier(.5,0,.6,1.4) forwards}
+@keyframes tb-stamp{0%{opacity:0;transform:rotate(-12deg) scale(2.2)}70%{opacity:.9;transform:rotate(-12deg) scale(.94)}100%{opacity:.82;transform:rotate(-12deg) scale(1)}}
+@media (max-width:640px){#skills .tf-paper{margin:0 16px}#skills .tf-out{padding:.5rem 1rem 1rem}#skills .tf-actions{margin:0 .8rem}#skills .tf-title{font-size:1rem}#skills .tf-title small{display:none}#skills .tf-stamp{bottom:7.5rem}}
+
+/* list view: the ship's hold, each group a treasure chest full of gold coins */
+#skills .kc{--ink:#FFF1D6;--muted:#EBD2A4;color:#FFF1D6;border:2.5px solid var(--tb-ink);border-radius:22px;box-shadow:7px 8px 0 var(--tb-ink);
+  background:radial-gradient(circle,#2A180B 2px,transparent 2.6px) 14px 22px/120px 46px,repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px,rgba(255,220,170,.035) 9px 11px,transparent 11px 23px),
+  repeating-linear-gradient(180deg,#6E4224 0 44px,var(--tb-wood-d) 44px 46px,#633B1F 46px 90px,var(--tb-wood-d) 90px 92px)}
+#skills .kc-head{color:#EBD2A4}
+#skills .kc-name{padding:.3rem .8rem;background:var(--tb-paper);color:#5A4128;border:2px solid var(--tb-ink);border-radius:6px;box-shadow:2px 2px 0 var(--tb-ink);transform:rotate(-1.2deg)}
+#skills .kc-name b{color:var(--tb-ink)}
+#skills .kc-helm{color:#8A5229}
+#skills .kc-stat{background:linear-gradient(180deg,#D29A5C,#B57A47);border:2px solid var(--tb-ink);box-shadow:2px 2px 0 var(--tb-ink);color:var(--tb-ink);font-weight:700;border-radius:6px}
+#skills .kc-node{color:#FFF1D6;border:2.5px solid var(--tb-ink);border-radius:14px;overflow:hidden;transition:transform .2s,box-shadow .2s;
+  background:repeating-linear-gradient(180deg,transparent 0 30px,rgba(40,20,5,.35) 30px 32px),linear-gradient(180deg,#A86A3B,#8A5229 60%,#7A4724);
+  box-shadow:inset 0 0 0 3px var(--tb-brass),inset 0 0 0 5px var(--tb-ink),inset 0 9px 0 rgba(255,220,170,.15),4px 4px 0 var(--tb-ink)}
+#skills .kc-node::before{width:16px;left:5px;top:5px;bottom:5px;border-right:2px solid var(--tb-ink);background:radial-gradient(circle,#FFE27A 2px,#8A5A12 2.6px,transparent 3.2px) 50% 8px/16px 24px repeat-y,var(--c)}
+#skills .kc-node:hover{transform:translate(-2px,-2px);box-shadow:inset 0 0 0 3px var(--tb-brass),inset 0 0 0 5px var(--tb-ink),inset 0 9px 0 rgba(255,220,170,.15),6px 6px 0 var(--tb-ink)}
+#skills .kc-side{border-right:2px dashed rgba(255,225,180,.35);border-bottom-color:rgba(255,225,180,.35)}
+#skills .kc-node h3{color:#FFF4DE;text-shadow:0 2px 0 rgba(40,20,5,.55)}
+#skills .kc-node-title small,#skills .kc-cmd{color:#F0D5A6}
+#skills .kc-node-ic{width:38px;height:38px;border:2.5px solid var(--tb-ink);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,color-mix(in srgb,var(--c) 45%,#fff) 70%);box-shadow:inset 0 0 0 3px var(--tb-brass),inset 0 0 0 4.5px var(--tb-ink)}
+#skills .kc-node-ic svg{stroke:var(--tb-ink);width:18px;height:18px}
+#skills .kc-cap b{color:#FFE27A}
+#skills .kc-cap i{height:9px;border:1.5px solid var(--tb-ink);background:var(--tb-wood-d)}
+#skills .kc-cap em{background:repeating-linear-gradient(-45deg,#FFE27A 0 3px,#D9A030 3px 6px)}
+/* the brass lock on the chest, on the line between the label and the loot */
+#skills .kc-lock{position:absolute;z-index:2;top:50%;left:calc(1.4rem + 300px);width:24px;height:30px;transform:translate(-50%,-50%);border:2px solid var(--tb-ink);border-radius:6px 6px 11px 11px;
+  background:radial-gradient(circle at 50% 38%,var(--tb-ink) 3px,transparent 3.6px),linear-gradient(var(--tb-ink),var(--tb-ink)) 50% 64%/2.5px 8px no-repeat,linear-gradient(180deg,#FFE27A,var(--tb-brass) 50%,var(--tb-brass-d));
+  box-shadow:2px 2px 0 var(--tb-ink);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#skills .kc-node:hover .kc-lock{transform:translate(-50%,-50%) rotate(-14deg)}
+@media (max-width:760px){#skills .kc-lock{display:none}#skills .kc-node{padding-left:2rem}#skills .kc-side{border-right:0;border-bottom:2px dashed rgba(255,225,180,.35)}}
+/* each tool a gold doubloon with an emerald */
+#skills .kc-pod{color:#3A2410;font-weight:650;border:2px solid var(--tb-ink);border-radius:999px;
+  background:linear-gradient(180deg,#FFEB9C,var(--tb-brass) 55%,#D9A030);box-shadow:inset 0 0 0 2px rgba(255,248,215,.55),inset 0 -3px 0 rgba(150,95,20,.45),0 2px 0 var(--tb-ink)}
+#skills .kc-pod i{width:9px;height:9px;border:1.5px solid var(--tb-ink);border-radius:2px;transform:rotate(45deg);background:radial-gradient(circle at 35% 30%,#B8FFD0,#22B573 55%,#11733A)}
+#skills .kc-pod:hover{background:linear-gradient(180deg,#FFF3C4,#FFD966 55%,#E8B23A);border-color:var(--tb-ink);transform:translate(-1px,-3px) rotate(-2deg);box-shadow:inset 0 0 0 2px rgba(255,248,215,.7),inset 0 -3px 0 rgba(150,95,20,.45),0 5px 0 var(--tb-ink)}
+#skills .kc.enter .kc-pod i{animation-name:tb-gem}
+@keyframes tb-gem{0%{opacity:0;transform:rotate(45deg) scale(.2)}60%{opacity:1;transform:rotate(45deg) scale(1.5)}100%{transform:rotate(45deg) scale(1)}}
+@media (prefers-reduced-motion:reduce){#skills .tf.done .tf-stamp{animation:none;opacity:.82;transform:rotate(-12deg)}#skills .tf-seal i,#skills .kc-lock{transition:none}}
 /* ===== Chaos Engineering Lab in the treasure-map cartoon style ===== */
 #prod .sim,#prod .shipit,#contact .ship{--ink:#22201D;--bg:#FFFDF5;--surface:#FFF6DF;--line:#D9C6A0;--muted:#6B5A45;--sea:#2A87A0;--sea-soft:#D8EEF5;--gold:#B7791F;--gold-soft:#FFEFC2;--red:#D63A2C;--red-soft:#FBE0DB;
   color:#22201D;border:2.5px solid #22201D;border-radius:22px;box-shadow:7px 8px 0 #22201D;
@@ -2107,36 +2156,11 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 :root[data-theme="dark"] #ask .console-form .btn-solid:disabled{background:#7A4A44}
 :root[data-theme="dark"] #ask .console-foot{background:#251C14}
 :root[data-theme="dark"] #ask .link-btn{color:#F3E6CC;text-decoration-color:#E5473A}
-:root[data-theme="dark"] #skills .tf,:root[data-theme="dark"] #skills .kc{--ink:#F3E6CC;--bg:#2A2119;--surface:#30251B;--line:#4E3D2C;--muted:#B8A585;--sea:#5BB8D4;--gold:#E8B44A;color:#F3E6CC;border:2.5px solid #0B0806;box-shadow:7px 8px 0 #0B0806;background:radial-gradient(circle at 1px 1px,rgba(255,220,160,.07) 1.2px,transparent 0) 0 0/20px 20px,radial-gradient(ellipse at 50% 30%,#33271C,#251C14 70%,#211911)}
-:root[data-theme="dark"] #skills .seg{background:#30251B;border:2px solid #0B0806;box-shadow:3px 3px 0 #0B0806}
-:root[data-theme="dark"] #skills .seg-btn{color:#CDB997}
-:root[data-theme="dark"] #skills .seg-ind,:root[data-theme="dark"] #skills .seg.plan .seg-ind{background:#F2C744;border:2px solid #0B0806}
-:root[data-theme="dark"] #skills .tf::before{background:#F2C744;border-bottom:2.5px solid #0B0806}
-:root[data-theme="dark"] #skills .tf-out{color:#F3E6CC}
-:root[data-theme="dark"] #skills .tf-out .add{color:#6FD08F}
-:root[data-theme="dark"] #skills .tf-out .str{color:#FF8A75}
-:root[data-theme="dark"] #skills .tf-out .dim{color:#9C8A6E}
-:root[data-theme="dark"] #skills .tf-out .ok{color:#6FD08F}
-:root[data-theme="dark"] #skills .tf-actions{background:#251C14;border-top:2.5px solid #0B0806}
-:root[data-theme="dark"] #skills .tf-actions .muted{color:#CDB997}
-:root[data-theme="dark"] #skills .tf-actions a{color:#F3E6CC;text-decoration-color:#E5473A}
-:root[data-theme="dark"] #skills .tf-actions .btn-solid{background:#7B42BC;border:2px solid #0B0806;box-shadow:3px 3px 0 #0B0806}
-:root[data-theme="dark"] #skills .tf-actions .btn-solid:hover:not(:disabled){background:#8D55D0;box-shadow:4px 4px 0 #0B0806}
-:root[data-theme="dark"] #skills .tf-actions .btn-solid:active:not(:disabled){box-shadow:0 0 0 #0B0806}
-:root[data-theme="dark"] #skills .tf-actions .btn-solid:disabled{background:#C7B0E0}
-:root[data-theme="dark"] #skills .kc-head{color:#CDB997}
-:root[data-theme="dark"] #skills .kc-stat{background:#3A2D21;border:2px solid #0B0806;box-shadow:2px 2px 0 #0B0806;color:#F3E6CC}
-:root[data-theme="dark"] #skills .kc-node{background:#3A2D21;border:2px solid #0B0806;box-shadow:4px 4px 0 #0B0806}
-:root[data-theme="dark"] #skills .kc-node::before{border-right:2px solid #0B0806}
-:root[data-theme="dark"] #skills .kc-node:hover{border-color:#0B0806;box-shadow:6px 6px 0 #0B0806}
-:root[data-theme="dark"] #skills .kc-side{border-right-color:#4E3D2C;border-bottom-color:#4E3D2C}
-:root[data-theme="dark"] #skills .kc-node-ic{border:2px solid #0B0806;background:color-mix(in srgb,var(--c) 22%,#3A2D21)}
-:root[data-theme="dark"] #skills .kc-node-ic svg{stroke:#0B0806}
-:root[data-theme="dark"] #skills .kc-cap b{color:#F3E6CC}
-:root[data-theme="dark"] #skills .kc-cap i{border:1.5px solid #0B0806;background:#3A2D21}
-:root[data-theme="dark"] #skills .kc-pod{background:#2A2119;border:1.5px solid #0B0806;color:#F3E6CC}
-:root[data-theme="dark"] #skills .kc-pod i{border:1px solid #0B0806}
-:root[data-theme="dark"] #skills .kc-pod:hover{background:#F2C744;border-color:#0B0806;box-shadow:2px 2px 0 #0B0806;color:#22201D}
+/* dark theme: the same gear by lantern light */
+:root[data-theme="dark"] #skills{--tb-ink:#0B0806;--tb-paper:#E9D6AA;--tb-paper-d:#CDAE72}
+:root[data-theme="dark"] #skills .tf-paper{background:radial-gradient(circle at 18% 22%,rgba(120,70,20,.14),transparent 30%),linear-gradient(90deg,var(--tb-paper-d),var(--tb-paper) 7%,#EEDDB6 50%,var(--tb-paper) 93%,var(--tb-paper-d))}
+:root[data-theme="dark"] #skills .kc{background:radial-gradient(circle,#160C05 2px,transparent 2.6px) 14px 22px/120px 46px,repeating-linear-gradient(180deg,#4A2C17 0 44px,#24140A 44px 46px,#43271A 46px 90px,#24140A 90px 92px)}
+:root[data-theme="dark"] #skills .kc-node{background:repeating-linear-gradient(180deg,transparent 0 30px,rgba(20,10,2,.4) 30px 32px),linear-gradient(180deg,#80502C,#663D20 60%,#59341B)}
 :root[data-theme="dark"] #prod .sim,:root[data-theme="dark"] #prod .shipit,:root[data-theme="dark"] #contact .ship{--ink:#F3E6CC;--bg:#2A2119;--surface:#30251B;--line:#4E3D2C;--muted:#B8A585;--sea:#5BB8D4;--sea-soft:#1C3340;--gold:#E8B44A;--gold-soft:#3E3020;--red:#FF7A66;--red-soft:#4A2420;color:#F3E6CC;border:2.5px solid #0B0806;box-shadow:7px 8px 0 #0B0806;background:radial-gradient(circle at 1px 1px,rgba(255,220,160,.07) 1.2px,transparent 0) 0 0/20px 20px,radial-gradient(ellipse at 50% 30%,#33271C,#251C14 70%,#211911)}
 :root[data-theme="dark"] #prod .mode-tabs{background:#30251B;border:2px solid #0B0806;box-shadow:3px 3px 0 #0B0806}
 :root[data-theme="dark"] #prod .mode-tabs button{color:#CDB997}
@@ -2192,7 +2216,6 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 :root[data-theme="dark"] #prod .si-card .btn-solid{background:#E5473A}
 :root[data-theme="dark"] #prod .si-card .btn-ghost{background:#3A2D21;color:#F3E6CC}
 :root[data-theme="dark"] :is(#ask .console-bar,#prod .sim-top,#contact .mf-bar,#prod .mode-tabs button.on,#skills .seg-btn[aria-pressed="true"]){color:#22201D;--ink:#22201D;--muted:#4A3B2A}
-:root[data-theme="dark"] #skills .tf::before{color:#22201D}
 /* dark mode: a lantern-lit wooden desk the paper maps lie on */
 :root[data-theme="dark"] body{background:radial-gradient(1100px 650px at 15% 0%,rgba(232,170,74,.10),transparent 62%),radial-gradient(900px 600px at 95% 55%,rgba(214,120,50,.07),transparent 60%),var(--bg)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) body{background:radial-gradient(1100px 650px at 15% 0%,rgba(232,170,74,.10),transparent 62%),radial-gradient(900px 600px at 95% 55%,rgba(214,120,50,.07),transparent 60%),var(--bg)}}
@@ -2426,3 +2449,13 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
   .nav.island .wrap{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:color-mix(in srgb,var(--surface) 96%,transparent)!important}
   .hero{contain:paint}
 }
+/* the captain's scroll unrolls downward when it scrolls into view: the bottom roller starts tucked under the top one.
+   one animated value (--unroll, 0 → 1) drives both the paper's reveal and the roller, so the roller always sits on the paper's edge */
+@property --unroll{syntax:"<number>";inherits:true;initial-value:0}
+#skills .tf{--unroll:0;transition:--unroll 1.6s cubic-bezier(.55,.05,.25,1)}
+#skills .tf.open{--unroll:1}
+#skills .tf-paper{clip-path:inset(0 0 calc((100% - 13px) * (1 - var(--unroll))) 0)}
+#skills .tf-rod.b{transform:translateY(calc((18px - var(--ph,0px)) * (1 - var(--unroll))));background-position:0 0,0 calc(var(--unroll) * 120px)}
+#skills .tf.enter,#skills .tf.enter .tf-out{animation:none}
+@media (prefers-reduced-motion:reduce){#skills .tf{transition:none}}
+@media print{#skills .tf{--unroll:1}}
