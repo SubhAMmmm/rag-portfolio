@@ -2463,3 +2463,36 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
 #skills .tf.enter,#skills .tf.enter .tf-out{animation:none}
 @media (prefers-reduced-motion:reduce){#skills .tf{transition:none}}
 @media print{#skills .tf{--unroll:1}}
+/* toolbox list on phones: the chests are closed (just the label row) and open one at a time, so the whole hold fits on screen */
+.kc-toggle{display:none}
+@media (max-width:760px){
+  #skills .kc{padding:.8rem}
+  #skills .kc-head{margin-bottom:.7rem}
+  #skills .kc-nodes{gap:.6rem}
+  #skills .kc-node{gap:0;padding:.7rem .9rem .7rem 2rem}
+  #skills .kc-side{padding-bottom:0;border-bottom:0;gap:0}
+  #skills .kc-cmd{display:none}
+  #skills .kc-node.open .kc-side{padding-bottom:.65rem;margin-bottom:.75rem;border-bottom:2px dashed rgba(255,225,180,.35)}
+  #skills .kc-node.shut .kc-pods{display:none}
+  #skills .kc-node.open .kc-pods{animation:tb-spill .45s cubic-bezier(.2,.8,.2,1) both}
+  #skills .kc .kc-pod,#skills .kc.enter .kc-pod,#skills .kc.enter .kc-pod i{animation:none}
+  #skills .kc-pods{gap:.32rem}
+  #skills .kc-pod{font-size:.78rem;padding:.22rem .55rem .22rem .45rem;gap:.35rem}
+  #skills .kc-pod i{width:7px;height:7px}
+  #skills .kc-node-head{padding-right:2.3rem}
+  /* the whole label row is the tap target; a brass clasp shows open / closed */
+  #skills .kc-toggle{display:block;position:absolute;z-index:3;left:0;right:0;top:0;height:4.1rem;border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  #skills .kc-toggle i{position:absolute;right:.75rem;top:2.05rem;width:26px;height:26px;margin-top:-13px;border:2px solid var(--tb-ink);border-radius:50%;
+    background:linear-gradient(180deg,#FFE27A,var(--tb-brass) 55%,var(--tb-brass-d));box-shadow:2px 2px 0 var(--tb-ink);transition:transform .35s cubic-bezier(.3,1.5,.5,1)}
+  #skills .kc-toggle i::before{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-5px 0 0 -4px;border:solid var(--tb-ink);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+  #skills .kc-node.open .kc-toggle i{transform:rotate(180deg)}
+  #skills .kc-toggle:focus-visible{outline:3px solid var(--tb-brass);outline-offset:-4px;border-radius:12px}
+}
+@keyframes tb-spill{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){#skills .kc-node.open .kc-pods{animation:none}#skills .kc-toggle i{transition:none}}
+/* Break the cluster on phones: smaller, tighter action buttons */
+@media (max-width:640px){
+  .sim-actions{gap:.4rem;padding:.75rem .8rem}
+  .act,#prod .act{font-size:.76rem;padding:.38rem .62rem;border-radius:9px;box-shadow:2px 2px 0 var(--tb-ink,#22201D)}
+  :root[data-theme="dark"] #prod .act{box-shadow:2px 2px 0 #0B0806}
+}

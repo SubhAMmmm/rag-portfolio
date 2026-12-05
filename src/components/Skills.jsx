@@ -14,6 +14,7 @@ const ICON = {
 const POD_COUNT = SKILLS.reduce((n, g) => n + g.items.length, 0);
 
 function Cluster({ enter }) {
+  const [open, setOpen] = useState(-1); // phones: chests start closed and open one at a time (desktop always shows everything)
   let n = 0;
   return (
     <div className={"kc" + (enter ? " enter" : "")}>
@@ -25,8 +26,9 @@ function Cluster({ enter }) {
         {SKILLS.map((g, r) => {
           const [c, ns] = NODE[g.name] || ["#4A5578", "misc"];
           return (
-            <div className="kc-node" key={g.name} style={{ "--c": c, "--i": r }}>
+            <div className={"kc-node" + (open === r ? " open" : " shut")} key={g.name} style={{ "--c": c, "--i": r }}>
               <span className="kc-lock" aria-hidden="true" />
+              <button type="button" className="kc-toggle" aria-expanded={open === r} aria-label={`${open === r ? "Close" : "Open"} ${g.name}: ${g.items.length} tools`} onClick={() => setOpen(open === r ? -1 : r)}><i aria-hidden="true" /></button>
               <div className="kc-side">
                 <div className="kc-node-head">
                   <span className="kc-node-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[ns]}</svg></span>
