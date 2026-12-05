@@ -1994,13 +1994,17 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 #skills .tf-seal:active:not(:disabled){transform:translate(2px,2px);box-shadow:0 0 0 var(--tb-ink)}
 #skills .tf-seal:disabled{opacity:1;filter:saturate(.35) brightness(1.1)}
 /* after apply: a red stamp lands on the scroll */
-#skills .tf-stamp{position:absolute;right:clamp(1rem,5vw,3.5rem);bottom:6.2rem;z-index:3;display:flex;flex-direction:column;align-items:center;padding:.35rem 1rem .4rem;
+#skills .tf-actions{position:relative}
+#skills .tf-stamp{position:absolute;right:clamp(1rem,5vw,3.5rem);bottom:calc(100% + 1.7rem);z-index:3;display:flex;flex-direction:column;align-items:center;padding:.35rem 1rem .4rem;
   font:900 clamp(1.1rem,2.4vw,1.7rem) "Bricolage Grotesque",system-ui;letter-spacing:.08em;text-transform:uppercase;color:#B3261E;border:4px double #B3261E;border-radius:10px;
   opacity:0;transform:rotate(-12deg) scale(2.2);pointer-events:none;mix-blend-mode:multiply}
 #skills .tf-stamp small{font:700 .62rem var(--mono);letter-spacing:.06em;text-transform:none}
 #skills .tf.done .tf-stamp{animation:tb-stamp .5s cubic-bezier(.5,0,.6,1.4) forwards}
 @keyframes tb-stamp{0%{opacity:0;transform:rotate(-12deg) scale(2.2)}70%{opacity:.9;transform:rotate(-12deg) scale(.94)}100%{opacity:.82;transform:rotate(-12deg) scale(1)}}
-@media (max-width:640px){#skills .tf-paper{margin:0 16px}#skills .tf-out{padding:.5rem 1rem 1rem}#skills .tf-actions{margin:0 .8rem}#skills .tf-title{font-size:1rem}#skills .tf-title small{display:none}#skills .tf-stamp{bottom:7.5rem}}
+@media (max-width:640px){#skills .tf-paper{margin:0 16px}#skills .tf-out{padding:.5rem 1rem 1rem}#skills .tf-actions{margin:0 .8rem}#skills .tf-title{font-size:1rem}#skills .tf-title small{display:none}
+  #skills .tf-stamp{right:.4rem;bottom:calc(100% + 1.1rem);padding:.25rem .75rem .3rem;font-size:1.05rem}
+  #skills .tf-stamp small{font-size:.55rem}
+  #skills .tf.done .tf-out{padding-bottom:5.6rem}}  /* leave blank space at the end of the (fixed-height, scrolling) log for the stamp, so it never covers text */
 
 /* list view: the ship's hold, each group a treasure chest full of gold coins */
 #skills .kc{--ink:#FFF1D6;--muted:#EBD2A4;color:#FFF1D6;border:2.5px solid var(--tb-ink);border-radius:22px;box-shadow:7px 8px 0 var(--tb-ink);

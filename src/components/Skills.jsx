@@ -124,8 +124,8 @@ export default function Skills() {
               <div className="tf-actions">
                 <button className="btn btn-solid tf-seal" type="button" onClick={apply} disabled={applying || applied.length > 0}><i aria-hidden="true">⚓</i>terraform apply</button>
                 <span className="muted">{applied.length && !applying ? <>Provisioned. <a href="#contact">Get in touch</a> to put it to work.</> : "Apply to provision these skills on your team."}</span>
+                <span className="tf-stamp" aria-hidden="true">Provisioned<small>⚓ seal of the crew ⚓</small></span>
               </div>
-              <span className="tf-stamp" aria-hidden="true">Provisioned<small>⚓ seal of the crew ⚓</small></span>
             </div>
             <span className="tf-rod b" aria-hidden="true" />
           </div>
