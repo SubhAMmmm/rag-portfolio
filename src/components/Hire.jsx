@@ -6,16 +6,15 @@ import { EMAIL } from "../lib/data.js";
 /* "hire": pirate crews signed Articles of Agreement before they sailed. A parchment unrolls, the articles ink in,
    Subham's signature writes itself, the visitor signs (or lets the quill do it), and a wax seal stamps it,
    with a shower of gold doubloons. Then the signed articles can go out by bottle (email). */
+// loosely after real 1720s pirate articles (a vote for every hand, candles out at eight, no fighting aboard, Sundays off)
 const ARTICLES = [
-  ["The Engineer pledges", [
-    ["I", "To carry every merge to production in under thirty minutes, with a gate at every port: DEV, UAT, PROD."],
-    ["II", "To chart the whole fleet in Terraform, so any environment rises again from a single apply."],
-    ["III", "To keep watch with Azure Monitor and App Insights, and spot the storm before the users do."],
-    ["IV", "To train GenAI crews, agentic RAG on LangGraph, that read documents, audio and video."]
-  ]],
-  ["The Captain pledges", [
-    ["V", "Hard problems worth solving, and the helm of the platform to steer them."],
-    ["VI", "A crew that ships, and a fair share of the treasure."]
+  ["The code of this crew", [
+    ["I", "Every hand has a vote, and every idea gets a fair hearing at the mast."],
+    ["II", "Candles out at eight. Nothing that can wait till morning shall wake the crew at midnight."],
+    ["III", "Quarrels are settled ashore over a cup of chai, never aboard with raised voices."],
+    ["IV", "The galley shall never run out of coffee, biscuits, or good humour."],
+    ["V", "Whoever first spots land picks first from the treasure, or the last samosa."],
+    ["VI", "Sundays belong to the sea, the sun, and the hammock."]
   ]]
 ];
 const INK = "#2A1A0A";
