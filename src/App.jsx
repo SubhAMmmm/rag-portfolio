@@ -9,6 +9,7 @@ import Extras from "./components/Extras.jsx";
 import Contact from "./components/Contact.jsx";
 import Terminal from "./components/Terminal.jsx";
 import Palette from "./components/Palette.jsx";
+import Hire from "./components/Hire.jsx";
 import Tldr from "./components/Tldr.jsx";
 import Frieze from "./components/Frieze.jsx";
 import Cursor from "./components/Cursor.jsx";
@@ -16,8 +17,7 @@ import PrintShow from "./components/PrintShow.jsx";
 import DayNight from "./components/DayNight.jsx";
 import Backdrop from "./components/Backdrop.jsx";
 import { TimeProvider } from "./lib/time.jsx";
-import { ToastProvider, useToast, bus, confetti, copyText, reduceMotion } from "./lib/ui.jsx";
-import { EMAIL } from "./lib/data.js";
+import { ToastProvider, useToast, bus, reduceMotion } from "./lib/ui.jsx";
 
 function Effects() {
   const toast = useToast();
@@ -31,8 +31,6 @@ function Effects() {
       bus.emit("theme:manual");   // the day/night clock steps aside until the visitor time-travels again
     });
 
-    const hire = async () => { bus.emit("wheel:spin"); confetti(); toast((await copyText(EMAIL)) ? `Excellent choice. My email is on your clipboard: ${EMAIL}` : `Excellent choice. Reach me at ${EMAIL}`); };
-    const offHire = bus.on("hire", hire);
 
     let busy = false;
     const chaos = () => {
@@ -59,10 +57,10 @@ function Effects() {
       if (e.key === "`") { e.preventDefault(); bus.emit("term:open"); return; }
       if (e.key === "x" || e.key === "X") bus.emit("xray");
       if (e.key === "Escape") setXray(false);
-      if (e.key.length === 1) { buf = (buf + e.key.toLowerCase()).slice(-4); if (buf === "hire") { buf = ""; hire(); } }
+      if (e.key.length === 1) { buf = (buf + e.key.toLowerCase()).slice(-4); if (buf === "hire") { buf = ""; bus.emit("hire"); } }
     };
     addEventListener("keydown", onKey);
-    return () => { offTheme(); offHire(); offChaos(); offX(); removeEventListener("keydown", onKey); };
+    return () => { offTheme(); offChaos(); offX(); removeEventListener("keydown", onKey); };
   }, [toast]);
 
   // scroll reveal: section headings and blocks fade + rise in as they enter the viewport
@@ -129,6 +127,7 @@ export default function App() {
       </footer>
       <Terminal />
       <Palette />
+      <Hire />
       <PrintShow />
       <Tldr />
       <Cursor />
