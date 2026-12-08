@@ -407,8 +407,7 @@ footer p{margin:0;max-width:60ch}
 .palette-back{align-items:flex-start !important;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 12vh) 1rem 1rem}
 .palette-back.open{display:flex}
 .palette{width:min(560px,100%);background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px -20px rgba(10,14,40,.45);overflow:hidden}
-.palette input{width:100%;border:none;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;font-size:1.05rem;padding:1rem 1.2rem}
-.palette input:focus{outline:none}
+.palette:focus{outline:none}
 .palette ul{list-style:none;margin:0;padding:.4rem;max-height:50vh;overflow:auto}
 .palette li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem .8rem;border-radius:10px;cursor:pointer}
 .palette li small{color:var(--muted)}

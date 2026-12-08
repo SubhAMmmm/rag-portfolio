@@ -5,7 +5,7 @@ import { useTime } from "../lib/time.jsx";
 
 export default function Palette() {
   const clock = useTime();
-  const [open, setOpen] = useState(false); const [q, setQ] = useState(""); const [sel, setSel] = useState(0);
+  const [open, setOpen] = useState(false); const [sel, setSel] = useState(0);
   const inRef = useRef(null), ret = useRef(null);
   const focusLater = (id, ms = 450) => setTimeout(() => document.getElementById(id)?.focus({ preventScroll: true }), ms);
   const COMMANDS = useMemo(() => [
@@ -28,7 +28,7 @@ export default function Palette() {
     ts.push(setTimeout(() => setHoist(false), bell + 400));
     return () => ts.forEach(clearTimeout);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
-  const shown = COMMANDS.filter(c => (c.t + " " + c.h).toLowerCase().includes(q.toLowerCase().trim()));
+  const shown = COMMANDS;
 
   useEffect(() => {
     const onKey = e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setOpen(o => { if (!o) ret.current = document.activeElement; return !o; }); } };
@@ -36,27 +36,25 @@ export default function Palette() {
     const off = bus.on("palette:open", () => { ret.current = document.activeElement; setOpen(true); });
     return () => { removeEventListener("keydown", onKey); off(); };
   }, []);
-  useEffect(() => { if (open) { setQ(""); setSel(0); setTimeout(() => inRef.current?.focus(), 10); } }, [open]);
+  useEffect(() => { if (open) { setSel(0); setTimeout(() => inRef.current?.focus({ preventScroll: true }), 10); } }, [open]);
   const close = () => { setOpen(false); ret.current?.focus?.({ preventScroll: true }); };
   const run = i => { const c = shown[i]; if (!c) return; close(); setTimeout(c.f, 60); };
   if (!open) return null;
   return (
     <div className="modal-back palette-back" onClick={e => e.target === e.currentTarget && close()}>
-      <div className={"palette" + (hoist ? " hoist" : "")} role="dialog" aria-modal="true" aria-label="Command menu">
-        <input ref={inRef} value={q} onChange={e => { setQ(e.target.value); setSel(0); setHoist(false); }} placeholder="Type a command or search" aria-label="Search commands"
-          onKeyDown={e => {
-            if (e.key === "Escape") close();
-            else if (e.key === "ArrowDown") { e.preventDefault(); setSel(s => (s + 1) % Math.max(1, shown.length)); }
-            else if (e.key === "ArrowUp") { e.preventDefault(); setSel(s => (s - 1 + shown.length) % Math.max(1, shown.length)); }
-            else if (e.key === "Enter") { e.preventDefault(); run(sel); }
-          }} />
+      <div ref={inRef} tabIndex={-1} className={"palette" + (hoist ? " hoist" : "")} role="dialog" aria-modal="true" aria-label="Command menu"
+        onKeyDown={e => {
+          if (e.key === "Escape") close();
+          else if (e.key === "ArrowDown") { e.preventDefault(); setSel(s => (s + 1) % shown.length); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setSel(s => (s - 1 + shown.length) % shown.length); }
+          else if (e.key === "Enter") { e.preventDefault(); run(sel); }
+        }}>
         <ul role="listbox">
-          {shown.length ? shown.map((c, i) => (
+          {shown.map((c, i) => (
             <li key={c.t} role="option" aria-selected={i === sel} aria-label={c.t + ", " + c.h} style={{ "--i": i }} onMouseEnter={() => setSel(i)} onClick={() => run(i)}>
               <Flag k={COMMANDS.indexOf(c)} /><span aria-hidden="true">{c.t}</span><small aria-hidden="true">{c.h}</small>
             </li>
-          ))
-            : <li className="none">No command matches “{q}”.</li>}
+          ))}
         </ul>
       </div>
     </div>
