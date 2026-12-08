@@ -9,12 +9,10 @@ import { EMAIL } from "../lib/data.js";
 // loosely after real 1720s pirate articles (a vote for every hand, candles out at eight, no fighting aboard, Sundays off)
 const ARTICLES = [
   ["The code of this crew", [
-    ["I", "Every hand has a vote, and every idea gets a fair hearing at the mast."],
-    ["II", "Candles out at eight. Nothing that can wait till morning shall wake the crew at midnight."],
-    ["III", "Quarrels are settled ashore over a cup of chai, never aboard with raised voices."],
-    ["IV", "The galley shall never run out of coffee, biscuits, or good humour."],
-    ["V", "Whoever first spots land picks first from the treasure, or the last samosa."],
-    ["VI", "Sundays belong to the sea, the sun, and the hammock."]
+    ["I", "Every hand gets a vote."],
+    ["II", "Candles out at eight."],
+    ["III", "Quarrels settled over chai."],
+    ["IV", "Sundays belong to the sea."]
   ]]
 ];
 const INK = "#2A1A0A";
@@ -106,7 +104,7 @@ export default function Hire() {
           <p className="hr-between">
             Between the good ship{" "}
             <input className="hr-ship" value={ship} onChange={e => setShip(e.target.value)} placeholder="your company" aria-label="Your company (the ship)" maxLength={40} disabled={sealed} size={Math.max(12, ship.length + 1)} />
-            {" "}and its new DevOps &amp; Platform Engineer, these articles are agreed:
+            {" "}and its newest hand:
           </p>
           {ARTICLES.map(([who, list], g) => (
             <div className="hr-group" key={who}>
