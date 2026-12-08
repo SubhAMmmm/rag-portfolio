@@ -6,13 +6,12 @@ import { EMAIL } from "../lib/data.js";
 /* "hire": pirate crews signed Articles of Agreement before they sailed. A parchment unrolls, the articles ink in,
    Subham's signature writes itself, the visitor signs (or lets the quill do it), and a wax seal stamps it,
    with a shower of gold doubloons. Then the signed articles can go out by bottle (email). */
-// loosely after real 1720s pirate articles (a vote for every hand, candles out at eight, no fighting aboard, Sundays off)
 const ARTICLES = [
   ["The code of this crew", [
-    ["I", "Every hand gets a vote."],
-    ["II", "Candles out at eight."],
-    ["III", "Quarrels settled over chai."],
-    ["IV", "Sundays belong to the sea."]
+    ["I", "Speak up early, never late."],
+    ["II", "Own the work, share the credit."],
+    ["III", "No one is left behind."],
+    ["IV", "Leave the ship better than you found it."]
   ]]
 ];
 const INK = "#2A1A0A";
