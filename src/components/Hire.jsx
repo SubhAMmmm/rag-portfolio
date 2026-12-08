@@ -7,10 +7,16 @@ import { EMAIL } from "../lib/data.js";
    Subham's signature writes itself, the visitor signs (or lets the quill do it), and a wax seal stamps it,
    with a shower of gold doubloons. Then the signed articles can go out by bottle (email). */
 const ARTICLES = [
-  ["I", "Pipelines shall run green, and a merge shall reach prod in under thirty minutes."],
-  ["II", "No deploy shall sail on a Friday evening without a rollback plan aboard."],
-  ["III", "Every incident earns a postmortem, never a walk off the plank."],
-  ["IV", "The treasure is shared: cloud bills cut, never corners."]
+  ["The Engineer pledges", [
+    ["I", "To carry every merge to production in under thirty minutes, with a gate at every port: DEV, UAT, PROD."],
+    ["II", "To chart the whole fleet in Terraform, so any environment rises again from a single apply."],
+    ["III", "To keep watch with Azure Monitor and App Insights, and spot the storm before the users do."],
+    ["IV", "To train GenAI crews, agentic RAG on LangGraph, that read documents, audio and video."]
+  ]],
+  ["The Captain pledges", [
+    ["V", "Hard problems worth solving, and the helm of the platform to steer them."],
+    ["VI", "A crew that ships, and a fair share of the treasure."]
+  ]]
 ];
 const INK = "#2A1A0A";
 
@@ -83,6 +89,10 @@ export default function Hire() {
     setTimeout(() => setNote(copied ? `Welcome aboard! My email is on your clipboard: ${EMAIL}` : `Welcome aboard! Reach me at ${EMAIL}`), reduceMotion ? 0 : 700);
   };
 
+  // once sealed, roll the paper down so the welcome note and the send buttons are in view
+  const innerRef = useRef(null);
+  useEffect(() => { if (note && innerRef.current) innerRef.current.scrollTo({ top: innerRef.current.scrollHeight, behavior: reduceMotion ? "auto" : "smooth" }); }, [note]);
+
   if (!open) return null;
   const name = ship.trim() || "your ship";
   const mail = `mailto:${EMAIL}?subject=${encodeURIComponent(`Articles signed: ${ship.trim() || "our ship"} wants Subham aboard`)}&body=${encodeURIComponent(`Ahoy Subham,\n\nThe articles are signed and sealed. ${ship.trim() || "We"} would like you aboard as our DevOps / Platform Engineer.\n\nWhen can we talk?\n`)}`;
@@ -90,7 +100,7 @@ export default function Hire() {
     <div className="hr-back" onClick={e => e.target === e.currentTarget && close()}>
       <div className={"hr-shaker" + (shake ? " shake" : "")}><div className={"hr-scroll" + (sealed ? " sealed" : "")} role="dialog" aria-modal="true" aria-label="Articles of Agreement: hire Subham" ref={boxRef}>
         <span className="hr-rod" aria-hidden="true" />
-        <div className="hr-paper"><div className="hr-inner">
+        <div className="hr-paper"><div className="hr-inner" ref={innerRef}>
           <button className="hr-x" type="button" onClick={close} aria-label="Close">×</button>
           <p className="hr-kicker">⚓ Articles of Agreement ⚓</p>
           <h2 className="hr-title">Wanted aboard: <b>Subham Sahu</b></h2>
@@ -99,9 +109,14 @@ export default function Hire() {
             <input className="hr-ship" value={ship} onChange={e => setShip(e.target.value)} placeholder="your company" aria-label="Your company (the ship)" maxLength={40} disabled={sealed} size={Math.max(12, ship.length + 1)} />
             {" "}and its new DevOps &amp; Platform Engineer, these articles are agreed:
           </p>
-          <ol className="hr-arts">
-            {ARTICLES.map(([n, t], i) => <li key={n} style={{ "--i": i }}><b>{n}.</b> {t}</li>)}
-          </ol>
+          {ARTICLES.map(([who, list], g) => (
+            <div className="hr-group" key={who}>
+              <p className="hr-who" style={{ "--i": g ? 4 : 0 }}>{who}</p>
+              <ol className="hr-arts">
+                {list.map(([n, t], j) => <li key={n} style={{ "--i": g * 5 + j + 1 }}><b>{n}.</b> {t}</li>)}
+              </ol>
+            </div>
+          ))}
           <div className="hr-sigs">
             <div className="hr-sig">
               <span className="hr-hand hr-mine" aria-hidden="true">Subham Sahu</span>
