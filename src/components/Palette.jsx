@@ -15,18 +15,18 @@ export default function Palette() {
     { t: "Release the chaos monkey", h: "Break the page, watch it heal", f: () => bus.emit("chaos") },
     { t: "Ship me a message", h: "Contact", f: () => { scrollToId("contact"); focusLater("shipText", 550); } }
   ], [clock.playDay]);
-  // typewriter: on open, every command is typed out letter by letter (staggered), with key clicks and a bell at the end
-  const [tick, setTick] = useState(1e9);
-  const STAGGER = 3, TOTAL = Math.max(...COMMANDS.map((c, i) => i * STAGGER + c.t.length)) + 2;
+  // hoist: on open a rope drops down the list and each command is run up it like a signal flag
+  // (rope creaks as each one lands), then the ship's bell rings twice
+  const [hoist, setHoist] = useState(false);
   useEffect(() => {
-    if (!open || reduceMotion) { setTick(1e9); return; }
-    setTick(0);
-    let t = 0; const id = setInterval(() => {
-      t += 1; setTick(t);
-      if (t % 4 === 0) blip(2000 + Math.random() * 600, .008, .015);
-      if (t >= TOTAL) { clearInterval(id); blip(2093, .035, .6); setTimeout(() => blip(2637, .02, .5), 40); }
-    }, 13);
-    return () => clearInterval(id);
+    if (!open || reduceMotion) { setHoist(false); return; }
+    setHoist(true);
+    const ts = COMMANDS.map((_, i) => setTimeout(() => { blip(330 + i * 45, .018, .09); setTimeout(() => blip(250 + i * 45, .012, .07), 45); }, 380 + i * 110));
+    const bell = 380 + COMMANDS.length * 110 + 220;
+    ts.push(setTimeout(() => { blip(988, .035, .9); setTimeout(() => blip(1480, .012, .7), 8); }, bell));
+    ts.push(setTimeout(() => { blip(988, .03, 1.1); setTimeout(() => blip(1480, .01, .8), 8); }, bell + 260));
+    ts.push(setTimeout(() => setHoist(false), bell + 400));
+    return () => ts.forEach(clearTimeout);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   const shown = COMMANDS.filter(c => (c.t + " " + c.h).toLowerCase().includes(q.toLowerCase().trim()));
 
@@ -42,8 +42,8 @@ export default function Palette() {
   if (!open) return null;
   return (
     <div className="modal-back palette-back" onClick={e => e.target === e.currentTarget && close()}>
-      <div className="palette" role="dialog" aria-modal="true" aria-label="Command menu">
-        <input ref={inRef} value={q} onChange={e => { setQ(e.target.value); setSel(0); setTick(1e9); }} placeholder="Type a command or search" aria-label="Search commands"
+      <div className={"palette" + (hoist ? " hoist" : "")} role="dialog" aria-modal="true" aria-label="Command menu">
+        <input ref={inRef} value={q} onChange={e => { setQ(e.target.value); setSel(0); setHoist(false); }} placeholder="Type a command or search" aria-label="Search commands"
           onKeyDown={e => {
             if (e.key === "Escape") close();
             else if (e.key === "ArrowDown") { e.preventDefault(); setSel(s => (s + 1) % Math.max(1, shown.length)); }
@@ -51,15 +51,26 @@ export default function Palette() {
             else if (e.key === "Enter") { e.preventDefault(); run(sel); }
           }} />
         <ul role="listbox">
-          {shown.length ? shown.map((c, i) => {
-            const n = Math.max(0, tick - i * STAGGER), typing = n > 0 && n < c.t.length, done = n >= c.t.length;
-            return <li key={c.t} role="option" aria-selected={i === sel} aria-label={c.t + ", " + c.h} className={done ? "typed" : "typing"} onMouseEnter={() => setSel(i)} onClick={() => run(i)}>
-              <span aria-hidden="true">{done ? c.t : c.t.slice(0, n)}{typing && <i className="tw-caret" />}</span><small aria-hidden="true">{c.h}</small>
-            </li>;
-          })
+          {shown.length ? shown.map((c, i) => (
+            <li key={c.t} role="option" aria-selected={i === sel} aria-label={c.t + ", " + c.h} style={{ "--i": i }} onMouseEnter={() => setSel(i)} onClick={() => run(i)}>
+              <Flag k={COMMANDS.indexOf(c)} /><span aria-hidden="true">{c.t}</span><small aria-hidden="true">{c.h}</small>
+            </li>
+          ))
             : <li className="none">No command matches “{q}”.</li>}
         </ul>
       </div>
     </div>
   );
+}
+
+/* small maritime signal flags, one per command, tied to the rope by a brass ring */
+const FLAGS = [
+  <><rect width="9" height="12" fill="#F2C230" /><rect x="9" width="9" height="12" fill="#1F4FA8" /></>,
+  <><rect width="18" height="12" fill="#C2412D" /><path d="M0 4.5h18v3H0zM7.5 0h3v12h-3z" fill="#FFF8EA" /></>,
+  <><rect width="18" height="12" fill="#1F4FA8" /><path d="M0 0h6v4H0zM12 0h6v4h-6zM6 4h6v4H6zM0 8h6v4H0zM12 8h6v4h-6z" fill="#FFF8EA" /></>,
+  <><path d="M0 0h18L0 12z" fill="#F2C230" /><path d="M18 0v12H0z" fill="#C2412D" /></>,
+  <><rect width="18" height="12" fill="#1F4FA8" /><rect x="6" y="4" width="6" height="4" fill="#FFF8EA" /></>
+];
+function Flag({ k }) {
+  return <svg className="pal-flag" viewBox="-4 -1 23 14" aria-hidden="true"><circle className="pf-ring" cx="-2" cy="1" r="1.6" /><g className="pf-cloth">{FLAGS[k % FLAGS.length]}</g></svg>;
 }
