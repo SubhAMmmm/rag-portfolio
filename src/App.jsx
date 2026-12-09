@@ -72,7 +72,7 @@ function Effects() {
         if (ch.classList.contains("section-head")) els.push(...ch.children); else els.push(ch);
       });
     });
-    document.querySelectorAll("main > .frieze, footer .wrap > *").forEach(el => els.push(el));
+    document.querySelectorAll("main > .frieze").forEach(el => els.push(el));   // not the footer: at the page bottom it never reaches the reveal line
     const pending = els.filter(el => el.getBoundingClientRect().top > innerHeight * .92);   // don't hide what's already visible
     const done = el => { el.classList.remove("rv", "in"); el.style.removeProperty("--rv-d"); };
     pending.forEach(el => el.classList.add("rv"));
