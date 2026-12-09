@@ -5,9 +5,27 @@ import { blip } from "../lib/sound.js";
 
 // [section id, label, class, short label for the phone dock]
 const LINKS = [["work", "Work"], ["prod", "Lab"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
-// phone helm menu: the five sections fan out from the wheel like spoke ends. Placed by hand (x, y from the wheel's
-// centre): the wheel sits left of centre, so the arc leans right, and no two pills overlap even on a 320px screen.
-const FAN = [[-60, 54], [-30, 104], [52, 120], [112, 92], [150, 46]];
+// phone helm menu: the sections rise from the wheel as a stack of signal flags in the site's own colours, each square
+// centred on the wheel with its name beside it (x of the flag's left edge, y of its centre, from the wheel's centre;
+// y is flipped upward in the dock). Page order from the top.
+const FLAG = 34, FLAG_GAP = 44;
+const FAN = LINKS.map((_, i) => [-FLAG / 2, 52 + (LINKS.length - 1 - i) * FLAG_GAP]);
+const NAVY = "#1A2042", GOLD = "#E8B44A", SEA = "#0D756E", RED = "#C2412D", CREAM = "#FFF8EA";
+/** each flag's field: a code-flag style pattern in the site palette */
+const FLAG_FIELD = {
+  work: <><rect width="34" height="34" fill={NAVY} /><rect x="4.5" y="4.5" width="25" height="25" fill="none" stroke={GOLD} strokeWidth="3" /></>,
+  prod: <><rect width="34" height="34" fill={CREAM} /><path d="M0 0h34L0 34z" fill={RED} /></>,
+  ask: <><rect width="34" height="34" fill={CREAM} /><rect width="17" height="34" fill={SEA} /></>,
+  skills: <><rect width="34" height="34" fill={GOLD} /><path d="M14 0h6v34h-6zM0 14h34v6H0z" fill={NAVY} /></>,
+  contact: <><rect width="34" height="34" fill={NAVY} /><rect y="7" width="34" height="20" fill={CREAM} /><rect y="13.5" width="34" height="7" fill={RED} /></>,
+};
+const SEC_ICON = {
+  work: <><rect x="3" y="7" width="18" height="13" rx="2" /><path d="M9 7V5h6v2M3 12h18" /></>,
+  prod: <path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 15h9" />,
+  ask: <path d="M4 5h16v11H9l-5 4z" />,
+  skills: <path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z" />,
+  contact: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></>,
+};
 /** Divider logo: a tall condensed SUBHAM, a thin gold bar, then a small mono "dev". "UBHAM" is revealed by a
     scramble-decode (each letter flickers through random characters, then locks in, left to right) on load and on hover;
     in the floating pill it folds away so the logo becomes "S | dev". */
@@ -200,12 +218,13 @@ export default function Nav() {
               <span className="nd-label" key={cur ? cur[0] : "none"}>{cur ? cur[3] || cur[1] : "Sail"}</span>
             </button>
             <div className="helm-fan" role="menu">
-              <svg className="helm-spokes" aria-hidden="true" width="1" height="1">
-                {FAN.map(([x, y], i) => { const t = Math.max(.3, 36 / y); return <line key={i} x1={x * t} y1={y * t} x2={x * .76} y2={y * .76} style={{ "--n": i }} />; })}
-              </svg>
               {LINKS.map(([id, label], i) => (
                 <a key={id} role="menuitem" href={"#" + id} className={active === id ? "on" : undefined} aria-current={active === id ? "location" : undefined}
-                  style={{ "--x": FAN[i][0] + "px", "--y": FAN[i][1] + "px", "--n": i }} onClick={() => setOpen(false)}>{label}</a>
+                  style={{ "--x": FAN[i][0] + "px", "--y": FAN[i][1] + "px", "--n": LINKS.length - 1 - i }} onClick={() => setOpen(false)}>
+                  <svg className="hf-flag" viewBox="0 0 34 34" aria-hidden="true">{FLAG_FIELD[id]}<circle cx="17" cy="17" r="8.5" fill={CREAM} stroke={NAVY} strokeWidth="1.4" />
+                    <g transform="translate(11 11) scale(.5)" fill="none" stroke={NAVY} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">{SEC_ICON[id]}</g>
+                    <rect x=".75" y=".75" width="32.5" height="32.5" rx="2.5" fill="none" stroke={NAVY} strokeWidth="1.5" /></svg>
+                  <span className="hf-name">{label}</span></a>
               ))}
             </div>
           </div>
