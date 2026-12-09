@@ -1543,7 +1543,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 
 
 
-/* ---- resume download: full-screen printing show ---- */
+/* ---- resume download: the Kraken delivers it ---- */
 .ps-wrap{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(8,10,28,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:ps-in .3s ease both;cursor:pointer}
 .ps-wrap.ps-out{animation:ps-fadeout .38s ease forwards}
 @keyframes ps-in{from{opacity:0}}
@@ -1551,43 +1551,66 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .ps-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .ps-stage{position:relative;width:360px;height:540px;animation:ps-rise .5s cubic-bezier(.3,1.4,.5,1) both}
 @keyframes ps-rise{from{transform:translateY(70px) scale(.9);opacity:0}}
-/* the page feeds out of the slot; only the part above the slot is visible */
-.ps-feed{position:absolute;left:50px;right:50px;bottom:128px;height:350px;clip-path:inset(-200vh -100vw 0 -100vw)}
-.ps-page{position:absolute;inset:0;padding:22px 22px 18px;border-radius:4px;background:#FFFEFA;box-shadow:0 10px 30px -8px rgba(0,0,0,.45);transform:translateY(100%);animation:ps-print 1.9s steps(14,end) .25s forwards;color:#1A2042;overflow:hidden}
-@keyframes ps-print{to{transform:translateY(0)}}
-.ps-head{padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid #1A2042}
-.ps-head b{display:block;font:800 1.45rem var(--display);letter-spacing:-.01em}
-.ps-head i{display:block;font:600 .7rem var(--mono);font-style:normal;color:#8E5C04;margin-top:2px}
-.ps-sec{margin-bottom:12px}
-.ps-sec em{display:block;font:700 .62rem var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#0B6A63;margin-bottom:6px}
-.ps-sec span{display:block;height:6px;margin-bottom:6px;border-radius:3px;background:#D6DAE8}
-.ps-stamp{position:absolute;right:16px;bottom:14px;padding:.2rem .5rem;border:2px solid #16A34A;border-radius:6px;font:800 .7rem var(--mono);color:#16A34A;transform:rotate(-12deg) scale(2);opacity:0}
-.ps-fly .ps-stamp{animation:ps-stamp .35s cubic-bezier(.3,1.6,.5,1) forwards}
-@keyframes ps-stamp{to{opacity:1;transform:rotate(-12deg) scale(1)}}
-/* after printing: the page lifts off and floats away */
-.ps-fly .ps-page{transform:translateY(0);animation:ps-lift .85s cubic-bezier(.5,0,.4,1) .15s forwards}
-@keyframes ps-lift{0%{transform:translateY(0)}35%{transform:translateY(-40px) rotate(-3deg)}100%{transform:translateY(-520px) rotate(8deg) scale(.6);opacity:0}}
-/* printer */
-.ps-printer{position:absolute;left:0;right:0;bottom:0;height:150px}
-.ps-print .ps-printer{animation:ps-buzz .09s linear .25s 21}
-@keyframes ps-buzz{50%{transform:translate(1px,-1px)}}
-.ps-top{position:absolute;left:30px;right:30px;top:8px;height:26px;border-radius:14px 14px 4px 4px;background:linear-gradient(#3A4473,#2A325A)}
-.ps-slot{position:absolute;left:24px;right:24px;top:9px;height:8px;border-radius:4px;background:#0B0F22;box-shadow:inset 0 2px 3px rgba(0,0,0,.6)}
-.ps-body{position:absolute;left:0;right:0;top:28px;height:96px;border-radius:18px;background:linear-gradient(#4B5690,#2B3360);box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 24px 40px -18px rgba(0,0,0,.7)}
-.ps-led{position:absolute;right:28px;top:22px;width:10px;height:10px;border-radius:50%;background:#F59E0B;box-shadow:0 0 10px #F59E0B;animation:ps-blink .25s steps(2) infinite}
-.ps-led2{right:46px;background:#22C55E;box-shadow:0 0 10px #22C55E;animation:none}
-.ps-fly .ps-led{background:#22C55E;box-shadow:0 0 10px #22C55E;animation:none}
-@keyframes ps-blink{50%{opacity:.25}}
-.ps-screen{position:absolute;left:26px;top:18px;padding:.25rem .5rem;border-radius:6px;background:#062016;color:#7CFFBF;font:700 .62rem var(--mono);font-style:normal;letter-spacing:.1em;text-shadow:0 0 6px rgba(124,255,191,.7)}
-.ps-fly .ps-screen{font-size:0}
-.ps-fly .ps-screen::after{content:"DONE ✓";font-size:.62rem}
-.ps-btn{position:absolute;left:26px;bottom:20px;width:34px;height:8px;border-radius:4px;background:#8F9AC8}
-.ps-btn+.ps-btn{left:68px}
-.ps-tray{position:absolute;left:44px;right:44px;bottom:6px;height:22px;border-radius:0 0 12px 12px;background:linear-gradient(#232A4D,#1A2040)}
-.ps-done{position:absolute;z-index:3;left:50%;top:40%;display:flex;align-items:center;gap:.5rem;padding:.6rem 1.1rem;border-radius:999px;background:#fff;color:#14532D;font-weight:800;font-size:1rem;white-space:nowrap;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);transform:translate(-50%,-50%) scale(.4);opacity:0}
-.ps-done span{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#16A34A;color:#fff;font-size:.85rem}
-.ps-fly .ps-done{animation:ps-done .5s cubic-bezier(.3,1.6,.5,1) .7s forwards}
-@keyframes ps-done{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+/* the Kraken: porthole, bubbles, a tentacle bursts out with the scroll, it unrolls, the Kraken's eye winks */
+.kr-stage>*{position:absolute}
+.kr-window{left:30px;top:150px;width:300px;height:300px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 70% 18%,#2B3A78,#0E1436 60%,#080B22);isolation:isolate}
+.kr-window>*{position:absolute}
+.kr-moon{left:196px;top:30px;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 40% 38%,#FFF8DC,#F1DFA4 60%,#CDB676);box-shadow:0 0 24px 6px rgba(255,240,190,.35)}
+.kr-star{width:3px;height:3px;border-radius:50%;background:#fff;animation:kr-tw 1.6s ease-in-out calc(var(--i) * .25s) infinite alternate}
+@keyframes kr-tw{to{opacity:.3}}
+.kr-sea{left:-20px;width:380px;height:220px;background:#1D4F7A;
+  --wave:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 16'%3E%3Cpath d='M0 9 Q20 1 40 9 T80 9 V16 H0Z'/%3E%3C/svg%3E");
+  -webkit-mask:var(--wave) 0 0/80px 16px repeat-x,linear-gradient(#000,#000) 0 15px/100% 100% no-repeat;mask:var(--wave) 0 0/80px 16px repeat-x,linear-gradient(#000,#000) 0 15px/100% 100% no-repeat;animation:kr-waves 2.6s linear infinite}
+.kr-sea-back{top:178px;background:linear-gradient(#2C6C9A,#123150 120px)}
+.kr-sea-front{top:196px;background:linear-gradient(#17456E,#0A1E36 100px);animation-direction:reverse;animation-duration:2s}
+@keyframes kr-waves{to{-webkit-mask-position:-80px 0,0 15px;mask-position:-80px 0,0 15px}}
+/* the eye surfaces at 2.2s and winks */
+.kr-eye{left:22px;top:150px;width:120px;height:70px;transform:translateY(70px);animation:kr-surface .6s cubic-bezier(.3,1.3,.5,1) 1.75s forwards}
+.kr-eye svg{display:block}
+@keyframes kr-surface{to{transform:translateY(0)}}
+.kr-lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(1);animation:kr-open .25s ease-out 2s forwards,kr-wink .32s ease-in-out 2.35s}
+@keyframes kr-open{to{transform:scaleY(.05)}}
+@keyframes kr-wink{0%,100%{transform:scaleY(.05)}50%{transform:scaleY(1.3)}}
+.kr-bubble{top:200px;width:9px;height:9px;border-radius:50%;border:2px solid rgba(220,240,255,.85);opacity:0;animation:kr-bub .5s ease-out calc(.12s + var(--i) * .08s) forwards}
+@keyframes kr-bub{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(-34px) scale(1.2)}}
+.kr-glass{inset:0;border-radius:50%;background:linear-gradient(135deg,rgba(255,255,255,.16),transparent 38%),radial-gradient(circle at 50% 50%,transparent 60%,rgba(0,0,0,.35));pointer-events:none}
+/* the brass ring with its bolts */
+.kr-ring{left:30px;top:150px;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,transparent 126px,#1B1A22 126px 129.5px,#F6D47A 129.5px 132px,#C9952E 132px 143px,#8E6210 143px 146.5px,#1B1A22 146.5px 150px,transparent 150px);
+  filter:drop-shadow(0 20px 30px rgba(0,0,0,.55))}
+.kr-ring i{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF1C0,#B88A22 70%);box-shadow:0 0 0 1.5px #1B1A22}
+/* the tentacle and its scroll: everything below the waterline is clipped away */
+.kr-clip{left:0;top:-40px;width:360px;height:390px;overflow:hidden}
+.kr-rise{position:absolute;inset:0;transform:translateY(340px);animation:kr-rise .5s cubic-bezier(.2,1.25,.4,1) .55s forwards}
+@keyframes kr-rise{to{transform:translateY(0)}}
+.kr-sway{position:absolute;inset:0;transform-origin:216px 390px;animation:kr-sway 2.2s ease-in-out 1.05s infinite alternate}
+@keyframes kr-sway{from{transform:rotate(0)}to{transform:rotate(-2.5deg)}}
+.kr-tentacle{position:absolute;left:0;top:0;overflow:visible;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+.kr-scroll{position:absolute;left:60px;top:68px;width:240px;height:252px}
+.kr-front{clip-path:polygon(181px 0,360px 0,360px 120px,181px 120px);filter:none}
+.kr-sheet{position:absolute;left:12px;right:12px;top:11px;bottom:11px;padding:20px 18px 14px;overflow:hidden;color:#2A1A10;background:radial-gradient(ellipse at 50% 40%,#FFF6DC,#EDD7A6 78%,#D9BA7C);clip-path:inset(0 0 100% 0);animation:kr-unroll .5s cubic-bezier(.3,.6,.4,1) 1.1s forwards}
+@keyframes kr-unroll{to{clip-path:inset(0 0 0 0)}}
+.kr-rod{position:absolute;left:0;right:0;height:22px;border:2.5px solid #1B1A22;border-radius:11px;background:linear-gradient(#FBEFCF,#DCBD80 55%,#A9844A);box-sizing:border-box}
+.kr-rod-top{top:0}
+.kr-rod-bot{top:230px;transform:translateY(-230px);animation:kr-rod .5s cubic-bezier(.3,.6,.4,1) 1.1s forwards}
+@keyframes kr-rod{to{transform:translateY(0)}}
+.kr-ribbon{position:absolute;left:62px;top:-3px;width:14px;height:28px;border-radius:2px;background:#C2412D;box-shadow:0 0 0 2px #1B1A22;animation:kr-snap .15s 1.05s forwards}
+@keyframes kr-snap{to{opacity:0;transform:translateY(-14px) rotate(30deg)}}
+.kr-head{padding-bottom:8px;margin-bottom:11px;border-bottom:2px solid #2A1A10}
+.kr-head b{display:block;font:800 1.3rem var(--display);letter-spacing:-.01em}
+.kr-head i{display:block;font:600 .6rem var(--mono);font-style:normal;color:#8E5C04;margin-top:2px}
+.kr-sec{margin-bottom:10px}
+.kr-sec em{display:block;font:700 .58rem var(--mono);font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#7A2E1C;margin-bottom:5px}
+.kr-sec span{display:block;height:5px;margin-bottom:5px;border-radius:3px;background:rgba(42,26,16,.22)}
+/* foam where the tentacle leaves the water, and the burst of spray */
+.kr-foam{left:172px;top:340px;width:84px;height:16px;border-radius:50%;background:radial-gradient(ellipse,rgba(235,248,255,.95) 30%,rgba(235,248,255,0) 72%);opacity:0;animation:kr-show .2s .55s forwards}
+@keyframes kr-show{to{opacity:1}}
+.kr-splash{left:212px;top:344px}
+.kr-splash i{position:absolute;left:-4px;top:-4px;width:9px;height:9px;border-radius:50%;background:#EAF6FF;opacity:0;animation:kr-drop .8s cubic-bezier(.2,.7,.4,1) .55s forwards}
+@keyframes kr-drop{0%{opacity:1;transform:scale(.4)}55%{opacity:1;transform:translate(var(--x),var(--y)) scale(1)}100%{opacity:0;transform:translate(calc(var(--x) * 1.4),calc(var(--y) + 80px)) scale(.6)}}
+.kr-done{left:50%;top:494px;display:flex;align-items:center;gap:.5rem;padding:.5rem .95rem;border:2.5px solid #1B1A22;border-radius:999px;background:#FFF8EA;color:#2A1A10;font-weight:800;font-size:.86rem;white-space:nowrap;box-shadow:0 5px 0 #1B1A22,0 18px 40px -12px rgba(0,0,0,.55);transform:translate(-50%,-50%) scale(.4);opacity:0;animation:kr-done .5s cubic-bezier(.3,1.6,.5,1) 2.6s forwards}
+.kr-done span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#16A34A;color:#fff;font-size:.8rem}
+@keyframes kr-done{to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .ps-skip{position:absolute;bottom:28px;left:0;right:0;margin:0;text-align:center;font:600 .75rem var(--mono);color:rgba(255,255,255,.6)}
 @media (max-width:640px){.ps-stage{transform:scale(.82);animation:none}}
 
