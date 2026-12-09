@@ -24,6 +24,20 @@ const ICON = {
   mail: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="m4 7 8 6 8-6" /></svg>,
   link: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" /></svg>
 };
+/** The resume bot: a sticker-style robot head (antenna bulb, visor, glowing eyes) with an AI sparkle. */
+const Bot = ({ className = "" }) => (
+  <svg className={"bot " + className} viewBox="0 0 32 32" aria-hidden="true">
+    <path d="M16 4.5v3.5" stroke="#22201D" strokeWidth="2" strokeLinecap="round" />
+    <circle className="bot-bulb" cx="16" cy="3.6" r="2.3" fill="#FFD54A" stroke="#22201D" strokeWidth="1.5" />
+    <rect x="2.6" y="14" width="3.4" height="7.5" rx="1.4" fill="#22201D" />
+    <rect x="26" y="14" width="3.4" height="7.5" rx="1.4" fill="#22201D" />
+    <rect x="5.5" y="8.5" width="21" height="19" rx="5.5" fill="#fff" stroke="#22201D" strokeWidth="2" />
+    <rect x="8.8" y="12.6" width="14.4" height="8.4" rx="3.6" fill="#22201D" />
+    <g className="bot-eyes"><rect className="bot-eye" x="11.4" y="14.9" width="3" height="3.8" rx="1.5" fill="#5BE49B" /><rect className="bot-eye" x="17.6" y="14.9" width="3" height="3.8" rx="1.5" fill="#5BE49B" /></g>
+    <path d="M13.6 24h4.8" stroke="#22201D" strokeWidth="1.6" strokeLinecap="round" />
+    <path className="bot-spark" d="M27.2 1.6l.9 2.2 2.2.9-2.2.9-.9 2.2-.9-2.2-2.2-.9 2.2-.9z" fill="#FFD54A" stroke="#22201D" strokeWidth=".9" strokeLinejoin="round" />
+  </svg>
+);
 const ARROW = <svg className="lc-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>;
 function LinkChip({ url, email }) {
   if (email) return <a className="lchip lc-mail" href={`mailto:${email}`} title={`Email ${email}`}>{ICON.mail}<span>{email}</span></a>;
@@ -287,7 +301,7 @@ export default function AskResume() {
           <p>A real retrieval-augmented generation pipeline. Your question passes an input guardrail, BM25 retrieval picks the most relevant passages of my resume, and a language model answers only from those passages, with citations you can click. It remembers the conversation, so follow-up questions work.</p>
         </div>
         <div className="console">
-          <div className="console-bar"><b>resume-rag</b><span className={"engine engine-" + engine}><i aria-hidden="true" />{engineLabel}</span><span className="console-count">{resume.chunks.length} passages indexed</span></div>
+          <div className="console-bar"><b className="cb-name"><Bot className="bot-bar" />resume-rag</b><span className={"engine engine-" + engine}><i aria-hidden="true" />{engineLabel}</span><span className="console-count">{resume.chunks.length} passages indexed</span></div>
 
           <RagPipeline trace={trace} />
 
@@ -304,7 +318,7 @@ export default function AskResume() {
                   <span className="avatar avatar-you" aria-hidden="true">You</span>
                 </div>
                 <div className="msg msg-a">
-                  <span className={"avatar avatar-bot" + (busy && i === turns.length - 1 ? " live" : "")} aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 3v3" /><circle cx="12" cy="2.6" r=".9" fill="currentColor" stroke="none" /><rect x="4.5" y="6.5" width="15" height="12" rx="4" /><path d="M2.5 11.5v3M21.5 11.5v3" /><circle className="bot-eye" cx="9.3" cy="12" r="1.3" fill="currentColor" stroke="none" /><circle className="bot-eye" cx="14.7" cy="12" r="1.3" fill="currentColor" stroke="none" /><path d="M9.8 15.4c1.3.8 3.1.8 4.4 0" /></svg></span>
+                  <span className={"avatar avatar-bot" + (busy && i === turns.length - 1 ? " live" : "")} aria-hidden="true"><Bot /></span>
                   <div className={"bubble-a" + (busy && i === turns.length - 1 ? " streaming" : "") + (t.blocked ? " blocked" : "") + (t.error ? " errored" : "")}>
                     {t.status && !t.a && <div className="thinking">
                       <p className="status"><span className="dots" aria-hidden="true"><i /><i /><i /></span>{t.status}</p>
