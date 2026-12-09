@@ -2406,6 +2406,17 @@ html.preload *,html.preload *::before,html.preload *::after{transition:none!impo
   .nav.island{height:var(--navh)}
   .nav.island .wrap{animation:dock-up .6s cubic-bezier(.3,1.35,.5,1) both}
 }
+/* phone, back to the hero: the dock slides down out of view, then the full bar drops in already in its final shape
+   (no half-second morph from pill to bar, which read as buffering/flicker) */
+@media (max-width:640px){
+  .nav .wrap{transition:none}
+  .nav.island.undock .wrap{animation:dock-down .18s cubic-bezier(.5,0,.75,0) forwards}
+  .nav.back .wrap{animation:bar-in .38s cubic-bezier(.2,.9,.3,1) both}
+  .nav.back .wrap *,.nav.back .mk-rest,.nav.back .mk-div{transition:none!important}
+}
+@keyframes dock-down{to{transform:translateY(calc(100% + 40px));opacity:0}}
+@keyframes bar-in{from{transform:translateY(-70%);opacity:0}}
+@media (prefers-reduced-motion:reduce){.nav.undock .wrap,.nav.back .wrap{animation:none!important}}
 @media (max-width:700px){.bx-i *{animation:none!important}}
 main>.hero .sky{-webkit-mask-image:none;mask-image:none}
 /* divider logo: SUBHAM | dev */

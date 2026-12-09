@@ -58,6 +58,9 @@ const STEPS = [["top", "plan"], ["work", "build"], ["prod", "test"], ["ask", "re
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [island, setIsland] = useState(false);
+  // phone: leaving the dock is two clean steps (dock slides away, then the full bar drops in) instead of one morph
+  const [undock, setUndock] = useState(false), [back, setBack] = useState(false);
+  const isl = useRef(false), dockT = useRef([]);
   const [pct, setPct] = useState(0);
   const [stage, setStage] = useState("plan");
   const [active, setActive] = useState("");
@@ -72,7 +75,22 @@ export default function Nav() {
   useEffect(() => {
     const on = () => {
       setScrolled(scrollY > 8);
-      setIsland(v => v ? scrollY > 100 : scrollY > 140); // a little hysteresis so it never flickers at the threshold
+      // a little hysteresis so it never flickers at the threshold; on phones the dock leaves earlier, so the full bar
+      // is already back in place by the time a scroll up reaches the top
+      const phone = matchMedia("(max-width:640px)").matches;
+      const want = isl.current ? scrollY > (phone ? 190 : 100) : scrollY > (phone ? 230 : 140);
+      if (want !== isl.current) {
+        isl.current = want;
+        dockT.current.forEach(clearTimeout); dockT.current = [];
+        setBack(false);
+        if (!want && !reduceMotion && phone) {
+          setUndock(true);
+          dockT.current = [
+            setTimeout(() => { setUndock(false); setIsland(false); setBack(true); }, 180),
+            setTimeout(() => setBack(false), 620)
+          ];
+        } else { setUndock(false); setIsland(want); }
+      }
       const max = document.documentElement.scrollHeight - innerHeight;
       setPct(max > 0 ? Math.min(100, Math.round(scrollY / max * 100)) : 100);
       let st = "plan"; for (const [id, s] of STEPS) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * .5) st = s; }
@@ -85,7 +103,7 @@ export default function Nav() {
     let raf = 0;
     const tick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; on(); }); };
     on(); addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick);
-    return () => { cancelAnimationFrame(raf); removeEventListener("scroll", tick); removeEventListener("resize", tick); };
+    return () => { cancelAnimationFrame(raf); dockT.current.forEach(clearTimeout); removeEventListener("scroll", tick); removeEventListener("resize", tick); };
   }, []);
 
   useEffect(() => {
@@ -140,7 +158,7 @@ export default function Nav() {
 
   return (
     <>
-      <header className={"nav" + (scrolled ? " scrolled" : "") + (island ? " island" : "")} data-component="Nav">
+      <header className={"nav" + (scrolled ? " scrolled" : "") + (island ? " island" : "") + (undock ? " undock" : "") + (back ? " back" : "")} data-component="Nav">
         <div className="wrap">
           <Mark />
           <ul ref={ulRef} onMouseLeave={() => { setHover(""); setMx(0); }}
