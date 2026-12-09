@@ -1520,32 +1520,29 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 
 /* mechanical keys */
 /* light theme: a cream vintage-typewriter plate; dark theme: a dark plate (variables below) */
-.kbd-btn.mech{--mk-p1:#A86E3A;--mk-p2:#7E4C24;--mk-bd:#5C3517;--mk-tx:#FBE7C2;--mk-tx-h:#FFE29A;--mk-bd-h:#E0A82E;--mk-glow:rgba(224,168,46,.35);--mk-k1:#FBE3A0;--mk-k2:#D8A444;--mk-kbd:#8C6418;--mk-kink:#3B2A06;--mk-ks:#7A5512;--mk-hit1:#FFF3C4;--mk-hit2:#F2B544;--mk-hit-tx:#3B2A06;--mk-sp1:#FFD66B;--mk-sp2:#FFFFFF}
-:root[data-theme="dark"] .kbd-btn.mech{--mk-p1:#6B4423;--mk-p2:#462A14;--mk-bd:#2E1B0B;--mk-tx:#F3DDB4;--mk-tx-h:#FFD978;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#F6D98A;--mk-k2:#C9922E;--mk-kbd:#7A5512;--mk-kink:#2A1A00;--mk-ks:#5E400C;--mk-hit1:#FFF3C4;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#FFD978;--mk-sp2:#FFFFFF}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kbd-btn.mech{--mk-p1:#6B4423;--mk-p2:#462A14;--mk-bd:#2E1B0B;--mk-tx:#F3DDB4;--mk-tx-h:#FFD978;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#F6D98A;--mk-k2:#C9922E;--mk-kbd:#7A5512;--mk-kink:#2A1A00;--mk-ks:#5E400C;--mk-hit1:#FFF3C4;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#FFD978;--mk-sp2:#FFFFFF}}
-.kbd-btn.mech{position:relative;isolation:isolate;overflow:visible;background:repeating-linear-gradient(176deg,rgba(255,255,255,0) 0 5px,rgba(60,30,8,.16) 5px 6px,rgba(255,255,255,0) 6px 11px,rgba(255,230,180,.08) 11px 12px),linear-gradient(var(--mk-p1),var(--mk-p2));box-shadow:inset 0 1px 0 rgba(255,236,200,.28),inset 0 -2px 0 rgba(40,20,5,.3);text-shadow:0 1px 0 rgba(40,20,5,.45);border-color:var(--mk-bd);color:var(--mk-tx);padding:0 .5rem 0 .75rem;gap:.5rem;transition:color .2s,border-color .25s,box-shadow .25s}
+.kbd-btn.mech{--mk-bd:var(--ink);--mk-tx:var(--ink);--mk-tx-h:var(--ink);--mk-bd-h:var(--ink);--mk-glow:color-mix(in srgb,var(--gold) 35%,transparent);--mk-k1:var(--ink);--mk-k2:var(--ink);--mk-kbd:var(--ink);--mk-kink:var(--surface);--mk-ks:var(--gold);--mk-hit1:#FFF3C4;--mk-hit2:#F2B544;--mk-hit-tx:#3B2A06;--mk-sp1:#FFD66B;--mk-sp2:var(--gold)}
+/* spyglass: an ink-outlined brass telescope with a hard ink shadow; colors follow the theme through --ink/--surface */
+.kbd-btn.mech{position:relative;isolation:isolate;overflow:visible;background:var(--surface);box-shadow:0 2px 0 var(--ink);text-shadow:none;border-color:var(--mk-bd);color:var(--mk-tx);padding:0 .5rem 0 .65rem;gap:.5rem;transition:color .2s,border-color .25s,box-shadow .25s,transform .2s}
 .kbd-btn.mech>span{font:800 .64rem var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
 .kbd-btn.mech kbd{gap:4px}
 .kbd-btn.mech .keycap{min-width:22px;height:22px;padding:0 5px;border-radius:5px;font-size:.74rem;font-weight:800;color:var(--mk-kink);background:linear-gradient(var(--mk-k1),var(--mk-k2));border:1px solid var(--mk-kbd);box-shadow:0 3px 0 var(--mk-ks),0 4px 5px rgba(0,0,0,.25);transform:translateY(-2px)}
-.kbd-btn.mech:hover,.kbd-btn.mech:focus-visible{border-color:var(--mk-bd-h);box-shadow:inset 0 1px 0 rgba(255,236,200,.28),inset 0 -2px 0 rgba(40,20,5,.3),0 0 0 3px var(--mk-glow),0 6px 16px -8px var(--mk-glow)}
-.kbd-btn.mech .keycap{text-shadow:0 1px 0 rgba(255,248,220,.6)}
-/* a tiny mast of signal flags, like the ones the menu hoists: on hover they run up the mast and flutter */
-.mk-flags{flex:none;width:13px;height:18px;margin:0 -.15rem 0 -.2rem;overflow:visible}
-.mf-mast{stroke:#F3DDB4;stroke-width:1.4;stroke-linecap:round}.mf-knob{fill:#E8B84A}
-.mf-cord{stroke:#F3DDB4;stroke-width:.9}
-.mf-f1{fill:#DC2626;stroke:#5C1010;stroke-width:.6;stroke-linejoin:round}
-.mf-f2 rect{fill:#FDE68A;stroke:#5C3A08;stroke-width:.6}.mf-f2b{fill:#1D4ED8}
-.mf-f1,.mf-f2{transform-box:view-box;transform-origin:4px 0}
-.kbd-btn.mech:hover .mf-run,.kbd-btn.mech:focus-visible .mf-run{animation:mf-hoist .55s cubic-bezier(.25,1.4,.45,1)}
-@keyframes mf-hoist{from{transform:translateY(9px);opacity:.2}}
-.kbd-btn.mech:hover .mf-f1,.kbd-btn.mech:focus-visible .mf-f1{animation:mf-flut .8s ease-in-out .45s infinite}
-.kbd-btn.mech:hover .mf-f2,.kbd-btn.mech:focus-visible .mf-f2{animation:mf-flut .8s ease-in-out .6s infinite}
-@keyframes mf-flut{0%,100%{transform:none}50%{transform:skewY(-9deg) scaleX(.88)}}
-.nav.island .mk-flags{display:none}
-@media (max-width:900px){.mk-flags{display:none}}
+.kbd-btn.mech:hover,.kbd-btn.mech:focus-visible{border-color:var(--mk-bd-h);transform:translateY(-1px);box-shadow:0 3px 0 var(--ink),0 0 0 3px var(--mk-glow)}
+.kbd-btn.mech:active{transform:translateY(1px);box-shadow:0 1px 0 var(--ink)}
+.kbd-btn.mech .keycap{text-shadow:none}
+/* the spyglass: on hover its tubes slide out, and the lens catches a glint */
+.mk-spy{flex:none;width:27px;height:13px;margin:0 -.05rem 0 -.15rem;overflow:visible}
+.sp-body{fill:var(--ink)}.sp-lens{fill:var(--sea)}.sp-glint{fill:#fff;opacity:0}
+.sp-t2{fill:#A86E3A}.sp-t3{fill:#D8A444}.sp-t2,.sp-t3{stroke:var(--ink);stroke-width:1}
+.sp-t2,.sp-t3{transform:translateX(-5px);transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.kbd-btn.mech:hover .sp-t2,.kbd-btn.mech:focus-visible .sp-t2{transform:none}
+.kbd-btn.mech:hover .sp-t3,.kbd-btn.mech:focus-visible .sp-t3{transform:translateX(3px);transition-delay:.06s}
+.kbd-btn.mech:hover .sp-glint,.kbd-btn.mech:focus-visible .sp-glint{animation:sp-glint 1.6s ease-in-out .35s infinite}
+@keyframes sp-glint{0%,100%{opacity:0}20%{opacity:.95}45%{opacity:0}}
+.nav.island .mk-spy{display:none}
+@media (max-width:900px){.mk-spy{display:none}}
 .kbd-btn.mech:hover>span,.kbd-btn.mech:focus-visible>span{color:var(--mk-tx-h)}
 .kbd-btn.mech:active .keycap{animation:none;transform:translateY(1px);box-shadow:0 0 0 var(--mk-ks),0 1px 2px rgba(0,0,0,.3)}
-@media (prefers-reduced-motion:reduce){.kx-all,.kbd-btn.mech .keycap,.mf-run,.mf-f1,.mf-f2{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.kx-all,.kbd-btn.mech .keycap,.sp-glint,.sp-t2,.sp-t3{animation:none!important}}
 
 
 
