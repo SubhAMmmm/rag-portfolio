@@ -1492,54 +1492,60 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 /* phones: the terraform plan wraps instead of scrolling sideways */
 @media (max-width:640px){.tf-out{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:hidden;font-size:.72rem;line-height:1.6}}
 
-/* ---- navbar "tiny machines": printer (resume), mechanical keys (commands) ---- */
-/* printer */
-.rib.rib-printer{border:1px solid var(--line);overflow:visible}
-.rib-printer svg{width:26px;height:26px;overflow:visible}
-.rp-body{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
-.rp-slot{fill:var(--ink)}
-.rp-key{fill:var(--muted);opacity:.6}
-.rp-tray{fill:none;stroke:var(--ink);stroke-width:1.3}
-.rp-led{fill:#22C55E;animation:rp-led 2.4s ease-in-out infinite}
-@keyframes rp-led{50%{opacity:.25}}
-.rp-sheet{fill:#fff;stroke:var(--ink);stroke-width:1.1}
-.rp-line{stroke:#94A3B8;stroke-width:1.3;stroke-linecap:round;stroke-dasharray:9;stroke-dashoffset:9}
-.rp-tick{fill:none;stroke:#16A34A;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:12;stroke-dashoffset:12}
-.rp-paper{transform:translateY(5px);transition:transform .35s cubic-bezier(.3,1.4,.5,1),opacity .3s}
-.rib-printer:hover .rp-paper,.rib-printer:focus-visible .rp-paper{transform:translateY(1px);animation:rp-feed 1.6s ease-in-out infinite}
-.rib-printer:hover .rp-line,.rib-printer:focus-visible .rp-line{animation:rp-ink 1.6s ease-out infinite}
-.rib-printer:hover .rp-line.l2{animation-delay:.18s}.rib-printer:hover .rp-line.l3{animation-delay:.36s}
-@keyframes rp-feed{0%{transform:translateY(6px)}55%,100%{transform:translateY(0)}}
-@keyframes rp-ink{0%,15%{stroke-dashoffset:9}60%,100%{stroke-dashoffset:0}}
-.rib-printer:hover svg{animation:rp-buzz .14s linear infinite}
-@keyframes rp-buzz{50%{transform:translate(.4px,-.3px)}}
-.rib-printer:hover{color:var(--ink)}
-/* click: the page feeds out fast and lifts off; then a printed page with a tick */
-.rib-printer[data-state="loading"]{background:var(--surface);color:var(--ink)}
-.rib-printer[data-state="loading"] .rp-led{fill:#F59E0B;animation:rp-led .25s steps(2) infinite}
-.rib-printer[data-state="loading"] .rp-paper{animation:rp-out .9s cubic-bezier(.5,0,.6,1) forwards}
-.rib-printer[data-state="loading"] .rp-line{stroke-dashoffset:0}
-.rib-printer[data-state="loading"] svg{animation:rp-buzz .08s linear infinite}
-@keyframes rp-out{0%{transform:translateY(6px)}55%{transform:translateY(-3px);opacity:1}100%{transform:translateY(-16px) rotate(-8deg);opacity:0}}
-.rib-printer[data-state="done"]{background:var(--surface);color:var(--ink)}
-.rib-printer[data-state="done"] .rp-paper{transform:translateY(-1px);animation:rp-pop .4s cubic-bezier(.3,1.6,.5,1)}
-.rib-printer[data-state="done"] .rp-line{opacity:0}
-.rib-printer[data-state="done"] .rp-tick{stroke-dashoffset:0;transition:stroke-dashoffset .35s .15s}
-@keyframes rp-pop{from{transform:translateY(8px)}}
+/* ---- navbar "tiny machines": kraken (resume), mechanical keys (commands) ---- */
+/* kraken (resume): one bold tentacle wrapped round the resume scroll */
+.rib.rib-kraken{border:1px solid var(--line);overflow:visible}
+.rib-kraken svg{width:24px;height:24px;overflow:visible}
+.kx-sheet{fill:#F6E3B4;stroke:#8A6A3A;stroke-width:1.1}
+.kx-rod{fill:#D9B77A;stroke:#8A6A3A;stroke-width:1}
+.kx-line{fill:none;stroke:#A08A66;stroke-width:1.2;stroke-linecap:round;transition:opacity .2s}
+.kx-tick{fill:none;stroke:#16A34A;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:14;stroke-dashoffset:14}
+.kx-arm-o,.kx-arm{fill:none;stroke-linecap:round}
+.kx-arm-o{stroke:#1A2042;stroke-width:5.2}
+.kx-arm{stroke:#8B5CF6;stroke-width:3.4}
+.kx-cup{fill:#F5D0FE}
+.kx-all{transform-box:view-box;transform-origin:16px 28px}
+.rib-kraken:hover,.rib-kraken:focus-visible{color:var(--ink)}
+.rib-kraken:hover .kx-all,.rib-kraken:focus-visible .kx-all{animation:kx-sway 1.2s ease-in-out infinite}
+@keyframes kx-sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+/* click: the tentacle hauls the scroll up and away, then it drops back ticked */
+.rib-kraken[data-state="loading"]{background:var(--surface);color:var(--ink)}
+.rib-kraken[data-state="loading"] .kx-all{animation:kx-haul .9s cubic-bezier(.5,0,.6,1) forwards}
+@keyframes kx-haul{0%{transform:none}35%{transform:translateY(2px) rotate(-4deg)}100%{transform:translateY(-22px) rotate(6deg);opacity:0}}
+.rib-kraken[data-state="done"]{background:var(--surface);color:var(--ink)}
+.rib-kraken[data-state="done"] .kx-all{animation:kx-back .45s cubic-bezier(.3,1.5,.5,1)}
+@keyframes kx-back{from{transform:translateY(-10px);opacity:0}}
+.rib-kraken[data-state="done"] .kx-line{opacity:0}
+.rib-kraken[data-state="done"] .kx-tick{stroke-dashoffset:0;transition:stroke-dashoffset .35s .2s}
 
 /* mechanical keys */
 /* light theme: a cream vintage-typewriter plate; dark theme: a dark plate (variables below) */
-.kbd-btn.mech{--mk-p1:#FBF8F1;--mk-p2:#EDE6D6;--mk-bd:#D8CFBB;--mk-tx:#6B6250;--mk-tx-h:#1A2042;--mk-bd-h:#C9962E;--mk-glow:rgba(201,150,46,.28);--mk-k1:#FFFFFF;--mk-k2:#E9E3D3;--mk-kbd:#B9AE95;--mk-kink:#1A2042;--mk-ks:#A89C80;--mk-hit1:#FFE29A;--mk-hit2:#F2B544;--mk-hit-tx:#3B2A06;--mk-sp1:#E0A82E;--mk-sp2:#0D756E}
-:root[data-theme="dark"] .kbd-btn.mech{--mk-p1:#3A2C20;--mk-p2:#241B14;--mk-bd:#4D3B2A;--mk-tx:#D9C7A8;--mk-tx-h:#F8D98E;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#FAFBFE;--mk-k2:#D3D8E6;--mk-kbd:#98A1BE;--mk-kink:#1A2042;--mk-ks:#6F7896;--mk-hit1:#FFD978;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#F0BC52;--mk-sp2:#5FD3C7}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kbd-btn.mech{--mk-p1:#3A2C20;--mk-p2:#241B14;--mk-bd:#4D3B2A;--mk-tx:#D9C7A8;--mk-tx-h:#F8D98E;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#FAFBFE;--mk-k2:#D3D8E6;--mk-kbd:#98A1BE;--mk-kink:#1A2042;--mk-ks:#6F7896;--mk-hit1:#FFD978;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#F0BC52;--mk-sp2:#5FD3C7}}
-.kbd-btn.mech{position:relative;isolation:isolate;overflow:visible;background:linear-gradient(var(--mk-p1),var(--mk-p2));border-color:var(--mk-bd);color:var(--mk-tx);padding:0 .5rem 0 .75rem;gap:.5rem;transition:color .2s,border-color .25s,box-shadow .25s}
-.kbd-btn.mech>span{font:700 .64rem var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
+.kbd-btn.mech{--mk-p1:#A86E3A;--mk-p2:#7E4C24;--mk-bd:#5C3517;--mk-tx:#FBE7C2;--mk-tx-h:#FFE29A;--mk-bd-h:#E0A82E;--mk-glow:rgba(224,168,46,.35);--mk-k1:#FBE3A0;--mk-k2:#D8A444;--mk-kbd:#8C6418;--mk-kink:#3B2A06;--mk-ks:#7A5512;--mk-hit1:#FFF3C4;--mk-hit2:#F2B544;--mk-hit-tx:#3B2A06;--mk-sp1:#FFD66B;--mk-sp2:#FFFFFF}
+:root[data-theme="dark"] .kbd-btn.mech{--mk-p1:#6B4423;--mk-p2:#462A14;--mk-bd:#2E1B0B;--mk-tx:#F3DDB4;--mk-tx-h:#FFD978;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#F6D98A;--mk-k2:#C9922E;--mk-kbd:#7A5512;--mk-kink:#2A1A00;--mk-ks:#5E400C;--mk-hit1:#FFF3C4;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#FFD978;--mk-sp2:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .kbd-btn.mech{--mk-p1:#6B4423;--mk-p2:#462A14;--mk-bd:#2E1B0B;--mk-tx:#F3DDB4;--mk-tx-h:#FFD978;--mk-bd-h:#F0BC52;--mk-glow:rgba(240,188,82,.3);--mk-k1:#F6D98A;--mk-k2:#C9922E;--mk-kbd:#7A5512;--mk-kink:#2A1A00;--mk-ks:#5E400C;--mk-hit1:#FFF3C4;--mk-hit2:#F59E0B;--mk-hit-tx:#2A1A00;--mk-sp1:#FFD978;--mk-sp2:#FFFFFF}}
+.kbd-btn.mech{position:relative;isolation:isolate;overflow:visible;background:repeating-linear-gradient(176deg,rgba(255,255,255,0) 0 5px,rgba(60,30,8,.16) 5px 6px,rgba(255,255,255,0) 6px 11px,rgba(255,230,180,.08) 11px 12px),linear-gradient(var(--mk-p1),var(--mk-p2));box-shadow:inset 0 1px 0 rgba(255,236,200,.28),inset 0 -2px 0 rgba(40,20,5,.3);text-shadow:0 1px 0 rgba(40,20,5,.45);border-color:var(--mk-bd);color:var(--mk-tx);padding:0 .5rem 0 .75rem;gap:.5rem;transition:color .2s,border-color .25s,box-shadow .25s}
+.kbd-btn.mech>span{font:800 .64rem var(--mono);letter-spacing:.1em;text-transform:uppercase;transition:color .2s}
 .kbd-btn.mech kbd{gap:4px}
 .kbd-btn.mech .keycap{min-width:22px;height:22px;padding:0 5px;border-radius:5px;font-size:.74rem;font-weight:800;color:var(--mk-kink);background:linear-gradient(var(--mk-k1),var(--mk-k2));border:1px solid var(--mk-kbd);box-shadow:0 3px 0 var(--mk-ks),0 4px 5px rgba(0,0,0,.25);transform:translateY(-2px)}
-.kbd-btn.mech:hover,.kbd-btn.mech:focus-visible{border-color:var(--mk-bd-h);box-shadow:0 0 0 3px var(--mk-glow),0 6px 16px -8px var(--mk-glow)}
+.kbd-btn.mech:hover,.kbd-btn.mech:focus-visible{border-color:var(--mk-bd-h);box-shadow:inset 0 1px 0 rgba(255,236,200,.28),inset 0 -2px 0 rgba(40,20,5,.3),0 0 0 3px var(--mk-glow),0 6px 16px -8px var(--mk-glow)}
+.kbd-btn.mech .keycap{text-shadow:0 1px 0 rgba(255,248,220,.6)}
+/* a tiny mast of signal flags, like the ones the menu hoists: on hover they run up the mast and flutter */
+.mk-flags{flex:none;width:13px;height:18px;margin:0 -.15rem 0 -.2rem;overflow:visible}
+.mf-mast{stroke:#F3DDB4;stroke-width:1.4;stroke-linecap:round}.mf-knob{fill:#E8B84A}
+.mf-cord{stroke:#F3DDB4;stroke-width:.9}
+.mf-f1{fill:#DC2626;stroke:#5C1010;stroke-width:.6;stroke-linejoin:round}
+.mf-f2 rect{fill:#FDE68A;stroke:#5C3A08;stroke-width:.6}.mf-f2b{fill:#1D4ED8}
+.mf-f1,.mf-f2{transform-box:view-box;transform-origin:4px 0}
+.kbd-btn.mech:hover .mf-run,.kbd-btn.mech:focus-visible .mf-run{animation:mf-hoist .55s cubic-bezier(.25,1.4,.45,1)}
+@keyframes mf-hoist{from{transform:translateY(9px);opacity:.2}}
+.kbd-btn.mech:hover .mf-f1,.kbd-btn.mech:focus-visible .mf-f1{animation:mf-flut .8s ease-in-out .45s infinite}
+.kbd-btn.mech:hover .mf-f2,.kbd-btn.mech:focus-visible .mf-f2{animation:mf-flut .8s ease-in-out .6s infinite}
+@keyframes mf-flut{0%,100%{transform:none}50%{transform:skewY(-9deg) scaleX(.88)}}
+.nav.island .mk-flags{display:none}
+@media (max-width:900px){.mk-flags{display:none}}
 .kbd-btn.mech:hover>span,.kbd-btn.mech:focus-visible>span{color:var(--mk-tx-h)}
 .kbd-btn.mech:active .keycap{animation:none;transform:translateY(1px);box-shadow:0 0 0 var(--mk-ks),0 1px 2px rgba(0,0,0,.3)}
-@media (prefers-reduced-motion:reduce){.rp-led,.rib-printer svg,.rp-paper,.rp-line,.kbd-btn.mech .keycap{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.kx-all,.kbd-btn.mech .keycap,.mf-run,.mf-f1,.mf-f2{animation:none!important}}
 
 
 
@@ -1650,7 +1656,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
   24%{opacity:0;box-shadow:-9px -6px 0 0 var(--mk-sp1),9px -6px 0 0 var(--mk-sp2),-4px -11px 0 -.5px var(--mk-sp1),5px -11px 0 -.5px var(--mk-sp2)}
   100%{opacity:0}}
 /* the menu opens like a spyglass: a round iris widens from the top, the dark rim of the lens fades away */
-.palette{position:relative;animation:sg-iris .55s cubic-bezier(.3,.9,.3,1) both}
+.palette{position:relative;animation:sg-iris .45s cubic-bezier(.2,.9,.3,1) both}
 .palette::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 50% 0,transparent 40%,rgba(10,8,4,.55) 72%);opacity:0;animation:sg-lens .8s ease-out both}
 @keyframes sg-iris{from{clip-path:circle(0 at 50% 0)}to{clip-path:circle(150% at 50% 0)}}
 @keyframes sg-lens{0%,35%{opacity:1}100%{opacity:0}}
@@ -1673,11 +1679,11 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .pal-flag .pf-cloth{transform-box:view-box;transform-origin:2px 2px}
 .palette li[aria-selected="true"] .pf-cloth{animation:pf-wave 1.6s ease-in-out infinite}
 @keyframes pf-wave{0%,100%{transform:none}30%{transform:rotate(-7deg)}65%{transform:rotate(5deg)}}
-.palette.hoist ul::before{animation:pal-rope .45s cubic-bezier(.4,0,.2,1) .2s both}
+.palette.hoist ul::before{animation:pal-rope .4s cubic-bezier(.4,0,.2,1) both}
 @keyframes pal-rope{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
-.palette.hoist li{animation:pal-hoist .75s cubic-bezier(.25,1,.4,1) both;animation-delay:calc(var(--i) * 110ms + 300ms)}
-.palette.hoist li .pf-cloth{animation:pf-flap .9s ease-out both;animation-delay:calc(var(--i) * 110ms + 380ms)}
-.palette.hoist li small{animation:pal-tag .4s ease-out both;animation-delay:calc(var(--i) * 110ms + 620ms)}
+.palette.hoist li{animation:pal-hoist .75s cubic-bezier(.25,1,.4,1) both;animation-delay:calc(var(--i) * 90ms + 60ms)}
+.palette.hoist li .pf-cloth{animation:pf-flap .9s ease-out both;animation-delay:calc(var(--i) * 90ms + 140ms)}
+.palette.hoist li small{animation:pal-tag .4s ease-out both;animation-delay:calc(var(--i) * 90ms + 380ms)}
 @keyframes pal-hoist{0%{opacity:0;transform:translateY(46px) rotate(5deg)}35%{opacity:1}55%{transform:translateY(-4px) rotate(-3.5deg)}75%{transform:translateY(1px) rotate(1.5deg)}90%{transform:rotate(-.5deg)}100%{opacity:1;transform:none}}
 @keyframes pf-flap{0%{transform:rotate(-70deg) scale(.4)}40%{transform:rotate(18deg) scale(1.08)}65%{transform:rotate(-9deg)}85%{transform:rotate(3deg)}100%{transform:none}}
 @keyframes pal-tag{from{opacity:0;transform:translateX(8px)}}

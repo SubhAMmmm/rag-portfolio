@@ -21,8 +21,8 @@ export default function Palette() {
   useEffect(() => {
     if (!open || reduceMotion) { setHoist(false); return; }
     setHoist(true);
-    const ts = COMMANDS.map((_, i) => setTimeout(() => { blip(330 + i * 45, .018, .09); setTimeout(() => blip(250 + i * 45, .012, .07), 45); }, 380 + i * 110));
-    const bell = 380 + COMMANDS.length * 110 + 220;
+    const ts = COMMANDS.map((_, i) => setTimeout(() => { blip(330 + i * 45, .018, .09); setTimeout(() => blip(250 + i * 45, .012, .07), 45); }, 160 + i * 90));
+    const bell = 160 + COMMANDS.length * 90 + 200;
     ts.push(setTimeout(() => { blip(988, .035, .9); setTimeout(() => blip(1480, .012, .7), 8); }, bell));
     ts.push(setTimeout(() => { blip(988, .03, 1.1); setTimeout(() => blip(1480, .01, .8), 8); }, bell + 260));
     ts.push(setTimeout(() => setHoist(false), bell + 400));

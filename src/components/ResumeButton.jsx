@@ -48,7 +48,7 @@ export default function ResumeButton({ className = "", variant = "card" }) {
   );
 }
 
-/** Compact icon version for the header: a document with a dropping arrow, a tooltip, and a tick once downloaded. */
+/** Compact icon version for the header: a Kraken tentacle wrapped round the resume scroll, a tooltip, and a tick once downloaded. */
 export function ResumeIconButton() {
   const [state, setState] = useState("idle");
   const timers = useRef([]);
@@ -62,21 +62,21 @@ export function ResumeIconButton() {
     ];
   };
   return (
-    <a className="rib rib-printer" data-state={state} href={RESUME_PDF} download={RESUME_FILE} onClick={onClick} aria-label="Download resume (PDF)">
-      {/* a tiny printer: the page peeks out, prints on hover, feeds out and lifts off on click */}
+    <a className="rib rib-kraken" data-state={state} href={RESUME_PDF} download={RESUME_FILE} onClick={onClick} aria-label="Download resume (PDF)">
+      {/* a tiny Kraken: one bold tentacle wrapped round the resume scroll; sways on hover, hauls it off on click */}
       <svg viewBox="0 0 32 32" aria-hidden="true">
-        <g className="rp-paper">
-          <rect x="9.5" y="2" width="13" height="15" rx="1.4" className="rp-sheet" />
-          <path className="rp-line l1" d="M12 6h8" /><path className="rp-line l2" d="M12 8.8h6.5" /><path className="rp-line l3" d="M12 11.6h7.5" />
-          <path className="rp-tick" d="M12.3 8.6l2.6 2.6 4.8-5" />
+        <g className="kx-all">
+          <rect x="9" y="5.5" width="14" height="19" rx="1" className="kx-sheet" />
+          <path className="kx-line" d="M11.5 9.5h9M11.5 12.5h6.5" />
+          <path className="kx-tick" d="M12 11.6l2.8 2.8 5.4-5.6" />
+          <rect x="7.2" y="3.4" width="17.6" height="3.4" rx="1.7" className="kx-rod" />
+          <rect x="7.2" y="23.2" width="17.6" height="3.4" rx="1.7" className="kx-rod" />
+          <path className="kx-arm-o" d="M27 31C25 25 9 24 8.6 18.2C8.3 14 14.6 13.2 15.8 16.4C16.6 18.6 13.8 19.6 13 18" />
+          <path className="kx-arm" d="M27 31C25 25 9 24 8.6 18.2C8.3 14 14.6 13.2 15.8 16.4C16.6 18.6 13.8 19.6 13 18" />
+          <circle className="kx-cup" cx="20" cy="24.3" r=".9" /><circle className="kx-cup" cx="14.4" cy="22.6" r=".85" /><circle className="kx-cup" cx="10.4" cy="19.6" r=".75" />
         </g>
-        <rect x="3.5" y="13" width="25" height="12" rx="3.2" className="rp-body" />
-        <rect x="8" y="12.2" width="16" height="2.6" rx="1.3" className="rp-slot" />
-        <rect x="7" y="17.6" width="6" height="1.8" rx=".9" className="rp-key" />
-        <circle cx="24" cy="18.5" r="1.4" className="rp-led" />
-        <rect x="8.5" y="24" width="15" height="3.4" rx="1.2" className="rp-tray" />
       </svg>
-      <span className="rib-tip" role="tooltip">{state === "loading" ? "Printing…" : state === "done" ? "Downloaded ✓" : "Download resume"}</span>
+      <span className="rib-tip" role="tooltip">{state === "loading" ? "The Kraken fetches it…" : state === "done" ? "Downloaded ✓" : "Download resume"}</span>
     </a>
   );
 }
