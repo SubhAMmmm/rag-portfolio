@@ -3,9 +3,11 @@ import { ResumeIconButton } from "./ResumeButton.jsx";
 import { bus, reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
 
-const LINKS = [["work", "Work"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
-// phone helm menu: the four sections fan out below the wheel like spoke ends
-const FAN = [150, 113, 67, 30].map(a => [Math.round(Math.cos(a * Math.PI / 180) * 104), Math.round(Math.sin(a * Math.PI / 180) * 96) + 14]);
+// [section id, label, class, short label for the phone dock]
+const LINKS = [["work", "Work"], ["prod", "Chaos Lab", "", "Chaos"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
+// phone helm menu: the five sections fan out from the wheel like spoke ends. Placed by hand (x, y from the wheel's
+// centre): the wheel sits left of centre, so the arc leans right, and no two pills overlap even on a 320px screen.
+const FAN = [[-60, 54], [-30, 104], [52, 120], [112, 92], [150, 46]];
 /** Divider logo: a tall condensed SUBHAM, a thin gold bar, then a small mono "dev". "UBHAM" is revealed by a
     scramble-decode (each letter flickers through random characters, then locks in, left to right) on load and on hover;
     in the floating pill it folds away so the logo becomes "S | dev". */
@@ -195,7 +197,7 @@ export default function Nav() {
                   <circle className="hh" cx="16" cy="16" r="3" />
                 </svg>
               </span>
-              <span className="nd-label" key={cur ? cur[0] : "none"}>{cur ? cur[1] : "Sail"}</span>
+              <span className="nd-label" key={cur ? cur[0] : "none"}>{cur ? cur[3] || cur[1] : "Sail"}</span>
             </button>
             <div className="helm-fan" role="menu">
               <svg className="helm-spokes" aria-hidden="true" width="1" height="1">
