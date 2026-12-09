@@ -4,7 +4,7 @@ import { bus, reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
 
 // [section id, label, class, short label for the phone dock]
-const LINKS = [["work", "Work"], ["prod", "Chaos Lab", "", "Chaos"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
+const LINKS = [["work", "Work"], ["prod", "Lab"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
 // phone helm menu: the five sections fan out from the wheel like spoke ends. Placed by hand (x, y from the wheel's
 // centre): the wheel sits left of centre, so the arc leans right, and no two pills overlap even on a 320px screen.
 const FAN = [[-60, 54], [-30, 104], [52, 120], [112, 92], [150, 46]];
