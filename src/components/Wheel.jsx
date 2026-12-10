@@ -5,6 +5,7 @@ import { useTime } from "../lib/time.jsx";
 import { blip } from "../lib/sound.js";
 import { bus, reduceMotion, useToast } from "../lib/ui.jsx";
 import { PirateBack, PirateFront, ShipSea, pirateTurn, LITE } from "./Pirate.jsx";
+import { glideTo } from "../lib/scroll.js";
 
 const pt = (deg, r) => { const a = deg * Math.PI / 180; return [+(r * Math.sin(a)).toFixed(2), +(-r * Math.cos(a)).toFixed(2)]; };
 const BOLTS = Array.from({ length: 16 }, (_, i) => pt(i * 22.5 + 11.25, 136));
@@ -88,7 +89,7 @@ export default function Wheel() {
     let timer;
     const loop = () => {
       stopAuto(15000); clearTimeout(timer);
-      svgRef.current.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+      glideTo(svgRef.current, { block: "center" });
       let n = 0; const start = activeRef.current;
       const step = () => { n++; goTo(start + n); if (n < 8) timer = setTimeout(step, reduceMotion ? 900 : 1100); else toast("Loop complete. Back to where it started."); };
       timer = setTimeout(step, 500);

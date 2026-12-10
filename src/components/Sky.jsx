@@ -81,8 +81,17 @@ export default function Sky() {
           <linearGradient id="refl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={sunCol} stopOpacity=".55" /><stop offset="1" stopColor={sunCol} stopOpacity="0" /></linearGradient>
         </defs>
         <rect width="1000" height={H} fill="url(#skyG)" />
-        {/* no stars in the navbar band, so nothing twinkles behind the logo */}
-        <g opacity={night}>{STARS.filter(s => s.fy * H * .85 * W / 1000 > 80).map((s, i) => <circle key={i} cx={s.x} cy={s.fy * H * .85} r={s.r} className="star" style={{ animationDelay: s.d + "s" }} />)}</g>
+      </svg>
+      {/* stars: three groups on their own GPU layers that twinkle out of step. Each layer fades as a whole (opacity on
+          the layer, done by the compositor) instead of 130 circles animating inside one big SVG, which made Safari
+          repaint the whole sky, and re-blur everything frosted on top of it, every frame.
+          No stars in the navbar band, so nothing twinkles behind the logo. */}
+      {night > 0 && [0, 1, 2].map(g => (
+        <svg key={g} className={"sky-layer sky-stars g" + g} viewBox={`0 0 1000 ${VH}`} preserveAspectRatio="xMidYMax slice">
+          <g opacity={night}>{STARS.filter((s, i) => i % 3 === g && s.fy * H * .85 * W / 1000 > 80).map((s, i) => <circle key={i} cx={s.x} cy={s.fy * H * .85} r={s.r} className="star" />)}</g>
+        </svg>
+      ))}
+      <svg className="sky-layer sky-front" viewBox={`0 0 1000 ${VH}`} preserveAspectRatio="xMidYMax slice">
         {isDay ? <>
           <circle cx={x} cy={y} r={120 * R} fill="url(#glow)" />
           <circle cx={x} cy={y} r={22 * R} fill={sunCol} />
@@ -93,10 +102,15 @@ export default function Sky() {
         </g>}
         <rect y={H} width="1000" height={VH - H} fill="url(#seaG)" />
         {isDay && y < H + 10 && <rect x={x - 26} y={H} width="52" height={VH - H} fill="url(#refl)" opacity={Math.max(0, Math.min(1, (elev + 4) / 10))} />}
-        <g className="waves" stroke={mix(hor, "#FFFFFF", .3)} strokeOpacity=".35" strokeLinecap="round">
-          {Array.from({ length: 14 }, (_, i) => <line key={i} x1={(i * 137) % 1000} y1={H + 12 + (i * 23) % (SEA - 20)} x2={(i * 137) % 1000 + 40 + (i % 3) * 20} y2={H + 12 + (i * 23) % (SEA - 20)} strokeWidth={1.5} style={{ animationDelay: (i * .37).toFixed(2) + "s" }} />)}
-        </g>
       </svg>
+      {/* the sea's glints: two layers drifting against each other, each moved as a whole on the GPU */}
+      {[0, 1].map(g => (
+        <svg key={g} className={"sky-layer sky-waves g" + g} viewBox={`0 0 1000 ${VH}`} preserveAspectRatio="xMidYMax slice">
+          <g stroke={mix(hor, "#FFFFFF", .3)} strokeOpacity=".35" strokeLinecap="round">
+            {Array.from({ length: 14 }, (_, i) => i).filter(i => i % 2 === g).map(i => <line key={i} x1={(i * 137) % 1000} y1={H + 12 + (i * 23) % (SEA - 20)} x2={(i * 137) % 1000 + 40 + (i % 3) * 20} y2={H + 12 + (i * 23) % (SEA - 20)} strokeWidth={1.5} />)}
+          </g>
+        </svg>
+      ))}
       <svg className="sky-fx" viewBox={`0 0 1000 ${VH}`} preserveAspectRatio="xMidYMax slice">
 
         {shot && <g key={shot.id} className="shoot" transform={`translate(${shot.x} ${shot.y})`} onClick={catchStar} role="button" aria-label="Catch the shooting star">

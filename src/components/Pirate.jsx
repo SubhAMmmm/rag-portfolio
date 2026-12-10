@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { reduceMotion } from "../lib/ui.jsx";
+import { lenis } from "../lib/scroll.js";
 
 /* The helmsman on his ship: an original cartoon pirate steering the DevOps wheel from the deck of a pirate ship seen
    side-on (raised stern with lit windows, bow and bowsprit, cannons, anchor, black sail, crow's nest, Jolly Roger),
@@ -22,7 +23,7 @@ const rotAbout = ([x, y], deg, [cx, cy]) => { const a = rad(deg), dx = x - cx, d
 
 /* ---------- turning: shared state between the wheel and the two layers ---------- */
 const GRIP = 34, RIM = 200, PIVOT = [0, -300], SHOULDER = 124;
-const st = { r: null, h: 0, vel: 0, lean: 0, last: 0, raf: 0, front: null, back: null, scene: null, roll: 0, rollV: 0, push: 0, tilt: 0 };
+const st = { leaners: new Set(), r: null, h: 0, vel: 0, lean: 0, last: 0, raf: 0, front: null, back: null, scene: null, roll: 0, rollV: 0, push: 0, tilt: 0 };
 export function pirateTurn(r) {
   if (st.r != null) {
     let d = r - st.r; if (Math.abs(d) > 90) d = 0;     // ignore jumps (first frame, resets)
@@ -54,7 +55,9 @@ function draw() {
   const key = lean.toFixed(2) + "|" + st.h.toFixed(1);
   if (key === drawn) return;                            // nothing he does has changed: don't repaint his SVGs
   drawn = key;
-  if (st.back) st.back.setAttribute("transform", `rotate(${lean.toFixed(2)} ${PIVOT[0]} ${PIVOT[1]})`);
+  const lt = `rotate(${lean.toFixed(2)} ${PIVOT[0]} ${PIVOT[1]})`;
+  if (st.back) st.back.setAttribute("transform", lt);
+  st.leaners.forEach(g => g.setAttribute("transform", lt));   // his head and the parrot's, on their own layers
   const f = st.front; if (!f) return;
   [-1, 1].forEach((s, k) => {
     const a = s * GRIP + st.h;
@@ -94,6 +97,13 @@ function Skull({ x, y, s = 1 }) {
   );
 }
 
+/** a group that leans with him when he steers (his own layers' copy of the back SVG's lean) */
+function useLeaner() {
+  const ref = useRef(null);
+  useEffect(() => { const g = ref.current; if (!g) return; st.leaners.add(g); drawn = ""; draw(); return () => { st.leaners.delete(g); }; }, []);
+  return ref;
+}
+
 // phones: squeeze the hull, barrels and rigging toward the centre line so the whole ship fits on screen
 const SQUEEZE = "(max-width: 640px)";
 function useSqueeze(ref) {
@@ -114,11 +124,18 @@ export function PirateBack() {
   // his good eye follows the cursor (or a finger) anywhere on the page, and his head tilts a little toward it
   useEffect(() => {
     let raf = 0, px = 0, py = 0, cur = { a: 0, x: 0, y: 0 }, goal = { a: 0, x: 0, y: 0 };
+    // where the eyes are (page coordinates), measured from the pointer event, when the layout is already up to date,
+    // and at most twice a second: measuring inside the animation frame, after the head had just been turned, forced
+    // the browser to lay the page out again on every frame of the look
+    const scrollPos = () => (lenis ? lenis.scroll : window.scrollY);
+    let eyeC = null, peyeC = null, measuredAt = -1e9;
+    const centre = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? [r.left + r.width / 2, r.top + r.height / 2 + scrollPos()] : null; };
+    const remeasure = () => { eyeC = centre(eye.current); peyeC = centre(peye.current); measuredAt = performance.now(); };
     const look = () => {
       raf = 0;
-      const e = eye.current, p = pupil.current, h = tilt.current; if (!e || !p || !h) return;
-      const r = e.getBoundingClientRect(); if (!r.width) return;
-      const dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.hypot(dx, dy);
+      const e = eye.current, p = pupil.current, h = tilt.current; if (!e || !p || !h || !eyeC) return;
+      const y0 = scrollPos();
+      const dx = px - eyeC[0], dy = py - (eyeC[1] - y0), d = Math.hypot(dx, dy);
       const k = Math.min(1, d / 120) * 6.5 / (d || 1);   // up to 6.5 units off-centre, easing in near the eye
       p.setAttribute("transform", `translate(${(dx * k).toFixed(2)} ${(dy * k).toFixed(2)})`);
       // head: up to ±9° of tilt toward the side the cursor is on, and a small lean toward it
@@ -129,8 +146,8 @@ export function PirateBack() {
       h.setAttribute("transform", `translate(${cur.x.toFixed(2)} ${cur.y.toFixed(2)}) rotate(${cur.a.toFixed(2)} 0 -330)`);
       // the parrot: its eye follows the same point and its head cocks a little further than his
       const pe = peye.current, pp = ppupil.current, pt = ptilt.current;
-      if (pe && pp && pt) {
-        const q = pe.getBoundingClientRect(), qx = px - (q.left + q.width / 2), qy = py - (q.top + q.height / 2), qd = Math.hypot(qx, qy);
+      if (pe && pp && pt && peyeC) {
+        const qx = px - peyeC[0], qy = py - (peyeC[1] - y0), qd = Math.hypot(qx, qy);
         const qk = Math.min(1, qd / 80) * 3 / (qd || 1);   // up to 3 units inside its little eye
         pp.setAttribute("transform", `translate(${(qx * qk).toFixed(2)} ${(qy * qk).toFixed(2)})`);
         pt.setAttribute("transform", `translate(${(cur.x * .6).toFixed(2)} ${(cur.y * .6).toFixed(2)}) rotate(${(cur.a * 1.6).toFixed(2)} -122 -374)`);
@@ -138,7 +155,7 @@ export function PirateBack() {
       if (Math.abs(goal.a - cur.a) > .05 || Math.abs(goal.x - cur.x) > .05 || Math.abs(goal.y - cur.y) > .05) raf = requestAnimationFrame(look);
     };
     let touchedAt = 0;
-    const onMove = ev => { px = ev.clientX; py = ev.clientY; touchedAt = performance.now(); if (!raf) raf = requestAnimationFrame(look); };
+    const onMove = ev => { px = ev.clientX; py = ev.clientY; touchedAt = performance.now(); if (performance.now() - measuredAt > 500) remeasure(); if (!raf) raf = requestAnimationFrame(look); };
     addEventListener("pointermove", onMove, { passive: true });
     addEventListener("pointerdown", onMove, { passive: true });
 
@@ -168,6 +185,7 @@ export function PirateBack() {
       const e = eye.current; if (!e) return;
       if (!eyeAt) { const r = e.getBoundingClientRect(); if (!r.width) return; eyeAt = [r.left + r.width / 2, r.top + r.height / 2 + scrollY]; }
       px = eyeAt[0] + sx * 450; py = eyeAt[1] - scrollY + sy * 300;
+      if (performance.now() - measuredAt > 500) remeasure();
       if (!raf) raf = requestAnimationFrame(look);
     };
     // iOS asks permission for motion sensors, and only from a real tap: keep offering on each tap until it's answered
@@ -190,7 +208,11 @@ export function PirateBack() {
       removeEventListener("deviceorientation", onTilt); stopAsking(); removeEventListener("resize", forget); st.tilt = 0;
     };
   }, []);
-  return (
+  // the parts that move all the time (flag, his head, the parrot's head) are drawn on their own small layers, above
+  // the back SVG: their every-frame repaints then stay on those layers instead of repainting the whole ship, the wheel
+  // and him (which share one GPU layer, the rocking ship) 60 times a second
+  const lean1 = useLeaner(), lean2 = useLeaner();
+  return (<>
     <svg className="pirate pirate-back" viewBox={VB} aria-hidden="true">
       <defs>
         <linearGradient id="pr-sail" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#14131B" /><stop offset=".55" stopColor="#26252F" /><stop offset="1" stopColor="#3A3946" /></linearGradient>
@@ -222,10 +244,6 @@ export function PirateBack() {
         <path d={`M${MX - 46},-646 L${MX + 46},-646 L${MX + 36},-612 L${MX - 36},-612 Z`} fill={WOOD_L} stroke={WOOD_D} strokeWidth="3" strokeLinejoin="round" />
         <path d={`M${MX - 40},-634 H${MX + 40} M${MX - 38},-622 H${MX + 38}`} stroke={WOOD_D} strokeWidth="2.5" />
         <rect x={MX - 3} y="-712" width="6" height="70" fill={WOOD_D} />
-        <path d={FLAG[0]} fill="#17161D" stroke="#08080C" strokeWidth="2.5" strokeLinejoin="round">
-          {!reduceMotion && !LITE && <animate attributeName="d" dur="2.4s" repeatCount="indefinite" values={[...FLAG, FLAG[0]].join(";")} />}
-        </path>
-        <Skull x={MX + 40} y={-680} s={.38} />
       </g>
 
       {/* the pirate (leans into each turn) */}
@@ -237,43 +255,57 @@ export function PirateBack() {
           <ellipse cx="-118" cy="-336" rx="32" ry="13" fill={GOLD} stroke={GOLD_D} strokeWidth="3" transform="rotate(-14 -118 -336)" />
           <ellipse cx="118" cy="-336" rx="32" ry="13" fill={GOLD} stroke={GOLD_D} strokeWidth="3" transform="rotate(14 118 -336)" />
         </g>
-        <g ref={tilt}><g className="pirate-head">
-          <path d="M-64,-388 C-74,-350 -58,-316 -34,-302 L-18,-280 L-4,-296 L10,-278 L24,-298 L36,-302 C60,-318 74,-350 64,-388 C42,-372 -42,-372 -64,-388 Z" fill={BEARD} stroke={BEARD_D} strokeWidth="4" strokeLinejoin="round" />
-          <circle cx="-58" cy="-408" r="13" fill={SKIN} stroke={SKIN_D} strokeWidth="3.5" />
-          <circle cx="58" cy="-408" r="13" fill={SKIN} stroke={SKIN_D} strokeWidth="3.5" />
-          <ellipse cy="-412" rx="57" ry="50" fill={SKIN} stroke={SKIN_D} strokeWidth="4" />
-          <ellipse cx="-38" cy="-398" rx="11" ry="6" fill="#F29B8B" opacity=".55" />
-          <ellipse cx="38" cy="-398" rx="11" ry="6" fill="#F29B8B" opacity=".55" />
-          <path d="M-60,-446 L-36,-432 M-10,-436 L60,-462" stroke={INK} strokeWidth="5" strokeLinecap="round" />
-          <ellipse cx="-23" cy="-424" rx="18" ry="15" fill={INK} />
-          <circle ref={eye} cx="23" cy="-424" r="14" fill="#fff" stroke={INK} strokeWidth="3.5" />
-          <g ref={pupil}><circle cx="23" cy="-424" r="6.5" fill="#3A2412" /><circle cx="25" cy="-427" r="2.2" fill="#fff" /></g>
-          <path d="M6,-446 Q24,-456 42,-444" stroke={BEARD_D} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <path d="M-50,-380 Q-24,-400 0,-386 Q24,-400 50,-380 Q26,-368 0,-378 Q-26,-368 -50,-380 Z" fill={BEARD} stroke={BEARD_D} strokeWidth="3.5" strokeLinejoin="round" />
-          <ellipse cy="-398" rx="13" ry="16" fill="#EDB287" stroke={SKIN_D} strokeWidth="3.5" />
-          {/* tricorne pirate hat: a dome peeking over an upturned black brim with gold trim and a skull on the front */}
-          <path d="M-74,-468 C-80,-546 -42,-580 0,-580 C42,-580 80,-546 74,-468 Z" fill="#1E1C26" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-          <path d="M-50,-548 C-34,-568 -14,-574 6,-572" stroke="#fff" strokeOpacity=".16" strokeWidth="8" strokeLinecap="round" fill="none" />
-          <path d="M-168,-536 C-150,-500 -128,-462 -102,-452 Q0,-432 102,-452 C128,-462 150,-500 168,-536 C124,-516 76,-520 44,-544 Q0,-574 -44,-544 C-76,-520 -124,-516 -168,-536 Z" fill="#26232E" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
-          <path d="M-168,-536 C-124,-516 -76,-520 -44,-544 Q0,-574 44,-544 C76,-520 124,-516 168,-536" fill="none" stroke={GOLD} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-          <path d="M-102,-452 Q0,-432 102,-452" fill="none" stroke="#000" strokeOpacity=".35" strokeWidth="5" />
-          <path d="M-140,-514 C-110,-500 -80,-500 -56,-516" stroke="#fff" strokeOpacity=".12" strokeWidth="7" strokeLinecap="round" fill="none" />
-          <Skull x={0} y={-497} s={.48} />
-        </g></g>
         <g className="parrot">
           <path d="M-150,-318 L-205,-300 L-196,-286 Z M-148,-312 L-198,-276 L-186,-266 Z" fill="#F07A28" stroke="#8C3A0A" strokeWidth="3" strokeLinejoin="round" />
           <ellipse cx="-128" cy="-350" rx="24" ry="32" fill="#7DC242" stroke="#2F5A12" strokeWidth="4" transform="rotate(-12 -128 -350)" />
           <path d="M-140,-362 C-160,-352 -160,-322 -146,-312 C-136,-330 -134,-348 -140,-362 Z" fill="#4E9A26" stroke="#2F5A12" strokeWidth="3" />
-          <g ref={ptilt}><g className="parrot-head">
-            <circle cx="-122" cy="-390" r="18" fill="#7DC242" stroke="#2F5A12" strokeWidth="4" />
-            <path d="M-108,-394 C-94,-396 -90,-384 -98,-374 C-100,-382 -104,-384 -110,-382 Z" fill="#F7C331" stroke="#8C5A0A" strokeWidth="3" strokeLinejoin="round" />
-            <circle ref={peye} cx="-118" cy="-396" r="6" fill="#fff" stroke={INK} strokeWidth="2" /><g ref={ppupil}><circle cx="-118" cy="-396" r="2.6" fill={INK} /></g>
-          </g></g>
           <path d="M-136,-320 l-4,8 M-124,-318 l0,9" stroke="#8C5A0A" strokeWidth="4" strokeLinecap="round" />
         </g>
       </g>
     </svg>
-  );
+    <svg className="pirate pirate-layer" viewBox={VB} aria-hidden="true">
+      <path d={FLAG[0]} fill="#17161D" stroke="#08080C" strokeWidth="2.5" strokeLinejoin="round">
+        {!reduceMotion && !LITE && <animate attributeName="d" dur="2.4s" repeatCount="indefinite" values={[...FLAG, FLAG[0]].join(";")} />}
+      </path>
+      <Skull x={MX + 40} y={-680} s={.38} />
+    </svg>
+    <svg className="pirate pirate-layer" viewBox={VB} aria-hidden="true">
+      <g ref={lean1}>
+          <g ref={tilt}><g className="pirate-head">
+            <path d="M-64,-388 C-74,-350 -58,-316 -34,-302 L-18,-280 L-4,-296 L10,-278 L24,-298 L36,-302 C60,-318 74,-350 64,-388 C42,-372 -42,-372 -64,-388 Z" fill={BEARD} stroke={BEARD_D} strokeWidth="4" strokeLinejoin="round" />
+            <circle cx="-58" cy="-408" r="13" fill={SKIN} stroke={SKIN_D} strokeWidth="3.5" />
+            <circle cx="58" cy="-408" r="13" fill={SKIN} stroke={SKIN_D} strokeWidth="3.5" />
+            <ellipse cy="-412" rx="57" ry="50" fill={SKIN} stroke={SKIN_D} strokeWidth="4" />
+            <ellipse cx="-38" cy="-398" rx="11" ry="6" fill="#F29B8B" opacity=".55" />
+            <ellipse cx="38" cy="-398" rx="11" ry="6" fill="#F29B8B" opacity=".55" />
+            <path d="M-60,-446 L-36,-432 M-10,-436 L60,-462" stroke={INK} strokeWidth="5" strokeLinecap="round" />
+            <ellipse cx="-23" cy="-424" rx="18" ry="15" fill={INK} />
+            <circle ref={eye} cx="23" cy="-424" r="14" fill="#fff" stroke={INK} strokeWidth="3.5" />
+            <g ref={pupil}><circle cx="23" cy="-424" r="6.5" fill="#3A2412" /><circle cx="25" cy="-427" r="2.2" fill="#fff" /></g>
+            <path d="M6,-446 Q24,-456 42,-444" stroke={BEARD_D} strokeWidth="7" strokeLinecap="round" fill="none" />
+            <path d="M-50,-380 Q-24,-400 0,-386 Q24,-400 50,-380 Q26,-368 0,-378 Q-26,-368 -50,-380 Z" fill={BEARD} stroke={BEARD_D} strokeWidth="3.5" strokeLinejoin="round" />
+            <ellipse cy="-398" rx="13" ry="16" fill="#EDB287" stroke={SKIN_D} strokeWidth="3.5" />
+            {/* tricorne pirate hat: a dome peeking over an upturned black brim with gold trim and a skull on the front */}
+            <path d="M-74,-468 C-80,-546 -42,-580 0,-580 C42,-580 80,-546 74,-468 Z" fill="#1E1C26" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+            <path d="M-50,-548 C-34,-568 -14,-574 6,-572" stroke="#fff" strokeOpacity=".16" strokeWidth="8" strokeLinecap="round" fill="none" />
+            <path d="M-168,-536 C-150,-500 -128,-462 -102,-452 Q0,-432 102,-452 C128,-462 150,-500 168,-536 C124,-516 76,-520 44,-544 Q0,-574 -44,-544 C-76,-520 -124,-516 -168,-536 Z" fill="#26232E" stroke={INK} strokeWidth="5" strokeLinejoin="round" />
+            <path d="M-168,-536 C-124,-516 -76,-520 -44,-544 Q0,-574 44,-544 C76,-520 124,-516 168,-536" fill="none" stroke={GOLD} strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M-102,-452 Q0,-432 102,-452" fill="none" stroke="#000" strokeOpacity=".35" strokeWidth="5" />
+            <path d="M-140,-514 C-110,-500 -80,-500 -56,-516" stroke="#fff" strokeOpacity=".12" strokeWidth="7" strokeLinecap="round" fill="none" />
+            <Skull x={0} y={-497} s={.48} />
+          </g></g>
+      </g>
+    </svg>
+    <svg className="pirate pirate-layer" viewBox={VB} aria-hidden="true">
+      <g ref={lean2}>
+        <g ref={ptilt}><g className="parrot-head">
+            <circle cx="-122" cy="-390" r="18" fill="#7DC242" stroke="#2F5A12" strokeWidth="4" />
+            <path d="M-108,-394 C-94,-396 -90,-384 -98,-374 C-100,-382 -104,-384 -110,-382 Z" fill="#F7C331" stroke="#8C5A0A" strokeWidth="3" strokeLinejoin="round" />
+            <circle ref={peye} cx="-118" cy="-396" r="6" fill="#fff" stroke={INK} strokeWidth="2" /><g ref={ppupil}><circle cx="-118" cy="-396" r="2.6" fill={INK} /></g>
+          </g></g>
+      </g>
+    </svg>
+  </>);
 }
 
 /* ---------- the hull, the waves, then his arms + hands (all over the wheel) ---------- */

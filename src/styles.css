@@ -24,6 +24,7 @@
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none !important}
 html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
+html.lenis{scroll-behavior:auto!important}   /* Lenis does the smoothing; native smooth scroll would fight it */
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--display);font-variation-settings:"opsz" 16;font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -59,7 +60,7 @@ img,svg{max-width:100%}
 .nav .deploy-bar{transition:opacity .3s}
 .nav.island .deploy-bar{opacity:0;transition-duration:.1s}
 .island-prog{position:absolute;left:1.6rem;right:1.6rem;bottom:-1px;height:2px;border-radius:2px;opacity:0;transition:opacity .4s;pointer-events:none}
-.island-prog i{display:block;height:100%;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold) 30%)}
+.island-prog i{display:block;height:100%;width:100%;border-radius:2px;background:linear-gradient(90deg,transparent,var(--gold) 30%);transform:scaleX(0);transform-origin:left;will-change:transform}
 .nav.island .island-prog{opacity:1}
 /* liquid blob behind the links: the leading edge leaps first, the tail catches up */
 .nav ul{position:relative;align-items:center}
@@ -444,7 +445,7 @@ footer p{margin:0;max-width:60ch}
 .ship-log li.done{color:var(--ink)}
 .ship-log b{width:1.2em;color:var(--sea);font-weight:500}
 .deploy-bar{position:absolute;left:0;right:0;bottom:-1px;height:2px}
-.deploy-bar i{display:block;height:100%;width:0;background:var(--gold)}
+.deploy-bar i{display:block;height:100%;width:100%;background:var(--gold);transform:scaleX(0);transform-origin:left;will-change:transform}
 .deploy-pill{position:fixed;right:1.25rem;bottom:calc(env(safe-area-inset-bottom,0px) + 1.25rem);z-index:15;display:flex;align-items:center;gap:.55rem;padding:.5rem .9rem;border-radius:999px;background:var(--surface);border:1px solid var(--line);font-family:var(--mono);font-size:.78rem;color:var(--muted);box-shadow:0 10px 30px -15px rgba(10,14,40,.4)}
 .dp-dot{width:8px;height:8px;border-radius:50%;background:var(--gold);animation:pulse 1.4s ease-in-out infinite}
 .deploy-pill.done .dp-dot{background:var(--sea);animation:none}
@@ -630,11 +631,17 @@ footer .wrap{align-items:center}
 .sky-fx{z-index:2;pointer-events:none}
 .sky-fx .shoot{pointer-events:auto;cursor:pointer;animation:shoot 1.4s cubic-bezier(.2,.6,.4,1) forwards}
 @keyframes shoot{0%{opacity:0;transform-box:fill-box}10%{opacity:1}100%{opacity:0;translate:260px 90px}}
-.star{fill:#FFF8E6;animation:twinkle 3.2s ease-in-out infinite}
+.star{fill:#FFF8E6}
+/* sky layers: one GPU layer each, animated only by opacity / transform (no per-element SVG animation, no repaints) */
+.sky-layer{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none;backface-visibility:hidden}
+.sky-stars{will-change:opacity;animation:twinkle 3.2s ease-in-out infinite}
+.sky-stars.g1{animation-duration:4.1s;animation-delay:-1.4s}
+.sky-stars.g2{animation-duration:2.7s;animation-delay:-2.2s}
+.sky-waves{will-change:transform,opacity;animation:wave 4s ease-in-out infinite}
+.sky-waves.g1{animation-duration:5.2s;animation-delay:-2.6s;animation-direction:reverse}
 @keyframes twinkle{50%{opacity:.35}}
-.waves line{animation:wave 4s ease-in-out infinite}
 @keyframes wave{50%{opacity:.15;transform:translateX(14px)}}
-@media (prefers-reduced-motion: reduce){.star,.waves line{animation:none}}
+@media (prefers-reduced-motion: reduce){.sky-stars,.sky-waves{animation:none}}
 .hero.is-dark .name{text-shadow:0 2px 40px rgba(0,0,0,.25)}
 .hero .stage{background:var(--surface);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
 .hero .round-btn{background:var(--surface);border-color:var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -1827,8 +1834,8 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 /* trail */
 .tm-trail{fill:none;stroke:#22201D;stroke-width:2.6;stroke-dasharray:9 8}
 .tm-draw{fill:none;stroke:#fff;stroke-width:18;stroke-dasharray:1 1;stroke-dashoffset:1}
-.go .tm-draw{stroke-dashoffset:0;transition:stroke-dashoffset 3s cubic-bezier(.45,0,.4,1) .2s}
-.tm-side{fill:none;stroke:#6B5A48;stroke-width:2;stroke-dasharray:2 6;opacity:0;transition:opacity .6s 1s}
+.go .tm-draw{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s cubic-bezier(.45,0,.4,1) .1s}
+.tm-side{fill:none;stroke:#6B5A48;stroke-width:2;stroke-dasharray:2 6;opacity:0;transition:opacity .5s .6s}
 .go .tm-side{opacity:.9}
 /* boat + you are here */
 .tm-boat-b{animation:tm-bob 2.6s ease-in-out infinite}
@@ -1841,12 +1848,12 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 /* stops */
 .mk{cursor:pointer;outline:none;transition:opacity .22s ease}
 .tmap:not(.go) .mk{opacity:0}
-.go .mk{animation:mk-fadein .45s ease calc(var(--i) * .4s + .3s) backwards}
+.go .mk{animation:mk-fadein .4s ease calc(var(--i) * .22s + .15s) backwards}
 @keyframes mk-fadein{from{opacity:0}}
 .mk-hit{fill:transparent}
 .mk *{pointer-events:none}.mk .mk-hit,.mk .mk-tag,.mk .mk-score{pointer-events:all}
 .mk-in{transform-box:fill-box;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.go .mk-pop{animation:mk-drop .65s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * .4s + .3s) both}
+.go .mk-pop{animation:mk-drop .6s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * .22s + .15s) both}
 @keyframes mk-drop{from{translate:0 -26px;scale:.3}to{translate:0 0;scale:1}}
 .tent{fill:#F2884B;stroke:#22201D;stroke-width:2}.tent2{fill:#CF6332;stroke:#22201D;stroke-width:2}.tdoor{fill:#4A2412}
 .pole{stroke:#22201D;stroke-width:2.4}
@@ -2512,11 +2519,10 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
 /* the ship rocks gently on the swell */
 .helm-rock{animation:ship-rock 6s ease-in-out infinite;transform-origin:50% 92%}
 /* ...but the sea stays level: the waves only drift a little from side to side (back and front against each other) */
-.sea-b,.sea-f{animation:sea-drift 7s ease-in-out infinite}
-.sea-f{animation-duration:5.5s;animation-direction:alternate-reverse}
+.helm-scene>.ship-sea-layer{will-change:transform;animation:sea-drift 7s ease-in-out infinite}
 @keyframes sea-drift{0%,100%{transform:translateX(-10px)}50%{transform:translateX(10px)}}
 @keyframes ship-rock{0%,100%{transform:rotate(-1deg) translateY(0)}50%{transform:rotate(1deg) translateY(4px)}}
-@media (prefers-reduced-motion:reduce){.helm-rock,.sea-b,.sea-f{animation:none}}
+@media (prefers-reduced-motion:reduce){.helm-rock,.helm-scene>.ship-sea-layer{animation:none}}
 /* the boat's waves are the hero sea's own water (--sea-top/--sea-bot follow the sky clock): the front wave is the
    sea itself so it melts into it, the back wave a touch lighter for depth, foam a pale tint of the same water */
 .pirate .wv-front{fill:color-mix(in srgb,var(--sea-top,#16244A) 78%,var(--sea-bot,#070B1E))}
@@ -2549,7 +2555,7 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
    (each one repaints its whole SVG every frame), and nothing blurs what's behind it while it scrolls.
    The ship still rocks (a cheap GPU transform), tilts with the device, and the eyes still follow. */
 @media (hover:none),(max-width:900px){
-  .pirate-head,.parrot-head,.orbit,.wave,.docker,.docker-boxes rect,.hero .star,.hero .waves line{animation:none!important}
+  .pirate-head,.parrot-head,.orbit,.wave,.docker,.docker-boxes rect,.hero .sky-stars,.hero .sky-waves{animation:none!important}
   .hero .stage,.hero .round-btn,.hero .btn-ghost,.hero .timetravel,.hero .skypill{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .nav.island .wrap{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:color-mix(in srgb,var(--surface) 96%,transparent)!important}
   .hero{contain:paint}
@@ -2663,3 +2669,62 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
 .hr-seal:disabled{cursor:not-allowed;filter:saturate(.3) brightness(1.15);box-shadow:none}
 @media (max-width:520px){.hr-inner{padding:1.1rem .9rem .9rem}.hr-title{font-size:1.7rem}.hr-between{font-size:.8rem;margin:.4rem 0 .2rem}.hr-arts{gap:.3rem}.hr-group:first-of-type{margin-top:.5rem;padding-top:.5rem}.hr-group+.hr-group{margin-top:.5rem}.hr-who{font-size:.6rem}.hr-arts li{font-size:.78rem;line-height:1.45}.hr-arts b{font-size:.95rem}.hr-sigs{margin-top:.8rem}.hr-note{font-size:.68rem;margin-top:.6rem}.hr-btn{height:36px;padding:0 .6rem;font-size:.74rem;white-space:nowrap}.hr-pad{height:50px}.hr-hint{bottom:1.6rem}.hr-sigs{grid-template-columns:minmax(0,1fr) 58px minmax(0,1fr);gap:.5rem}.hr-slot,.hr-wax{width:56px;height:56px}.hr-wax svg{width:28px;height:28px}.hr-hand{font-size:1.45rem;padding:0 0 .1rem}.hr-hint{font-size:.95rem;left:.3rem}.hr-sig small{font-size:.6rem}.hr-actions{justify-content:stretch}.hr-actions .hr-btn{flex:1}.hr-paper{margin:0 14px}}
 @media (prefers-reduced-motion:reduce){.hr-back,.hr-scroll,.hr-shaker,.hr-paper,.hr-arts li,.hr-mine,.hr-pad,.hr-wax.on{animation:none!important}.hr-mine{clip-path:none}}
+
+/* desktop pill. GSAP FLIPs the morph (Nav.jsx): sizes and positions snap and every piece glides there by transform,
+   so nothing is laid out or repainted per frame. The pill's look lives on its own empty layer, .nav-shape, which GSAP
+   resizes from the old box to the new one (nothing inside it to stretch). Safari repaints a resizing frosted blur and
+   a big soft shadow every frame, so the pill carries neither while it moves: the blur comes in once it has settled,
+   and the shadow sits on the shape's own layer and only fades in. Only colours fade in CSS. */
+@media (min-width:641px){
+  .nav .wrap,.nav.island .wrap{isolation:isolate;transition:none;animation:none;background:transparent;border-color:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .nav .wrap::before{content:none}
+  .nav-shape{position:absolute;left:-1px;top:-1px;width:calc(100% + 2px);height:calc(100% + 2px);z-index:-1;pointer-events:none;box-sizing:border-box;border:1px solid transparent;border-radius:0;background-color:transparent;
+    transition:background-color .35s ease,border-color .35s ease}
+  .nav.island .nav-shape{border-radius:26px;border-color:color-mix(in srgb,var(--line) 85%,transparent);background-color:color-mix(in srgb,var(--surface) 92%,transparent);box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+    transition:background-color .5s ease,border-color .5s ease .15s}
+  .nav.island.settled .nav-shape{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background-color:color-mix(in srgb,var(--surface) 72%,transparent)}
+  .nav-shape::before{content:"";position:absolute;inset:-1px;border-radius:inherit;opacity:0;transition:opacity .25s ease;
+    box-shadow:0 2px 4px -2px rgba(10,14,40,.12),0 22px 44px -16px rgba(10,14,40,.42),0 40px 70px -40px rgba(10,14,40,.35)}
+  .nav.island.settled .nav-shape::before{opacity:1;transition:opacity .6s ease}
+  /* the button labels that fold away snap shut (fading back in when the bar returns); the buttons only fade colours */
+  .nav .term-nav,.nav .kbd-btn.mech,.nav .theme-btn{transition:color .2s,border-color .25s,box-shadow .25s,background-color .25s}
+  .nav .term-nav em,.nav .kbd-btn.mech>span{transition:opacity .35s ease .25s}
+  .nav.island .term-nav em,.nav.island .kbd-btn.mech>span{transition:none}
+  .nav .mk-fold{transition:max-width .7s cubic-bezier(.22,1,.36,1),opacity .45s ease}
+}
+@media (max-width:640px){.nav-shape{display:none}}
+@media (min-width:641px) and (prefers-reduced-motion:reduce){.nav-shape,.nav-shape::before{transition:none!important}}
+
+/* hero on every browser: the frosted panels sit on a sky that is always moving (stars, waves, the rocking ship), so a
+   backdrop blur there had to be recomputed every frame. Over a smooth sky gradient the blur is barely visible, so they
+   get a slightly denser surface instead; the hero is also its own paint island, so its animations never repaint the
+   page around it. */
+.hero{contain:paint}
+.hero .stage,.hero .round-btn,.hero .btn-ghost,.hero .timetravel,.hero .skypill{backdrop-filter:none;-webkit-backdrop-filter:none}
+.hero.is-light .stage,.hero.is-light .round-btn,.hero.is-light .btn-ghost{--surface:rgba(255,255,255,.78)}
+.hero.is-dark .stage,.hero.is-dark .round-btn,.hero.is-dark .btn-ghost{--surface:rgba(14,19,48,.76)}
+/* Safari only: a live backdrop blur over moving content is its weak spot, so the floating pill is a solid frosted
+   colour there (Chrome, Brave, Edge and Firefox keep the real blur, which they do cheaply) */
+html.safari .nav.island .nav-shape,html.safari .nav.island.settled .nav-shape{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:color-mix(in srgb,var(--surface) 95%,transparent)!important}
+/* the header's resume ring is a circle, so spinning the ring itself looks the same as sweeping its gradient round, and
+   a rotation is done by the compositor (sweeping the gradient's angle repainted the masked ring every frame) */
+.rib-ring{background:conic-gradient(var(--gold),var(--sea),#326CE5,var(--gold));animation:rib-turn 4s linear infinite;will-change:transform}
+@keyframes rib-turn{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.rib-ring{animation:none}}
+/* navbar button cells (Framer Motion moves these; the buttons inside keep their own hover transforms) */
+.nv-cell{display:flex;align-items:center;flex:none}
+/* tablets (lite mode) on the desktop layout: the solid pill colour goes on the shape layer, not the bar */
+@media (min-width:641px) and (max-width:900px),(min-width:641px) and (hover:none){
+  .nav.island .wrap{background-color:transparent!important}
+  .nav.island .nav-shape{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:color-mix(in srgb,var(--surface) 96%,transparent)!important}
+}
+/* the pirate's always-moving parts (flag, his head, the parrot's head) each on their own GPU layer over the ship */
+.helm-rock>.pirate-layer{will-change:transform;pointer-events:none}
+/* steady frames:
+   - a section that is off screen pauses its animations until it scrolls back into view
+   - while the page is actually scrolling, the always-looping effects drawn inside the hero and the background
+     scenery SVGs (the wheel's swell / orbit / cubes, the pirate's head bob, the margin drawings) hold still: each of those makes the browser restyle and repaint its whole
+     drawing every frame, which is what stole frames from the scroll. They carry on the moment scrolling stops.
+     Motion the GPU does on its own (the ship rocking, the sky's stars and sea, the clouds) keeps running throughout. */
+[data-off] *,[data-off] *::before,[data-off] *::after{animation-play-state:paused!important}
+html.lenis-scrolling .hero svg *,html.lenis-scrolling .bx svg *{animation-play-state:paused!important}

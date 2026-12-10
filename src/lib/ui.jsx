@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useRef, useState } from "react";
+import { glideTo } from "./scroll.js";
 
 export const reduceMotion = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -19,8 +20,7 @@ export const bus = {
 };
 
 export function scrollToId(id) {
-  const el = document.getElementById(id);
-  if (el) el.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  glideTo(document.getElementById(id));
 }
 
 export function confetti() {

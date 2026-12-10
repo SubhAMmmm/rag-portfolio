@@ -2,6 +2,16 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ResumeIconButton } from "./ResumeButton.jsx";
 import { bus, reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
+import { lenis, glideTo } from "../lib/scroll.js";
+import { gsap } from "gsap";
+
+/* desktop: the bar → pill morph is a GSAP FLIP. Every piece is measured just before the switch, the new layout snaps in,
+   and GSAP glides each piece from where it was to where it is now with transforms only, so the browser does no layout
+   per frame (what made Safari stutter when CSS animated width / height / padding / gap). The pill's background is its
+   own empty layer (.nav-shape) that GSAP resizes from the old box to the new one: nothing inside it to stretch.
+   One slow, soft ease-out for every piece, so they all land together. */
+const MORPH = { duration: .8, ease: "power4.out" };
+const DESK = "(min-width:641px)";
 
 // [section id, label, class, short label for the phone dock]
 const LINKS = [["work", "Work"], ["prod", "Lab"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
@@ -81,6 +91,50 @@ export default function Nav() {
   // phone: leaving the dock is two clean steps (dock slides away, then the full bar drops in) instead of one morph
   const [undock, setUndock] = useState(false), [back, setBack] = useState(false);
   const isl = useRef(false), dockT = useRef([]);
+  // desktop: the pill only turns to frosted glass once it has finished shrinking (Safari re-blurs a resizing layer every frame)
+  const [settled, setSettled] = useState(false);
+  const [desk, setDesk] = useState(() => matchMedia(DESK).matches);
+  useEffect(() => { const mq = matchMedia(DESK), on = () => setDesk(mq.matches); mq.addEventListener("change", on); return () => mq.removeEventListener("change", on); }, []);
+  const L = desk && !reduceMotion;   // FLIP the pill (desktop only: the phone dock has its own CSS slide)
+  const wrapRef = useRef(null), shapeRef = useRef(null), barRef = useRef(null), progRef = useRef(null);
+  const flipOn = useRef(L), flipFrom = useRef(null), flipTl = useRef(null);
+  flipOn.current = L;
+  const pieces = () => wrapRef.current ? [...wrapRef.current.children].filter(el => el !== shapeRef.current) : [];
+  // where everything is right now (mid-animation included, so a reversal carries on from exactly there)
+  const snap = () => shapeRef.current && ({
+    shape: shapeRef.current.getBoundingClientRect(),
+    radius: parseFloat(getComputedStyle(shapeRef.current).borderTopLeftRadius) || 0,
+    pieces: pieces().map(el => [el, el.getBoundingClientRect()])
+  });
+  useLayoutEffect(() => {
+    const from = flipFrom.current; flipFrom.current = null;
+    const sh = shapeRef.current;
+    if (!from || !flipOn.current || !sh) return;
+    if (flipTl.current) flipTl.current.kill();
+    const els = pieces();
+    gsap.set(sh, { clearProps: "x,y,width,height,borderRadius" });
+    gsap.set(els, { clearProps: "transform" });
+    const to = sh.getBoundingClientRect(), toRadius = parseFloat(getComputedStyle(sh).borderTopLeftRadius) || 0;
+    const tl = flipTl.current = gsap.timeline({
+      defaults: MORPH,
+      onComplete: () => { gsap.set(sh, { clearProps: "x,y,width,height,borderRadius" }); gsap.set(els, { clearProps: "transform" }); flipTl.current = null; if (isl.current) setSettled(true); }
+    });
+    tl.fromTo(sh, { x: from.shape.left - to.left, y: from.shape.top - to.top, width: from.shape.width, height: from.shape.height, borderRadius: from.radius },
+      { x: 0, y: 0, width: to.width, height: to.height, borderRadius: toRadius }, 0);
+    for (const [el, r0] of from.pieces) {
+      const r1 = el.getBoundingClientRect();
+      if (!r0.width || !r1.width || !el.isConnected) continue;   // hidden before or after (e.g. the phone helm): just appears
+      tl.fromTo(el, { x: r0.left - r1.left, y: r0.top - r1.top }, { x: 0, y: 0, force3D: true }, 0);
+    }
+    return undefined;
+  }, [island]);
+  useEffect(() => () => flipTl.current && flipTl.current.kill(), []);
+  useEffect(() => {
+    if (!island) { setSettled(false); return; }
+    // desktop: the FLIP's onComplete above; this is only the fallback (phones, reduced motion, no animation ran)
+    const t = setTimeout(() => setSettled(true), L ? 1000 : 520);
+    return () => clearTimeout(t);
+  }, [island, L]);
   const [pct, setPct] = useState(0);
   const [stage, setStage] = useState("plan");
   const [active, setActive] = useState("");
@@ -93,11 +147,24 @@ export default function Nav() {
   const ulRef = useRef(null);
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
   useEffect(() => {
+    /* Nothing in here touches the page's layout per frame: section positions, the page height and the phone check are
+       measured once and again only when the page or window changes size. Reading them on every scroll frame (after
+       the frame's animations had written their styles) forced the browser to lay the whole page out again, several
+       times a frame: cheap in Chrome, the stutter and flicker in Safari. */
+    const geo = { tops: {}, max: 1, vh: innerHeight, phone: false };
+    const measure = () => {
+      const y = window.scrollY;
+      for (const [id] of STEPS.concat(LINKS)) { const el = document.getElementById(id); geo.tops[id] = el ? el.getBoundingClientRect().top + y : Infinity; }
+      geo.vh = innerHeight; geo.max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      geo.phone = matchMedia("(max-width:640px)").matches;
+    };
+    measure();
     const on = () => {
+      const scrollY = lenis ? lenis.scroll : window.scrollY;
       setScrolled(scrollY > 8);
       // a little hysteresis so it never flickers at the threshold; on phones the dock leaves earlier, so the full bar
       // is already back in place by the time a scroll up reaches the top
-      const phone = matchMedia("(max-width:640px)").matches;
+      const phone = geo.phone;
       const want = isl.current ? scrollY > (phone ? 190 : 100) : scrollY > (phone ? 230 : 140);
       if (want !== isl.current) {
         isl.current = want;
@@ -109,21 +176,36 @@ export default function Nav() {
             setTimeout(() => { setUndock(false); setIsland(false); setBack(true); }, 180),
             setTimeout(() => setBack(false), 620)
           ];
-        } else { setUndock(false); setIsland(want); }
+        } else {
+          if (flipOn.current) { if (flipTl.current) flipTl.current.pause(); flipFrom.current = snap(); }   // measure before the switch
+          setUndock(false); setIsland(want);
+        }
       }
-      const max = document.documentElement.scrollHeight - innerHeight;
-      setPct(max > 0 ? Math.min(100, Math.round(scrollY / max * 100)) : 100);
-      let st = "plan"; for (const [id, s] of STEPS) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * .5) st = s; }
+      const prog = Math.min(1, Math.max(0, scrollY / geo.max));
+      // the progress lines follow every frame of the scroll as a GPU scale, without re-rendering React
+      if (barRef.current) barRef.current.style.transform = `scaleX(${prog})`;
+      if (progRef.current) progRef.current.style.transform = `scaleX(${prog})`;
+      setPct(Math.round(prog * 100));
+      let st = "plan"; for (const [id, s] of STEPS) if (geo.tops[id] - scrollY < geo.vh * .5) st = s;
       setStage(st);
-      let a = ""; for (const [id] of LINKS) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * .45) a = id; }
+      let a = ""; for (const [id] of LINKS) if (geo.tops[id] - scrollY < geo.vh * .45) a = id;
       setActive(a);
       if (Math.abs(scrollY - openY.current) > 40) setOpen(false);
     };
-    // run the scroll work at most once per frame (scroll events can fire many times per frame on Windows)
+    // with Lenis, the nav updates inside Lenis's own frame (the same frame the page moves in: no one-frame lag, which
+    // is what made the pill look like it was chasing the scroll in Safari); without it, at most once per frame
     let raf = 0;
     const tick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; on(); }); };
-    on(); addEventListener("scroll", tick, { passive: true }); addEventListener("resize", tick);
-    return () => { cancelAnimationFrame(raf); dockT.current.forEach(clearTimeout); removeEventListener("scroll", tick); removeEventListener("resize", tick); };
+    // re-measure when anything changes the page's height (chat answers, the lab, images), at most once per frame
+    let mraf = 0;
+    const remeasure = () => { if (!mraf) mraf = requestAnimationFrame(() => { mraf = 0; measure(); on(); }); };
+    const ro = new ResizeObserver(remeasure);
+    ro.observe(document.querySelector("main") || document.body);
+    on();
+    const offLenis = lenis ? lenis.on("scroll", on) : null;
+    if (!lenis) addEventListener("scroll", tick, { passive: true });
+    addEventListener("resize", remeasure);
+    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(mraf); ro.disconnect(); dockT.current.forEach(clearTimeout); offLenis && offLenis(); removeEventListener("scroll", tick); removeEventListener("resize", remeasure); };
   }, []);
 
   useEffect(() => {
@@ -171,15 +253,16 @@ export default function Nav() {
     blip(1500, .02, .05);
     pktT.current = [
       setTimeout(() => { blip(1320, .03, .07); setTimeout(() => blip(1980, .03, .12), 70); }, dur),
-      setTimeout(() => { el.scrollIntoView({ behavior: "smooth", block: "start" }); history.replaceState(null, "", "#" + id); }, dur + 140),
+      setTimeout(() => { glideTo(el); history.replaceState(null, "", "#" + id); }, dur + 140),
       setTimeout(() => setPkt(null), dur + 1300)
     ];
   };
 
   return (
     <>
-      <header className={"nav" + (scrolled ? " scrolled" : "") + (island ? " island" : "") + (undock ? " undock" : "") + (back ? " back" : "")} data-component="Nav">
-        <div className="wrap">
+      <header className={"nav" + (scrolled ? " scrolled" : "") + (island ? " island" : "") + (undock ? " undock" : "") + (back ? " back" : "") + (settled ? " settled" : "")} data-component="Nav">
+        <div className="wrap" ref={wrapRef}>
+          <span className="nav-shape" ref={shapeRef} aria-hidden="true" />
           <Mark />
           <ul ref={ulRef} onMouseLeave={() => { setHover(""); setMx(0); }}
             onMouseMove={e => { const a = e.target.closest && e.target.closest("li > a"); if (!a) return; const r = a.getBoundingClientRect(); setMx(Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2)))); }} className={blob ? (blob.dir || "") + (blob.on ? " has-blob" : "") : undefined}
@@ -228,14 +311,15 @@ export default function Nav() {
               ))}
             </div>
           </div>
-          <ResumeIconButton />
-          <button className="kbd-btn mech" onClick={() => bus.emit("palette:open")} onMouseEnter={() => { if (matchMedia("(hover:hover)").matches) { blip(1900, .018, .03); setTimeout(() => blip(1700, .018, .03), 260); } }} aria-label="Open command menu"><svg className="mk-spy" viewBox="0 0 30 14" aria-hidden="true"><rect className="sp-t3" x="19" y="4.5" width="9" height="5" rx="1" /><rect className="sp-t2" x="10" y="3.5" width="10" height="7" rx="1" /><rect className="sp-body" x="1" y="2" width="10" height="10" rx="1.5" /><circle className="sp-lens" cx="3.4" cy="7" r="1.7" /><circle className="sp-glint" cx="2.9" cy="6.4" r=".6" /></svg><span>Commands</span> <kbd><i className="keycap keycap-mod">{isMac ? "⌘" : "Ctrl"}</i><i className="keycap keycap-k">K</i></kbd><i className="keycap keycap-cmd" aria-hidden="true">⌘</i></button>
-          <button className="theme-btn" onClick={() => bus.emit("theme")} aria-label="Switch colour theme">
+          {/* the buttons sit in thin cells: GSAP moves the cell, so their own CSS hover / press transforms still work */}
+          <div className="nv-cell"><ResumeIconButton /></div>
+          <div className="nv-cell"><button className="kbd-btn mech" onClick={() => bus.emit("palette:open")} onMouseEnter={() => { if (matchMedia("(hover:hover)").matches) { blip(1900, .018, .03); setTimeout(() => blip(1700, .018, .03), 260); } }} aria-label="Open command menu"><svg className="mk-spy" viewBox="0 0 30 14" aria-hidden="true"><rect className="sp-t3" x="19" y="4.5" width="9" height="5" rx="1" /><rect className="sp-t2" x="10" y="3.5" width="10" height="7" rx="1" /><rect className="sp-body" x="1" y="2" width="10" height="10" rx="1.5" /><circle className="sp-lens" cx="3.4" cy="7" r="1.7" /><circle className="sp-glint" cx="2.9" cy="6.4" r=".6" /></svg><span>Commands</span> <kbd><i className="keycap keycap-mod">{isMac ? "⌘" : "Ctrl"}</i><i className="keycap keycap-k">K</i></kbd><i className="keycap keycap-cmd" aria-hidden="true">⌘</i></button></div>
+          <div className="nv-cell"><button className="theme-btn" onClick={() => bus.emit("theme")} aria-label="Switch colour theme">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><defs><mask id="tb-bite" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" /><circle className="tb-bite" cx="25" cy="-1" r="5.2" fill="#000" /></mask></defs><circle className="tb-core" cx="12" cy="12" r="4.5" mask="url(#tb-bite)" /><path className="tb-rays" d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>
-          </button>
-          <span className="island-prog" aria-hidden="true"><i style={{ width: pct + "%" }} /></span>
+          </button></div>
+          <span className="island-prog" aria-hidden="true"><i ref={progRef} /></span>
         </div>
-        <div className="deploy-bar" aria-hidden="true"><i style={{ width: pct + "%" }} /></div>
+        <div className="deploy-bar" aria-hidden="true"><i ref={barRef} /></div>
       </header>
       <div className={"deploy-pill" + (pct >= 99 ? " done" : "")} aria-hidden="true"><span className="dp-dot" /><span>{pct >= 99 ? "deployed ✓ thanks for reading" : `deploying page · ${stage} · ${pct}%`}</span></div>
     </>

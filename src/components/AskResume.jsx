@@ -3,6 +3,7 @@ import { useCapability } from "../lib/claude.js";
 import { retrieve, guard, splitFollowups, answerWithClaude, answerWithBackend, answerLocal, BACKEND } from "../lib/rag.js";
 import { resume, RESUME_PDF, RESUME_FILE } from "../lib/data.js";
 import { reduceMotion } from "../lib/ui.jsx";
+import { glideTo } from "../lib/scroll.js";
 
 const STEPS = ["Input guardrail", "Retriever", "Context", "Generator", "Output check"];
 const SUGGEST = ["Tell me everything about Subham", "What has Subham built with RAG?", "How did he cut costs on Klarifai?", "Is he strong in Terraform?", "Which clients has he worked for?", "Can he design AWS from scratch?"];
@@ -184,7 +185,7 @@ export default function AskResume() {
   useEffect(() => {
     follow.current = true;
     const el = threadRef.current;
-    if (el && turns.length) { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > window.innerHeight) el.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); }
+    if (el && turns.length) { const r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > window.innerHeight) glideTo(el, { block: r.top < 0 ? "start" : "end" }); }
   }, [turns.length]);
   useLayoutEffect(() => {
     const el = threadRef.current; if (!el || !follow.current) return;

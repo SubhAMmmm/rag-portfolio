@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from "react";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { lenis } from "./lib/scroll.js";
 import Nav from "./components/Nav.jsx";
 import Hero from "./components/Hero.jsx";
 import Work from "./components/Work.jsx";
@@ -63,33 +66,65 @@ function Effects() {
     return () => { offTheme(); offChaos(); offX(); removeEventListener("keydown", onKey); };
   }, [toast]);
 
-  // scroll reveal: section headings and blocks fade + rise in as they enter the viewport
+  // scroll reveal, both ways (GSAP ScrollTrigger, fed by Lenis). Scrolling down, blocks rise in from below as they
+  // enter; scrolling back up, they drop in from above. Flicker-proof by construction:
+  //  - a block only animates in when it is hidden, so crossing a line back and forth never restarts it
+  //  - it is reset to hidden only once it is completely off screen, so the reset is never seen
+  //  - opacity + translate only (no scale: Safari re-rasterises scaled text when the animation ends, a visible snap)
   useEffect(() => {
-    if (reduceMotion || typeof IntersectionObserver === "undefined") return;
+    if (reduceMotion) return;
     const els = [];
     document.querySelectorAll("main > section:not(.hero) > .wrap").forEach(wrap => {
       [...wrap.children].forEach(ch => {
         if (ch.classList.contains("section-head")) els.push(...ch.children); else els.push(ch);
       });
     });
-    document.querySelectorAll("main > .frieze").forEach(el => els.push(el));   // not the footer: at the page bottom it never reaches the reveal line
-    const pending = els.filter(el => el.getBoundingClientRect().top > innerHeight * .92);   // don't hide what's already visible
-    const done = el => { el.classList.remove("rv", "in"); el.style.removeProperty("--rv-d"); };
-    pending.forEach(el => el.classList.add("rv"));
-    const io = new IntersectionObserver(entries => {
-      let n = 0;
-      entries.forEach(e => {
-        if (!e.isIntersecting) return;
-        const el = e.target; io.unobserve(el);
-        el.style.setProperty("--rv-d", `${Math.min(n++, 4) * 90}ms`);
-        el.classList.add("in");
-        const end = ev => { if (ev.target !== el || ev.propertyName !== "transform") return; el.removeEventListener("transitionend", end); done(el); };
-        el.addEventListener("transitionend", end);
-        setTimeout(() => done(el), 1600);   // safety net
-      });
-    }, { rootMargin: "0px 0px -8% 0px" });
-    pending.forEach(el => io.observe(el));
-    return () => { io.disconnect(); pending.forEach(done); };
+    document.querySelectorAll("main > .frieze").forEach(el => els.push(el));
+    const D = 40;   // px a block travels on its way in
+    const shown = new WeakSet();
+    const reveal = dir => batch => {
+      const hidden = batch.filter(el => !shown.has(el));
+      if (!hidden.length) return;
+      hidden.forEach(el => shown.add(el));
+      gsap.fromTo(hidden, { autoAlpha: 0, y: D * dir },
+        { autoAlpha: 1, y: 0, duration: 1.1, ease: "power3.out", stagger: .08, overwrite: true,
+          onComplete() { gsap.set(this.targets(), { clearProps: "transform" }); } });
+    };
+    const reset = dir => el => { gsap.killTweensOf(el); gsap.set(el, { autoAlpha: 0, y: D * dir }); shown.delete(el); };
+    gsap.set(els, { autoAlpha: 0, y: D });
+    const triggers = [
+      ...ScrollTrigger.batch(els, {
+        start: "top 90%", end: "bottom 10%",
+        onEnter: reveal(1),        // scrolling down: up from below
+        onEnterBack: reveal(-1),   // scrolling up: down from above
+      }),
+      // fully off screen: get ready to come in again from that side
+      ...els.map(el => ScrollTrigger.create({ trigger: el, start: "top bottom", end: "bottom top",
+        onLeave: () => reset(-1)(el), onLeaveBack: () => reset(1)(el) })),
+    ];
+    // page height changed (chat answers, the lab...): re-measure the trigger lines, but never in the middle of a scroll
+    let rt = 0, lastH = document.documentElement.scrollHeight;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(rt);
+      rt = setTimeout(function again() {
+        const h = document.documentElement.scrollHeight;
+        if (Math.abs(h - lastH) < 24) return;
+        if (lenis && lenis.isScrolling) { rt = setTimeout(again, 200); return; }
+        lastH = h; ScrollTrigger.refresh();
+      }, 300);
+    });
+    ro.observe(document.querySelector("main") || document.body);
+    return () => { clearTimeout(rt); ro.disconnect(); triggers.forEach(t => t.kill()); gsap.killTweensOf(els); gsap.set(els, { clearProps: "opacity,visibility,transform" }); };
+  }, []);
+
+  // sections off screen pause their decorative animations (resumed the moment they come back into view), so the
+  // browser isn't restyling and repainting things nobody can see on every frame
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
+    const els = [...document.querySelectorAll("main > section, main > .frieze, main > .bx, body > #root > footer, footer")];
+    const io = new IntersectionObserver(es => es.forEach(e => e.target.toggleAttribute("data-off", !e.isIntersecting)), { rootMargin: "200px 0px" });
+    els.forEach(el => io.observe(el));
+    return () => { io.disconnect(); els.forEach(el => el.removeAttribute("data-off")); };
   }, []);
 
   useEffect(() => { document.body.classList.toggle("xray", xray); if (xray) toast("X-ray on: every section shows its React component. Press X again to turn it off."); }, [xray, toast]);

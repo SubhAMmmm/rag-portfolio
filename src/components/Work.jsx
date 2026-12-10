@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { WORK } from "../lib/data.js";
 import { reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
+import { lockScroll, unlockScroll } from "../lib/scroll.js";
 
 /* Work as a cartoon treasure map: torn paper with a rolled corner, forests, snowy mountains, a river with a waterfall,
    a lake with a boat and a compass. A dashed trail runs from base camp (university) → the company castle (checkpoint)
@@ -197,7 +198,8 @@ function Chest({ s, onClose }) {
     const h = document.documentElement, b = document.body, sw = innerWidth - h.clientWidth;
     const prev = [h.style.overflow, b.style.overflow, b.style.paddingRight];
     h.style.overflow = "hidden"; b.style.overflow = "hidden"; if (sw > 0) b.style.paddingRight = sw + "px";
-    return () => { h.style.overflow = prev[0]; b.style.overflow = prev[1]; b.style.paddingRight = prev[2]; };
+    lockScroll();
+    return () => { unlockScroll(); h.style.overflow = prev[0]; b.style.overflow = prev[1]; b.style.paddingRight = prev[2]; };
   }, []);
   useEffect(() => {
     if (reduceMotion) return;
@@ -244,7 +246,8 @@ export default function Work() {
   const ref = useRef(null);
   useEffect(() => {
     if (reduceMotion) { setGo(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setGo(true); io.disconnect(); } }, { threshold: .2 });
+    // start as soon as the map's top is well into view (not once a fifth of the tall map is showing)
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setGo(true); io.disconnect(); } }, { rootMargin: "0px 0px -12% 0px" });
     io.observe(ref.current); return () => io.disconnect();
   }, []);
   const open = (s, e) => {
