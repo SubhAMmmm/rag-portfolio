@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ResumeIconButton } from "./ResumeButton.jsx";
 import { bus, reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
-import { lenis, glideTo } from "../lib/scroll.js";
+import { glideTo } from "../lib/scroll.js";
 import { gsap } from "gsap";
 
 /* desktop: the bar → pill morph is a GSAP FLIP. Every piece is measured just before the switch, the new layout snaps in,
@@ -160,7 +160,7 @@ export default function Nav() {
     };
     measure();
     const on = () => {
-      const scrollY = lenis ? lenis.scroll : window.scrollY;
+      const scrollY = window.scrollY;
       setScrolled(scrollY > 8);
       // a little hysteresis so it never flickers at the threshold; on phones the dock leaves earlier, so the full bar
       // is already back in place by the time a scroll up reaches the top
@@ -192,20 +192,17 @@ export default function Nav() {
       setActive(a);
       if (Math.abs(scrollY - openY.current) > 40) setOpen(false);
     };
-    // with Lenis, the nav updates inside Lenis's own frame (the same frame the page moves in: no one-frame lag, which
-    // is what made the pill look like it was chasing the scroll in Safari); without it, at most once per frame
-    let raf = 0;
-    const tick = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; on(); }); };
+    // native scroll events arrive once per frame, just before the frame is drawn: update right there (no extra
+    // animation-frame hop, which would leave the nav one frame behind the page)
     // re-measure when anything changes the page's height (chat answers, the lab, images), at most once per frame
     let mraf = 0;
     const remeasure = () => { if (!mraf) mraf = requestAnimationFrame(() => { mraf = 0; measure(); on(); }); };
     const ro = new ResizeObserver(remeasure);
     ro.observe(document.querySelector("main") || document.body);
     on();
-    const offLenis = lenis ? lenis.on("scroll", on) : null;
-    if (!lenis) addEventListener("scroll", tick, { passive: true });
+    addEventListener("scroll", on, { passive: true });
     addEventListener("resize", remeasure);
-    return () => { cancelAnimationFrame(raf); cancelAnimationFrame(mraf); ro.disconnect(); dockT.current.forEach(clearTimeout); offLenis && offLenis(); removeEventListener("scroll", tick); removeEventListener("resize", remeasure); };
+    return () => { cancelAnimationFrame(mraf); ro.disconnect(); dockT.current.forEach(clearTimeout); removeEventListener("scroll", on); removeEventListener("resize", remeasure); };
   }, []);
 
   useEffect(() => {

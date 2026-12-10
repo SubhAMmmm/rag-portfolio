@@ -1,9 +1,10 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { WORK } from "../lib/data.js";
 import { reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
-import { lockScroll, unlockScroll } from "../lib/scroll.js";
+import { scrollState } from "../lib/scroll.js";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 /* Work as a cartoon treasure map: torn paper with a rolled corner, forests, snowy mountains, a river with a waterfall,
    a lake with a boat and a compass. A dashed trail runs from base camp (university) → the company castle (checkpoint)
@@ -77,7 +78,7 @@ const Round = ({ x, y }) => <g transform={`translate(${x} ${y})`}><rect x="-2" y
 const TREES = [[-44, 4, 0], [-26, -10, 1], [-8, 6, 0], [10, -14, 0], [26, 2, 1], [44, -6, 0], [-30, 22, 1], [-10, 26, 0], [12, 20, 1], [34, 24, 0]];
 function Forest({ x, y, s }) {
   return (<g transform={`translate(${x} ${y}) scale(${s})`}>
-    <ellipse className="patch" rx="74" ry="44" cy="8" />
+    <ellipse className="patch" rx="88" ry="58" cy="8" />
     {TREES.map(([dx, dy, r], k) => r ? <Round key={k} x={dx} y={dy} /> : <Pine key={k} x={dx} y={dy} />)}
   </g>);
 }
@@ -88,7 +89,7 @@ function Mountains({ x, y, s }) {
     <path className="snow" d={`M${cx} ${30 - h} L${cx - w * .3} ${30 - h * .7} L${cx - w * .12} ${30 - h * .76} L${cx} ${30 - h * .66} L${cx + w * .14} ${30 - h * .76} L${cx + w * .3} ${30 - h * .7} Z`} />
   </g>);
   return (<g transform={`translate(${x} ${y}) scale(${s})`}>
-    <ellipse className="mtn-base" rx="92" ry="16" cy="30" />
+    <ellipse className="mtn-base" rx="106" ry="30" cy="30" />
     {peak(-42, 62, 40, "a")}{peak(26, 84, 50, "b")}{peak(74, 40, 30, "c")}
   </g>);
 }
@@ -159,7 +160,7 @@ function Stop({ s, x, y, i, seen, open, hot, setHot }) {
     <g className={"mk mk-" + s.kind + (hot === s.id ? " hot" : "") + (hot && hot !== s.id ? " dim" : "") + (seen ? " seen" : "")} transform={`translate(${x} ${y})`} style={{ "--i": i }}
       role="button" tabIndex={0} aria-label={`${name}: explore`} onClick={e => open(s, e)}
       onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(s, e); } }}
-      onMouseEnter={() => setHot(s.id)} onMouseLeave={() => setHot("")} onFocus={() => setHot(s.id)} onBlur={() => setHot("")}>
+      onMouseEnter={() => setHot(s.id, true)} onMouseLeave={() => setHot("")} onFocus={() => setHot(s.id)} onBlur={() => setHot("")}>
       <circle r={small ? 30 : s.kind === "fort" ? 58 : 46} cy={small ? 4 : s.kind === "fort" ? -26 : -10} className="mk-hit" />
       {/* fixed hover area from the speech bubble down to the glyph, so the hover can't flicker as the marker lifts */}
       <rect className="mk-hit" x={small ? -34 : s.kind === "fort" ? -62 : -46} y={QY[s.kind] - ({ fort: 24, camp: 14 }[s.kind] || 6) - 22} width={small ? 68 : s.kind === "fort" ? 124 : 92} height={-(QY[s.kind] - ({ fort: 24, camp: 14 }[s.kind] || 6) - 22) + (small ? 18 : 22)} />
@@ -198,8 +199,7 @@ function Chest({ s, onClose }) {
     const h = document.documentElement, b = document.body, sw = innerWidth - h.clientWidth;
     const prev = [h.style.overflow, b.style.overflow, b.style.paddingRight];
     h.style.overflow = "hidden"; b.style.overflow = "hidden"; if (sw > 0) b.style.paddingRight = sw + "px";
-    lockScroll();
-    return () => { unlockScroll(); h.style.overflow = prev[0]; b.style.overflow = prev[1]; b.style.paddingRight = prev[2]; };
+    return () => { h.style.overflow = prev[0]; b.style.overflow = prev[1]; b.style.paddingRight = prev[2]; };
   }, []);
   useEffect(() => {
     if (reduceMotion) return;
@@ -237,19 +237,109 @@ function Chest({ s, onClose }) {
     </div>, document.body);
 }
 
+/** The map's soft drop shadow, painted once into a canvas with the canvas's own shadow (the same look as the old CSS
+    drop-shadow), and repainted only when the map changes size or the theme changes. Scrolling just moves a finished
+    picture: no filter to recompute, nothing to redraw when a fast scroll brings it back on screen. */
+function MapShadow({ vb, paper, mapRef }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const img = ref.current, svg = mapRef.current; if (!img || !svg) return;
+    const [vx, vy, vw] = vb.split(/[\s,]+/).map(Number);
+    let raf = 0, url = "", dead = false;
+    // drawn off screen and shown as a plain picture: a <canvas> on the page is a layer of its own in Safari, and the
+    // map stacked over it then becomes one too, a map-sized layer that flickers as its tiles catch up with the scroll
+    const draw = () => {
+      raf = 0;
+      const cr = img.getBoundingClientRect(), sr = svg.getBoundingClientRect(); if (!cr.width || !sr.width) return;
+      const dpr = Math.min(2, devicePixelRatio || 1), dark = document.documentElement.dataset.theme === "dark";
+      const c = document.createElement("canvas");
+      c.width = Math.round(cr.width * dpr); c.height = Math.round(cr.height * dpr);
+      const x = c.getContext("2d"), k = sr.width / vw, FAR = 20000;
+      // shadows are in device pixels; draw the paper far off to the left so only its shadow lands on the canvas
+      x.shadowColor = dark ? "rgba(0,0,0,.6)" : "rgba(40,25,5,.28)";
+      x.shadowBlur = (dark ? 30 : 24) * dpr; x.shadowOffsetX = FAR * dpr; x.shadowOffsetY = 18 * dpr;
+      x.setTransform(k * dpr, 0, 0, k * dpr, (sr.left - cr.left - FAR) * dpr - vx * k * dpr, (sr.top - cr.top) * dpr - vy * k * dpr);
+      x.fillStyle = "#000"; x.fill(new Path2D(paper));
+      c.toBlob(bl => {
+        if (dead || !bl) return;
+        const old = url; url = URL.createObjectURL(bl); img.src = url;
+        if (old) URL.revokeObjectURL(old);
+      });
+    };
+    const later = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    draw();
+    const ro = new ResizeObserver(later); ro.observe(svg);
+    const mo = new MutationObserver(later); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); if (url) URL.revokeObjectURL(url); };
+  }, [vb, paper, mapRef]);
+  return <img ref={ref} className="tm-shadow" alt="" aria-hidden="true" />;
+}
+
+/* the folded corner's soft shadow, blurred once into a picture (a live SVG blur is redrawn whenever the map repaints) */
+function FoldShadow({ fold }) {
+  const pic = useMemo(() => {
+    const n = fold.match(/-?\d+(\.\d+)?/g).map(Number), xs = n.filter((_, i) => !(i % 2)), ys = n.filter((_, i) => i % 2);
+    const PAD = 30, S = 3, dx = -7, dy = -5, FAR = 10000;
+    const x0 = Math.min(...xs) - PAD, y0 = Math.min(...ys) - PAD, w = Math.max(...xs) + PAD - x0, h = Math.max(...ys) + PAD - y0;
+    const c = document.createElement("canvas"); c.width = Math.ceil(w * S); c.height = Math.ceil(h * S);
+    const x = c.getContext("2d");
+    x.shadowColor = "rgba(70,40,8,.45)"; x.shadowBlur = 14 * S; x.shadowOffsetX = FAR * S; x.shadowOffsetY = 0;
+    x.setTransform(S, 0, 0, S, (dx - x0 - FAR) * S, (dy - y0) * S);
+    x.fillStyle = "#000"; x.fill(new Path2D(fold));
+    return { href: c.toDataURL(), x: x0, y: y0, w, h };
+  }, [fold]);
+  return <image href={pic.href} x={pic.x} y={pic.y} width={pic.w} height={pic.h} preserveAspectRatio="none" aria-hidden="true" />;
+}
+
 export default function Work() {
   const tall = useTall(), lay = tall ? L.tall : L.wide;
-  const [go, setGo] = useState(false), [sel, setSel] = useState(null), [hot, setHot] = useState("");
+  const [go, setGo] = useState(false), [sel, setSel] = useState(null), [hot, setHotNow] = useState("");
+  // while the page scrolls, the map slides under a resting mouse pointer (a mouse wheel leaves it over the map), so
+  // checkpoints kept passing under it: each one lit up and dimmed all the others, again and again, which flickered.
+  // Hovering is ignored mid-scroll and any highlight clears when a scroll starts; keyboard focus and clicks still work.
+  const setHot = (id, byPointer) => { if (id && byPointer && scrollState.scrolling) return; setHotNow(id); };
+  useEffect(() => { const off = () => setHotNow(h => h && ""); addEventListener("scroll", off, { passive: true }); return () => removeEventListener("scroll", off); }, []);
   // the hunt starts fresh on every visit (every stop back to "!"); the old saved progress is cleared once
   const [seen, setSeen] = useState([]);
   useEffect(() => { try { localStorage.removeItem("map-seen"); } catch { /* private mode */ } }, []);
-  const ref = useRef(null);
+  const ref = useRef(null), mapRef = useRef(null), topRef = useRef(null);
   useEffect(() => {
     if (reduceMotion) { setGo(true); return; }
     // start as soon as the map's top is well into view (not once a fifth of the tall map is showing)
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setGo(true); io.disconnect(); } }, { rootMargin: "0px 0px -12% 0px" });
     io.observe(ref.current); return () => io.disconnect();
   }, []);
+  /* The trail is drawn by the scroll, frame by frame: scrolling down through the map the dashed line grows along the
+     route and each checkpoint pops up the moment the line reaches it (then the boat and "you are here" at its end);
+     scrolling back up the line shrinks and the checkpoints drop away again, in reverse. Each stop's distance along the
+     route is measured once, so a stop switches exactly where the line passes it. */
+  useEffect(() => {
+    const svg = mapRef.current, top = topRef.current; if (!svg || !top) return;
+    const trail = top.querySelector(".tm-trail");
+    const stops = [...top.querySelectorAll(".mk")], ends = [...top.querySelectorAll(".tm-boat,.tm-here,.tm-cont")];
+    if (!trail) return;
+    const showAll = () => { trail.style.strokeDasharray = ""; stops.concat(ends).forEach(el => el.classList.add("on")); };
+    if (reduceMotion) { showAll(); return; }
+    // where along the route (0..1) the line passes each stop: the nearest of 600 samples to the stop's position
+    const L = trail.getTotalLength(), samples = Array.from({ length: 601 }, (_, i) => { const p = trail.getPointAtLength(L * i / 600); return [p.x, p.y]; });
+    const along = ([x, y]) => { let best = 0, bd = Infinity; samples.forEach(([sx, sy], i) => { const d = (sx - x) ** 2 + (sy - y) ** 2; if (d < bd) { bd = d; best = i; } }); return best / 600; };
+    const at = STOPS.map(st => along(lay.at[st.id])), hereAt = along(lay.at.here);
+    let last = -1;
+    const set = p => {
+      if (Math.abs(p - last) < .0005) return; last = p;
+      // the drawn part is the trail's own 9-on 8-off dashes up to p, then one gap longer than the route: no mask, which
+      // Safari would repaint into a buffer of its own on every scroll frame
+      const len = L * p, n = Math.floor(len / 17), r = len - n * 17;
+      trail.style.strokeDasharray = "9 8 ".repeat(n) + (Math.min(r, 9) || 0.001).toFixed(2) + " " + Math.ceil(L + 20);
+      stops.forEach((el, i) => el.classList.toggle("on", p >= at[i] - .002));
+      ends.forEach(el => el.classList.toggle("on", p >= hereAt - .002));
+    };
+    set(0);
+    // from the map's top a little into the screen, to its bottom just above the screen's bottom edge: the whole route
+    // is drawn as you scroll the map into full view
+    const st = ScrollTrigger.create({ trigger: svg, start: "top 82%", end: "bottom 92%", onUpdate: self => set(self.progress), onRefresh: self => set(self.progress) });
+    return () => { st.kill(); showAll(); };
+  }, [lay]);
   const open = (s, e) => {
     const r = e.currentTarget.getBoundingClientRect();
     setSel({ ...s, ox: e.clientX || r.left + r.width / 2, oy: e.clientY || r.top + r.height / 2 }); setHot("");
@@ -277,36 +367,50 @@ export default function Work() {
               <span className="qp-n">{done}/{ALL.length}</span>
             </div>
           </div>
-          <svg viewBox={lay.vb} className="tm-svg" role="group" aria-label="Career treasure map">
-            <defs>
-              <radialGradient id="tm-paper" cx="50%" cy="48%" r="62%"><stop offset="0" stopColor="#FFF9E8" /><stop offset=".62" stopColor="#FBEFD2" /><stop offset="1" stopColor="#E9C88F" /></radialGradient>
-              <clipPath id="tm-clip"><path d={lay.paper} /></clipPath>
-              <filter id="tm-soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7" /></filter>
-              <mask id="tm-reveal" maskUnits="userSpaceOnUse"><path d={path} pathLength="1" className="tm-draw" /></mask>
-            </defs>
-            <path d={lay.paper} className="tm-paper" />
-            <g clipPath="url(#tm-clip)"><Scene sc={lay.scene} /></g>
-            {/* rolled-up corner */}
-            <path d={path} className="tm-trail" mask="url(#tm-reveal)" />
-            {/* the trail runs on under the folded corner: no X yet */}
-            <linearGradient id="tm-fold-g" gradientUnits="userSpaceOnUse" x1={lay.foldG[0]} y1={lay.foldG[1]} x2={lay.foldG[2]} y2={lay.foldG[3]}><stop offset="0" stopColor="#B98F55" /><stop offset=".18" stopColor="#E6C88F" /><stop offset=".55" stopColor="#FFF3D6" /><stop offset=".85" stopColor="#F7E2B4" /><stop offset="1" stopColor="#E2C182" /></linearGradient>
-            <path d={lay.fold} className="tm-fold-sh" />
-            <path d={lay.fold} className="tm-fold" />
-            <g className="tm-cont" transform={`translate(${lay.cont[0]} ${lay.cont[1]})`}><text>the journey continues…</text></g>
-            {/* you are here: the boat */}
-            <g className="tm-boat" transform={`translate(${hx} ${hy})`} aria-hidden="true">
-              <g className="tm-boat-b"><path className="hull" d="M-26 -4 Q0 16 26 -4 L20 -11 H-20 Z" /><path className="seat" d="M-8 -11 V-2 M8 -11 V-2" />
-                <path className="pin" d="M0 -22 C-9 -32 -10 -37 -10 -41 A10 10 0 0 1 10 -41 C10 -37 9 -32 0 -22 Z" /><circle cy="-41" r="3.6" className="pin-h" /></g>
-            </g>
-            <g className="tm-here" transform={`translate(${lay.tagHere[0]} ${lay.tagHere[1]})`}><rect x="-50" y="-11" width="100" height="22" rx="11" /><circle cx="-38" r="3.5" /><text x="6" y="4">You are here</text></g>
-            <path d={lay.paper} className="tm-edge" />
-            {/* rolled-up top edge: a tube that tapers into the paper, with the spiral end showing */}
-            <linearGradient id="tm-roll-g" gradientUnits="userSpaceOnUse" x1={c.g[0]} y1={c.g[1]} x2={c.g[2]} y2={c.g[3]}><stop offset="0" stopColor="#F9E3B4" /><stop offset=".35" stopColor="#F3D29A" /><stop offset=".75" stopColor="#D9AC66" /><stop offset="1" stopColor="#B98845" /></linearGradient>
-            <path d={c.wedge} className="tm-roll" />
-            <ellipse cx={c.x} cy={c.y} rx={c.rx} ry={c.ry} className="tm-roll-end" />
-            <path d={`M${c.x + c.rx * .5} ${c.y} a${c.rx * .5} ${c.ry * .5} 0 1 0 ${-c.rx * .5} ${c.ry * .5} a${c.rx * .3} ${c.ry * .3} 0 1 1 ${-c.rx * .1} ${-c.ry * .55}`} className="tm-spiral" />
-            {STOPS.map((s, k) => <Stop key={s.id} s={s} x={lay.at[s.id][0]} y={lay.at[s.id][1]} i={k} seen={seen.includes(s.id)} open={open} hot={hot} setHot={setHot} />)}
-          </svg>
+          {/* the map's soft shadow is a picture drawn once (MapShadow), and the dark theme's dimming a plain tint, instead
+              of CSS filters on the map: a filter made the browser recompute the whole map's shadow every time anything
+              on it moved, and a blurred layer had to be redrawn each time a fast scroll brought it back on screen */}
+          <div className="tm-stage">
+            <MapShadow vb={lay.vb} paper={lay.paper} mapRef={mapRef} />
+            <svg ref={mapRef} viewBox={lay.vb} className="tm-svg" aria-hidden="true">
+              <defs>
+                <radialGradient id="tm-paper" cx="50%" cy="48%" r="62%"><stop offset="0" stopColor="#FFF9E8" /><stop offset=".62" stopColor="#FBEFD2" /><stop offset="1" stopColor="#E9C88F" /></radialGradient>
+                <clipPath id="tm-clip"><path d={lay.paper} /></clipPath>
+                {/* soft-edged patches are gradients, not blur filters: Safari re-runs an SVG blur in software every time the
+                    map repaints around it, and the scroll-drawn trail repaints the map on every frame */}
+                <radialGradient id="tm-soft-patch"><stop offset=".6" stopColor="#9CCF7A" /><stop offset=".8" stopColor="#9CCF7A" stopOpacity=".5" /><stop offset=".9" stopColor="#9CCF7A" stopOpacity=".12" /><stop offset="1" stopColor="#9CCF7A" stopOpacity="0" /></radialGradient>
+                <radialGradient id="tm-soft-mtn"><stop offset=".4" stopColor="#8D8C96" /><stop offset=".7" stopColor="#8D8C96" stopOpacity=".5" /><stop offset=".85" stopColor="#8D8C96" stopOpacity=".12" /><stop offset="1" stopColor="#8D8C96" stopOpacity="0" /></radialGradient>
+              </defs>
+              <path d={lay.paper} className="tm-paper" />
+              <g clipPath="url(#tm-clip)"><Scene sc={lay.scene} /></g>
+            </svg>
+            {/* everything that changes as you scroll (the trail drawing itself, the checkpoints dropping in, the boat) is
+                a second drawing stacked on the paper, on a layer of its own: changing it never repaints the scenery
+                underneath, which Safari otherwise redrew on every frame of the scroll */}
+            <svg ref={topRef} viewBox={lay.vb} className="tm-svg tm-top" role="group" aria-label="Career treasure map">
+              {/* rolled-up corner */}
+              <path d={path} className="tm-trail" />
+              {/* the trail runs on under the folded corner: no X yet */}
+              <linearGradient id="tm-fold-g" gradientUnits="userSpaceOnUse" x1={lay.foldG[0]} y1={lay.foldG[1]} x2={lay.foldG[2]} y2={lay.foldG[3]}><stop offset="0" stopColor="#B98F55" /><stop offset=".18" stopColor="#E6C88F" /><stop offset=".55" stopColor="#FFF3D6" /><stop offset=".85" stopColor="#F7E2B4" /><stop offset="1" stopColor="#E2C182" /></linearGradient>
+              <FoldShadow fold={lay.fold} />
+              <path d={lay.fold} className="tm-fold" />
+              <g className="tm-cont" transform={`translate(${lay.cont[0]} ${lay.cont[1]})`}><text>the journey continues…</text></g>
+              {/* you are here: the boat */}
+              <g className="tm-boat" transform={`translate(${hx} ${hy})`} aria-hidden="true">
+                <g className="tm-boat-b"><path className="hull" d="M-26 -4 Q0 16 26 -4 L20 -11 H-20 Z" /><path className="seat" d="M-8 -11 V-2 M8 -11 V-2" />
+                  <path className="pin" d="M0 -22 C-9 -32 -10 -37 -10 -41 A10 10 0 0 1 10 -41 C10 -37 9 -32 0 -22 Z" /><circle cy="-41" r="3.6" className="pin-h" /></g>
+              </g>
+              <g className="tm-here" transform={`translate(${lay.tagHere[0]} ${lay.tagHere[1]})`}><rect x="-50" y="-11" width="100" height="22" rx="11" /><circle cx="-38" r="3.5" /><text x="6" y="4">You are here</text></g>
+              <path d={lay.paper} className="tm-edge" />
+              {/* rolled-up top edge: a tube that tapers into the paper, with the spiral end showing */}
+              <linearGradient id="tm-roll-g" gradientUnits="userSpaceOnUse" x1={c.g[0]} y1={c.g[1]} x2={c.g[2]} y2={c.g[3]}><stop offset="0" stopColor="#F9E3B4" /><stop offset=".35" stopColor="#F3D29A" /><stop offset=".75" stopColor="#D9AC66" /><stop offset="1" stopColor="#B98845" /></linearGradient>
+              <path d={c.wedge} className="tm-roll" />
+              <ellipse cx={c.x} cy={c.y} rx={c.rx} ry={c.ry} className="tm-roll-end" />
+              <path d={`M${c.x + c.rx * .5} ${c.y} a${c.rx * .5} ${c.ry * .5} 0 1 0 ${-c.rx * .5} ${c.ry * .5} a${c.rx * .3} ${c.ry * .3} 0 1 1 ${-c.rx * .1} ${-c.ry * .55}`} className="tm-spiral" />
+              {STOPS.map((s, k) => <Stop key={s.id} s={s} x={lay.at[s.id][0]} y={lay.at[s.id][1]} i={k} seen={seen.includes(s.id)} open={open} hot={hot} setHot={setHot} />)}
+            </svg>
+            <svg viewBox={lay.vb} className="tm-svg tm-dim" aria-hidden="true"><path d={lay.paper} /></svg>
+          </div>
         </div>
       </div>
       {sel && <Chest s={sel} onClose={() => setSel(null)} />}

@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { lenis } from "./lib/scroll.js";
+import { scrollState, syncLoops } from "./lib/scroll.js";
 import Nav from "./components/Nav.jsx";
 import Hero from "./components/Hero.jsx";
 import Work from "./components/Work.jsx";
@@ -66,11 +66,17 @@ function Effects() {
     return () => { offTheme(); offChaos(); offX(); removeEventListener("keydown", onKey); };
   }, [toast]);
 
-  // scroll reveal, both ways (GSAP ScrollTrigger, fed by Lenis). Scrolling down, blocks rise in from below as they
+  // scroll reveal, both ways (GSAP ScrollTrigger). Scrolling down, blocks rise in from below as they
   // enter; scrolling back up, they drop in from above. Flicker-proof by construction:
   //  - a block only animates in when it is hidden, so crossing a line back and forth never restarts it
   //  - it is reset to hidden only once it is completely off screen, so the reset is never seen
-  //  - opacity + translate only (no scale: Safari re-rasterises scaled text when the animation ends, a visible snap)
+  //  - a glide, not a fade: content is always fully visible and just slides into place. Fading in from nothing left
+  //    pale, half-there content on screen during a quick scroll, which read as flicker. (No scale either: Safari
+  //    re-rasterises scaled text when the animation ends, a visible snap.)
+  //  - only pieces up to half a screen tall: hiding a whole map / lab / chat panel left the screen half empty and
+  //    washed out while scrolling, which read as flicker. Big blocks simply scroll in.
+  //  - quick and early: it starts the moment a piece touches the edge of the screen and is done well before you
+  //    are looking at it
   useEffect(() => {
     if (reduceMotion) return;
     const els = [];
@@ -80,21 +86,26 @@ function Effects() {
       });
     });
     document.querySelectorAll("main > .frieze").forEach(el => els.push(el));
-    const D = 40;   // px a block travels on its way in
+    const big = els.filter(el => el.getBoundingClientRect().height > innerHeight * .5);
+    els.splice(0, els.length, ...els.filter(el => !big.includes(el)));
+    const D = 28;   // px a piece glides on its way in
     const shown = new WeakSet();
     const reveal = dir => batch => {
       const hidden = batch.filter(el => !shown.has(el));
       if (!hidden.length) return;
       hidden.forEach(el => shown.add(el));
-      gsap.fromTo(hidden, { autoAlpha: 0, y: D * dir },
-        { autoAlpha: 1, y: 0, duration: 1.1, ease: "power3.out", stagger: .08, overwrite: true,
+      // a fast fling: pieces arrive already in place. Gliding while the page rushes past makes them move against
+      // their neighbours, which reads as jitter; the glide is for normal scrolling speeds
+      if (Math.abs(scrollState.velocity) > 28) { gsap.killTweensOf(hidden); gsap.set(hidden, { clearProps: "transform" }); return; }
+      gsap.fromTo(hidden, { y: D * dir },
+        { y: 0, duration: .8, ease: "power2.out", stagger: .06, overwrite: true,
           onComplete() { gsap.set(this.targets(), { clearProps: "transform" }); } });
     };
-    const reset = dir => el => { gsap.killTweensOf(el); gsap.set(el, { autoAlpha: 0, y: D * dir }); shown.delete(el); };
-    gsap.set(els, { autoAlpha: 0, y: D });
+    const reset = dir => el => { gsap.killTweensOf(el); gsap.set(el, { y: D * dir }); shown.delete(el); };
+    gsap.set(els, { y: D });
     const triggers = [
       ...ScrollTrigger.batch(els, {
-        start: "top 90%", end: "bottom 10%",
+        start: "top bottom", end: "bottom top",
         onEnter: reveal(1),        // scrolling down: up from below
         onEnterBack: reveal(-1),   // scrolling up: down from above
       }),
@@ -109,7 +120,7 @@ function Effects() {
       rt = setTimeout(function again() {
         const h = document.documentElement.scrollHeight;
         if (Math.abs(h - lastH) < 24) return;
-        if (lenis && lenis.isScrolling) { rt = setTimeout(again, 200); return; }
+        if (scrollState.scrolling) { rt = setTimeout(again, 200); return; }
         lastH = h; ScrollTrigger.refresh();
       }, 300);
     });
@@ -122,7 +133,7 @@ function Effects() {
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
     const els = [...document.querySelectorAll("main > section, main > .frieze, main > .bx, body > #root > footer, footer")];
-    const io = new IntersectionObserver(es => es.forEach(e => e.target.toggleAttribute("data-off", !e.isIntersecting)), { rootMargin: "200px 0px" });
+    const io = new IntersectionObserver(es => { es.forEach(e => e.target.toggleAttribute("data-off", !e.isIntersecting)); syncLoops(); }, { rootMargin: "200px 0px" });
     els.forEach(el => io.observe(el));
     return () => { io.disconnect(); els.forEach(el => el.removeAttribute("data-off")); };
   }, []);

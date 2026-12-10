@@ -1,6 +1,6 @@
 import React from "react";
 import { createRoot } from "react-dom/client";
-import "./lib/scroll.js";   // Lenis smooth scroll, started before the app mounts
+import "./lib/scroll.js";   // GSAP plugins + native scroll state, set up before the app mounts
 // Safari gets a few cheaper paints (see html.safari in styles.css); Chrome-based browsers on iOS are WebKit too
 if (/^((?!chrome|chromium|android|crios|fxios|edgios|edg\/).)*safari/i.test(navigator.userAgent) || /iP(hone|ad|od)/.test(navigator.userAgent)) document.documentElement.classList.add("safari");
 import App from "./App.jsx";

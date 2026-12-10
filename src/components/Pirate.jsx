@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from "react";
 import { reduceMotion } from "../lib/ui.jsx";
-import { lenis } from "../lib/scroll.js";
 
 /* The helmsman on his ship: an original cartoon pirate steering the DevOps wheel from the deck of a pirate ship seen
    side-on (raised stern with lit windows, bow and bowsprit, cannons, anchor, black sail, crow's nest, Jolly Roger),
@@ -127,7 +126,7 @@ export function PirateBack() {
     // where the eyes are (page coordinates), measured from the pointer event, when the layout is already up to date,
     // and at most twice a second: measuring inside the animation frame, after the head had just been turned, forced
     // the browser to lay the page out again on every frame of the look
-    const scrollPos = () => (lenis ? lenis.scroll : window.scrollY);
+    const scrollPos = () => window.scrollY;
     let eyeC = null, peyeC = null, measuredAt = -1e9;
     const centre = el => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width ? [r.left + r.width / 2, r.top + r.height / 2 + scrollPos()] : null; };
     const remeasure = () => { eyeC = centre(eye.current); peyeC = centre(peye.current); measuredAt = performance.now(); };

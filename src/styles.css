@@ -23,8 +23,7 @@
 }
 *,*::before,*::after{box-sizing:inherit}
 [hidden]{display:none !important}
-html{scroll-behavior:smooth;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
-html.lenis{scroll-behavior:auto!important}   /* Lenis does the smoothing; native smooth scroll would fight it */
+html{scroll-behavior:auto;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 72px)}
 @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--display);font-variation-settings:"opsz" 16;font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -1795,8 +1794,19 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 @keyframes qp-shine{to{background-position:-250% 0}}
 @media (max-width:700px){.qcard,.qprog{width:100%}.qprog{justify-content:space-between;flex-wrap:wrap;gap:.5rem .6rem}.qp-coins{order:3;width:100%;justify-content:space-between}.qp-coins i{width:18px;height:18px}.qc-tx span{font-size:.8rem}}
 @media (prefers-reduced-motion:reduce){.qc-ic,.qc-ic::after,.qp-coins i.on,.qprog.done{animation:none}}
-.tm-svg{display:block;width:100%;height:auto;max-width:none;overflow:visible;font-family:"Bricolage Grotesque",system-ui,sans-serif;filter:drop-shadow(0 18px 24px rgba(40,25,5,.28))}
-:root[data-theme="dark"] .tm-svg{filter:drop-shadow(0 18px 30px rgba(0,0,0,.6)) brightness(.95)}
+.tm-svg{display:block;width:100%;height:auto;max-width:none;overflow:visible;font-family:"Bricolage Grotesque",system-ui,sans-serif}
+/* map stack: the shadow picture (a canvas, drawn once), the map, and a fixed tint for the dark theme. The map is
+   painted with the rest of the page (no layer of its own: WebKit draws a separate layer's tiles just in time, so a
+   fast fling could show it a frame late) */
+.tm-stage{display:grid;position:relative}
+.tm-stage>svg{grid-area:1/1}
+.tm-stage>.tm-svg:not(.tm-dim){position:relative;z-index:1}
+.tm-top{will-change:transform}   /* its own layer: the trail and checkpoints repaint only themselves */
+.tm-shadow:not([src]){visibility:hidden}
+.tm-shadow{position:absolute;max-width:none;left:-60px;top:-40px;width:calc(100% + 120px);height:calc(100% + 110px);pointer-events:none;z-index:0}
+.tm-dim{position:relative;z-index:2;pointer-events:none;display:none}
+.tm-dim path{fill:#000;fill-opacity:.05}
+:root[data-theme="dark"] .tm-dim{display:block}
 .tm-svg path,.tm-svg circle,.tm-svg rect,.tm-svg ellipse{stroke-linejoin:round;stroke-linecap:round}
 .tm-paper{fill:url(#tm-paper)}
 .tm-edge{fill:none;stroke:#2B2622;stroke-width:2.4}
@@ -1804,15 +1814,14 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .tm-roll-end{fill:#E2B978;stroke:#2B2622;stroke-width:2.2}
 .tm-spiral{fill:none;stroke:#2B2622;stroke-width:1.8}
 .tm-fold{fill:url(#tm-fold-g);stroke:#2B2622;stroke-width:2.2}
-.tm-fold-sh{fill:rgba(70,40,8,.45);filter:url(#tm-soft);transform:translate(-7px,-5px)}
 .tm-cont text{text-anchor:end;font:400 19px "Caveat Brush",cursive;fill:#3B2A17;paint-order:stroke;stroke:#FFF6DF;stroke-width:5px}
 /* scenery */
-.patch{fill:#9CCF7A;opacity:.55;filter:url(#tm-soft)}
+.patch{fill:url(#tm-soft-patch);opacity:.55}
 .pine{fill:#2F8F5B;stroke:#22201D;stroke-width:1.6}
 .leaf{fill:#6DBF4B;stroke:#22201D;stroke-width:1.6}
 .tr{fill:#7A4B26;stroke:#22201D;stroke-width:1.2}
 .mtn{fill:#A9A8B1;stroke:#22201D;stroke-width:1.8}.mtn-sh{fill:#8B8A95}.snow{fill:#fff;stroke:#22201D;stroke-width:1.2}
-.mtn-base{fill:#8D8C96;opacity:.6;filter:url(#tm-soft)}
+.mtn-base{fill:url(#tm-soft-mtn);opacity:.6}
 .lake{fill:#7EC4EC;stroke:#22201D;stroke-width:2.2}
 .lake-in{fill:none;stroke:#B9E2F7;stroke-width:10;opacity:.6;transform:translate(0,8px)}
 .river-o{fill:none;stroke:#22201D;stroke-width:27}
@@ -1833,8 +1842,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 
 /* trail */
 .tm-trail{fill:none;stroke:#22201D;stroke-width:2.6;stroke-dasharray:9 8}
-.tm-draw{fill:none;stroke:#fff;stroke-width:18;stroke-dasharray:1 1;stroke-dashoffset:1}
-.go .tm-draw{stroke-dashoffset:0;transition:stroke-dashoffset 1.8s cubic-bezier(.45,0,.4,1) .1s}
+/* the trail is drawn by the scroll (Work.jsx sets the offset every frame): no transition, it follows the page */
 .tm-side{fill:none;stroke:#6B5A48;stroke-width:2;stroke-dasharray:2 6;opacity:0;transition:opacity .5s .6s}
 .go .tm-side{opacity:.9}
 /* boat + you are here */
@@ -1847,13 +1855,17 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 @keyframes tm-blink{50%{opacity:.25}}
 /* stops */
 .mk{cursor:pointer;outline:none;transition:opacity .22s ease}
-.tmap:not(.go) .mk{opacity:0}
-.go .mk{animation:mk-fadein .4s ease calc(var(--i) * .22s + .15s) backwards}
+/* a checkpoint is on the map once the scroll-drawn trail has reached it (.on): it pops up; when the trail shrinks back
+   past it on the way up, it drops away again */
+.mk:not(.on){opacity:0!important;pointer-events:none}
+.mk.on{animation:mk-fadein .25s ease}
 @keyframes mk-fadein{from{opacity:0}}
+.tm-boat,.tm-here,.tm-cont{transition:opacity .3s ease}
+.tm-boat:not(.on),.tm-here:not(.on),.tm-cont:not(.on){opacity:0}
 .mk-hit{fill:transparent}
 .mk *{pointer-events:none}.mk .mk-hit,.mk .mk-tag,.mk .mk-score{pointer-events:all}
 .mk-in{transform-box:fill-box;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.go .mk-pop{animation:mk-drop .6s cubic-bezier(.3,1.6,.5,1) calc(var(--i) * .22s + .15s) both}
+.mk.on .mk-pop{animation:mk-drop .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes mk-drop{from{translate:0 -26px;scale:.3}to{translate:0 0;scale:1}}
 .tent{fill:#F2884B;stroke:#22201D;stroke-width:2}.tent2{fill:#CF6332;stroke:#22201D;stroke-width:2}.tdoor{fill:#4A2412}
 .pole{stroke:#22201D;stroke-width:2.4}
@@ -1902,7 +1914,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .mk:focus-visible .mk-tag rect{stroke:#E5473A;stroke-width:3}
 @media (hover:none){.mk.dim{opacity:1!important}}
 @media (max-width:700px){.im-hint{font-size:.8rem}.tmap .tm-svg{width:calc(100% + 28px);margin-left:-14px}}
-@media (prefers-reduced-motion:reduce){.go .tm-draw{transition:none}.river-hi,.fall-hi,.cmp,.tm-boat-b,.tm-here circle,.mk-wave,.mk-qb,.im-hint i,.mk-glow{animation:none!important}.go .mk-pop{animation:none}.mk{transition:none}.go .mk{animation:none}}
+@media (prefers-reduced-motion:reduce){.mk.on,.river-hi,.fall-hi,.cmp,.tm-boat-b,.tm-here circle,.mk-wave,.mk-qb,.im-hint i,.mk-glow{animation:none!important}.go .mk-pop{animation:none}.mk{transition:none}.go .mk{animation:none}}
 /* opening a checkpoint: spyglass iris → shovel digs → chest rises → lid bursts open → the card unfolds like a map */
 .ch-back{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;overflow:hidden;background:radial-gradient(circle at var(--ox) var(--oy),rgba(40,30,10,.45),rgba(8,10,28,.82) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);-webkit-clip-path:circle(0 at var(--ox) var(--oy));clip-path:circle(0 at var(--ox) var(--oy));animation:ch-iris .55s cubic-bezier(.6,0,.25,1) forwards}
 @keyframes ch-iris{to{-webkit-clip-path:circle(150vmax at var(--ox) var(--oy));clip-path:circle(150vmax at var(--ox) var(--oy))}}
@@ -2727,4 +2739,4 @@ html.safari .nav.island .nav-shape,html.safari .nav.island.settled .nav-shape{ba
      drawing every frame, which is what stole frames from the scroll. They carry on the moment scrolling stops.
      Motion the GPU does on its own (the ship rocking, the sky's stars and sea, the clouds) keeps running throughout. */
 [data-off] *,[data-off] *::before,[data-off] *::after{animation-play-state:paused!important}
-html.lenis-scrolling .hero svg *,html.lenis-scrolling .bx svg *{animation-play-state:paused!important}
+/* (the hold-still-while-scrolling part is done in src/lib/scroll.js, syncLoops) */
