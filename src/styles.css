@@ -570,7 +570,10 @@ footer p{margin:0;max-width:60ch}
 .tldr .row{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.4rem}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 
-#root{min-height:100vh}
+#smooth-content{min-height:100vh}
+/* #root holds the nav and the overlays, the page itself is in #smooth-content: #root takes no box of its own, so the
+   sticky nav sticks along the whole page (with native scrolling; while the page glides it is fixed, below) */
+#root{display:contents}
 /* ask: real rag */
 .console-bar{flex-wrap:wrap}
 .engine{display:inline-flex;align-items:center;gap:.4rem;font-size:.85rem;padding:.15rem .6rem;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--ink)}
@@ -1801,12 +1804,68 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .tm-stage{display:grid;position:relative}
 .tm-stage>svg{grid-area:1/1}
 .tm-stage>.tm-svg:not(.tm-dim){position:relative;z-index:1}
-.tm-top{will-change:transform}   /* its own layer: the trail and checkpoints repaint only themselves */
+.tm-top,.tm-trail-l{will-change:transform}   /* layers of their own: the trail and the checkpoints repaint only themselves */
+/* (out of the grid's sizing: once drawn they are given the exact size the pictures were drawn at, Work.jsx useBakedScene) */
+.tm-bake,.tm-over{grid-area:1/1;position:absolute;top:0;left:0;z-index:1;display:block;width:100%;height:100%;max-width:none;pointer-events:none}
+.tm-bake:not([src]),.tm-over:not([src]){visibility:hidden}
+/* once the scenery is a picture (Work.jsx, useBakedScene), its live drawing is hidden except the moving bits; so are
+   the top drawing's parts that never change (the folded corner, the outline, the rolled edge: .tm-over shows them) */
+.tm-base.baked :is(path,circle,rect,ellipse,polygon,line,image,text){visibility:hidden}
+.tm-base.baked :is(.river-hi,.fall-hi),.tm-base.baked clipPath *{visibility:visible}
+.tm-top.baked>:is(image,.tm-fold,.tm-edge,.tm-roll,.tm-roll-end,.tm-spiral){visibility:hidden}
 .tm-shadow:not([src]){visibility:hidden}
 .tm-shadow{position:absolute;max-width:none;left:-60px;top:-40px;width:calc(100% + 120px);height:calc(100% + 110px);pointer-events:none;z-index:0}
 .tm-dim{position:relative;z-index:2;pointer-events:none;display:none}
 .tm-dim path{fill:#000;fill-opacity:.05}
 :root[data-theme="dark"] .tm-dim{display:block}
+/* The map unfolds as it scrolls into view and folds away again as it scrolls back out (Work.jsx, the unfold). Until
+   it is fully open it is shown as paper leaves: pictures of the finished map, cut at the folds. Each leaf hangs on the
+   right edge of the one before it (it is that leaf's child, so a leaf still turning carries the rest with it) and
+   swings open from behind it like a panel of a folded map, shading lighter as it comes flat. Every turn is a CSS
+   transition of a transform or an opacity, which the compositor plays at the screen's own rate even while Safari
+   holds the page's own drawing to 30 frames a second (Low Power Mode). The leaves sit under the live map, which takes
+   over once the last leaf is flat (it is the same picture, so nothing changes on screen). */
+/* while the live map shows, the leaves are there but clear: kept drawn, so folding starts without a repaint */
+.tm-leaves{grid-area:1/1;position:relative;z-index:1;pointer-events:none;opacity:0}
+.tm-stage.paper .tm-leaves{opacity:1}
+/* a folded leaf rests just short of edge-on (seen from the front it is a sliver along the fold), and is hidden once it
+   has finished folding; it never turns its back to the viewer, so nothing depends on how a browser draws back faces */
+/* each leaf's width, its piece of the picture (--lw, --bx) and the picture's size (--bs, --lh) come from the pictures
+   themselves (Work.jsx, useBakedScene: every fold on a whole device pixel); plain proportions until then */
+.tm-leaf{position:absolute;top:0;left:100%;width:var(--lw,100%);height:var(--lh,100%);
+  background:var(--tm-over) no-repeat,var(--tm-scene) no-repeat;
+  transform-origin:0 50%;transform:rotateY(84deg);will-change:transform;perspective:1100px;visibility:hidden;
+  transition:transform var(--turn,.75s) cubic-bezier(.6,0,.75,.35),visibility 0s linear var(--turn,.75s)}   /* folding: the reverse of opening */
+/* (--turn: a leaf's turn, quicker while catching up with a fast scroll: Work.jsx sets it on the leaf as it turns) */
+.tm-leaf,.tm-leaf>:is(i,b){background-size:var(--bs,calc(100% * var(--n)) 100%);background-position:var(--bx,calc(100% * var(--k) / (var(--n) - 1))) 0}
+.tm-leaf.open{transform:rotateY(0deg);visibility:visible;transition-timing-function:cubic-bezier(.25,.65,.4,1);transition-delay:0s}
+.tm-leaves>.tm-leaf{left:0;width:var(--lw,calc(100% / var(--n)));transform:none;transition:none}
+/* on a phone the leaves hang one under another (Work.jsx, the tall map): each swings down from the bottom edge of the
+   one above, and --lw / --bx are its height and its piece of the picture, measured down the map */
+.tm-leaves.down .tm-leaf{top:100%;left:0;width:100%;height:var(--lw,100%);transform-origin:50% 0;transform:rotateX(-84deg)}
+.tm-leaves.down .tm-leaf.open{transform:rotateX(0deg)}
+.tm-leaves.down>.tm-leaf.open{top:0;left:0;width:100%;height:var(--lw,calc(100% / var(--n)));transform:none}
+.tm-leaves.down .tm-leaf,.tm-leaves.down .tm-leaf>:is(i,b){background-size:var(--bs,100% calc(100% * var(--n)));background-position:0 var(--bx,calc(100% * var(--k) / (var(--n) - 1)))}
+.tm-leaf>i{position:absolute;inset:0;background-image:var(--tm-sil);background-repeat:no-repeat;opacity:.42;
+  transition:opacity var(--turn,.75s) cubic-bezier(.6,0,.75,.35)}
+.tm-leaf.open>i{opacity:0;transition-timing-function:cubic-bezier(.25,.65,.4,1)}
+/* the crease at a leaf's right edge shows while the next leaf is folded behind it, and smooths out as that one opens */
+.tm-leaf>b{position:absolute;inset:0;background-image:var(--tm-crease);background-repeat:no-repeat;transition:opacity var(--turn,.75s) cubic-bezier(.6,0,.75,.35)}
+.tm-leaf>.tm-leaf.open+b{opacity:0;transition:opacity .45s ease-out}
+/* the map's shadow, cut the same way: each piece fades in as its leaf comes down flat, and out as it lifts. The fade
+   in waits in its curve (barely there for the first 0.3s), not in a delay: Safari hands a delayed transition to the
+   compositor only once the delay is over, so a busy page could make the shadow pop in late */
+.tm-sd{position:absolute;max-width:none;left:-60px;top:-40px;width:calc(100% + 120px);height:calc(100% + 110px);pointer-events:none;z-index:0;
+  visibility:hidden;opacity:0;transition:opacity .3s ease}
+.tm-sd.open{opacity:1;transition:opacity .7s cubic-bezier(.9,0,.6,1)}
+.tm-stage.paper .tm-sd[src]{visibility:visible}
+/* (the trail and the checkpoints stay: the line is drawn over the leaves lying flat, Work.jsx) */
+.tm-stage.paper :is(.tm-shadow,.tm-bake,.tm-over){visibility:hidden}
+/* the river's flowing highlights aren't on the leaves (they would stand still there and jump when the live map took
+   over): they fade out as the map starts to fold and back in once it lies open */
+.tm-base :is(.river-hi,.fall-hi){transition:opacity .6s ease}
+.tm-stage.paper .tm-base :is(.river-hi,.fall-hi){opacity:0;transition-duration:.25s;animation-play-state:paused}
+.tm-stage.still :is(.tm-leaf,.tm-leaf>i,.tm-leaf>b,.tm-sd,.river-hi,.fall-hi){transition:none!important}
 .tm-svg path,.tm-svg circle,.tm-svg rect,.tm-svg ellipse{stroke-linejoin:round;stroke-linecap:round}
 .tm-paper{fill:url(#tm-paper)}
 .tm-edge{fill:none;stroke:#2B2622;stroke-width:2.4}
@@ -1855,17 +1914,18 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 @keyframes tm-blink{50%{opacity:.25}}
 /* stops */
 .mk{cursor:pointer;outline:none;transition:opacity .22s ease}
-/* a checkpoint is on the map once the scroll-drawn trail has reached it (.on): it pops up; when the trail shrinks back
-   past it on the way up, it drops away again */
-.mk:not(.on){opacity:0!important;pointer-events:none}
-.mk.on{animation:mk-fadein .25s ease}
+/* a checkpoint is on the map once the scroll-drawn trail has reached it (data-on): it pops up; when the trail shrinks
+   back past it on the way up, it drops away again. An attribute, not a class: React rewrites a checkpoint's class
+   whenever it is hovered or opened, which wiped a class set by the scroll and hid every checkpoint */
+.mk:not([data-on]){opacity:0!important;pointer-events:none}
+.mk[data-on]{animation:mk-fadein .25s ease}
 @keyframes mk-fadein{from{opacity:0}}
 .tm-boat,.tm-here,.tm-cont{transition:opacity .3s ease}
-.tm-boat:not(.on),.tm-here:not(.on),.tm-cont:not(.on){opacity:0}
+.tm-boat:not([data-on]),.tm-here:not([data-on]),.tm-cont:not([data-on]){opacity:0}
 .mk-hit{fill:transparent}
 .mk *{pointer-events:none}.mk .mk-hit,.mk .mk-tag,.mk .mk-score{pointer-events:all}
 .mk-in{transform-box:fill-box;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
-.mk.on .mk-pop{animation:mk-drop .5s cubic-bezier(.3,1.6,.5,1) both}
+.mk[data-on] .mk-pop{animation:mk-drop .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes mk-drop{from{translate:0 -26px;scale:.3}to{translate:0 0;scale:1}}
 .tent{fill:#F2884B;stroke:#22201D;stroke-width:2}.tent2{fill:#CF6332;stroke:#22201D;stroke-width:2}.tdoor{fill:#4A2412}
 .pole{stroke:#22201D;stroke-width:2.4}
@@ -1913,8 +1973,8 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .mk.dim{opacity:.45}
 .mk:focus-visible .mk-tag rect{stroke:#E5473A;stroke-width:3}
 @media (hover:none){.mk.dim{opacity:1!important}}
-@media (max-width:700px){.im-hint{font-size:.8rem}.tmap .tm-svg{width:calc(100% + 28px);margin-left:-14px}}
-@media (prefers-reduced-motion:reduce){.mk.on,.river-hi,.fall-hi,.cmp,.tm-boat-b,.tm-here circle,.mk-wave,.mk-qb,.im-hint i,.mk-glow{animation:none!important}.go .mk-pop{animation:none}.mk{transition:none}.go .mk{animation:none}}
+@media (max-width:700px){.im-hint{font-size:.8rem}.tmap :is(.tm-svg,.tm-bake,.tm-over,.tm-leaves){width:calc(100% + 28px);margin-left:-14px}.tm-leaf{perspective:700px}}
+@media (prefers-reduced-motion:reduce){.mk[data-on],.river-hi,.fall-hi,.cmp,.tm-boat-b,.tm-here circle,.mk-wave,.mk-qb,.im-hint i,.mk-glow{animation:none!important}.go .mk-pop{animation:none}.mk{transition:none}.go .mk{animation:none}}
 /* opening a checkpoint: spyglass iris → shovel digs → chest rises → lid bursts open → the card unfolds like a map */
 .ch-back{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;overflow:hidden;background:radial-gradient(circle at var(--ox) var(--oy),rgba(40,30,10,.45),rgba(8,10,28,.82) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);-webkit-clip-path:circle(0 at var(--ox) var(--oy));clip-path:circle(0 at var(--ox) var(--oy));animation:ch-iris .55s cubic-bezier(.6,0,.25,1) forwards}
 @keyframes ch-iris{to{-webkit-clip-path:circle(150vmax at var(--ox) var(--oy));clip-path:circle(150vmax at var(--ox) var(--oy))}}
@@ -2740,3 +2800,30 @@ html.safari .nav.island .nav-shape,html.safari .nav.island.settled .nav-shape{ba
      Motion the GPU does on its own (the ship rocking, the sky's stars and sea, the clouds) keeps running throughout. */
 [data-off] *,[data-off] *::before,[data-off] *::after{animation-play-state:paused!important}
 /* (the hold-still-while-scrolling part is done in src/lib/scroll.js, syncLoops) */
+
+/* Ask: the write-up on the left, the chatbot beside it on the right (stacked on narrow screens) */
+.ask-split{width:min(1320px,100% - 2.5rem);display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(2rem,4vw,3.5rem);align-items:start}
+.ask-split>.ask-intro{grid-template-columns:1fr;gap:1.1rem;align-items:start;margin:0;position:sticky;top:calc(env(safe-area-inset-top,0px) + 96px)}
+.ask-split>.ask-intro p{max-width:46ch}
+.ask-split>.console{min-width:0}
+/* the chatbot keeps one fixed size: the chat area fills what the bar, pipeline, follow-ups and input leave and
+   scrolls inside, so asking questions never makes the panel grow */
+@media (min-width:961px){
+  #ask .ask-split>.console{display:flex;flex-direction:column;height:clamp(520px,calc(100vh - 200px),760px)}
+  #ask .ask-split>.console>*{flex:none}
+  #ask .ask-split .thread,#ask .ask-split .thread.idle{flex:1 1 0;height:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  #ask .ask-split .thread.idle{overscroll-behavior:auto}
+}
+@media (max-width:960px){
+  .ask-split{grid-template-columns:1fr;gap:0}
+  .ask-split>.ask-intro{position:static;gap:.75rem;margin-bottom:clamp(2rem,5vw,3.5rem)}
+}
+
+/* The glide (lib/scroll.js, desktop at full frame rate): the page sits in a fixed wrapper and is moved after the
+   native scroll by a transform. The nav stays outside it, so the content starts below the nav's height. */
+html.smooth #smooth-wrapper{position:fixed;inset:0;overflow:hidden}
+html.smooth #smooth-content{padding-top:var(--nav-h,65px);will-change:transform}
+/* CSS sticky can't stick inside the gliding content: there the Ask intro sits centred beside the chatbot */
+@media (min-width:961px){html.smooth .ask-split{align-items:center}html.smooth .ask-split>.ask-intro{position:static}}
+/* while the page glides it lives in a fixed wrapper, so the nav is fixed to the top (same spot, same look) */
+html.smooth .nav{position:fixed;top:env(safe-area-inset-top,0px);left:0;right:0}

@@ -4,6 +4,8 @@ import { retrieve, guard, splitFollowups, answerWithClaude, answerWithBackend, a
 import { resume, RESUME_PDF, RESUME_FILE } from "../lib/data.js";
 import { reduceMotion } from "../lib/ui.jsx";
 import { glideTo } from "../lib/scroll.js";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 const STEPS = ["Input guardrail", "Retriever", "Context", "Generator", "Output check"];
 const SUGGEST = ["Tell me everything about Subham", "What has Subham built with RAG?", "How did he cut costs on Klarifai?", "Is he strong in Terraform?", "Which clients has he worked for?", "Can he design AWS from scratch?"];
@@ -163,6 +165,18 @@ export default function AskResume() {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(-1);
   const [hl, setHl] = useState({ turn: -1, src: -1 });
+  const consoleRef = useRef(null);
+  // the chatbot assembles as you scroll to it, tied to the scroll like the map's trail: the panel rises into place
+  // and its parts (title bar, pipeline, chat, input) settle in one after another. Scroll back up and it comes apart
+  // again. Only transforms move, so it costs the browser nothing to draw.
+  useLayoutEffect(() => {
+    const el = consoleRef.current; if (!el || reduceMotion) return;
+    const parts = [...el.children];
+    const tl = gsap.timeline({ scrollTrigger: { trigger: el, start: "top bottom", end: "top 30%", scrub: true } });
+    tl.fromTo(el, { y: 150 }, { y: 0, ease: "power2.out", duration: 1 }, 0)
+      .fromTo(parts, { y: 70 }, { y: 0, ease: "power2.out", duration: .6, stagger: .1 }, .05);
+    return () => { tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill(); gsap.set([el, ...parts], { clearProps: "transform" }); };
+  }, []);
   const abort = useRef(null), typerRef = useRef(null), threadRef = useRef(null), baseQ = useRef("");
 
   useEffect(() => {
@@ -296,12 +310,12 @@ export default function AskResume() {
 
   return (
     <section className="section" id="ask" data-component="AskResume">
-      <div className="wrap">
-        <div className="section-head">
+      <div className="wrap ask-split">
+        <div className="section-head ask-intro">
           <h2>Ask my resume anything</h2>
           <p>A real retrieval-augmented generation pipeline. Your question passes an input guardrail, BM25 retrieval picks the most relevant passages of my resume, and a language model answers only from those passages, with citations you can click. It remembers the conversation, so follow-up questions work.</p>
         </div>
-        <div className="console">
+        <div className="console" ref={consoleRef} data-noreveal>
           <div className="console-bar"><b className="cb-name"><Bot className="bot-bar" />resume-rag</b><span className={"engine engine-" + engine}><i aria-hidden="true" />{engineLabel}</span><span className="console-count">{resume.chunks.length} passages indexed</span></div>
 
           <RagPipeline trace={trace} />

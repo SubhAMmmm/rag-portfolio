@@ -14,7 +14,7 @@ const MORPH = { duration: .8, ease: "power4.out" };
 const DESK = "(min-width:641px)";
 
 // [section id, label, class, short label for the phone dock]
-const LINKS = [["work", "Work"], ["prod", "Lab"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["contact", "Contact"]];
+const LINKS = [["work", "Work"], ["ask", "Ask"], ["skills", "Skills", "hide-sm"], ["prod", "Lab"], ["contact", "Contact"]];
 // phone helm menu: the sections rise from the wheel as a stack of signal flags in the site's own colours, each square
 // centred on the wheel with its name beside it (x of the flag's left edge, y of its centre, from the wheel's centre;
 // y is flipped upward in the dock). Page order from the top.
@@ -83,7 +83,7 @@ function Mark() {
   );
 }
 
-const STEPS = [["top", "plan"], ["work", "build"], ["prod", "test"], ["ask", "release"], ["skills", "deploy"], ["contact", "monitor"]];
+const STEPS = [["top", "plan"], ["work", "build"], ["ask", "test"], ["skills", "release"], ["prod", "deploy"], ["contact", "monitor"]];
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);

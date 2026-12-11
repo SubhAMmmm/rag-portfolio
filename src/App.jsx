@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { scrollState, syncLoops } from "./lib/scroll.js";
@@ -82,6 +83,7 @@ function Effects() {
     const els = [];
     document.querySelectorAll("main > section:not(.hero) > .wrap").forEach(wrap => {
       [...wrap.children].forEach(ch => {
+        if (ch.hasAttribute("data-noreveal")) return;   // animates itself, tied to the scroll (the chatbot)
         if (ch.classList.contains("section-head")) els.push(...ch.children); else els.push(ch);
       });
     });
@@ -149,16 +151,19 @@ export default function App() {
       <Effects />
       <DayNight />
       <Nav />
+      {/* the page itself lives in the glide's wrapper (lib/scroll.js); the nav and the overlays stay outside it, so their
+          fixed / sticky positioning keeps working */}
+      {createPortal(<>
       <main id="top">
         <Hero />
         <Backdrop />
         <Work />
         <Frieze />
-        <ProdSim />
-        <Frieze />
         <AskResume />
         <Frieze />
         <Skills />
+        <Frieze />
+        <ProdSim />
         <Frieze />
         <Extras />
         <Frieze />
@@ -171,6 +176,7 @@ export default function App() {
           <p>© {new Date().getFullYear()} Subham Sahu</p>
         </div>
       </footer>
+      </>, document.getElementById("smooth-content"))}
       <Terminal />
       <Palette />
       <Hire />

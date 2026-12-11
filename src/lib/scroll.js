@@ -4,12 +4,14 @@ import { ScrollToPlugin } from "gsap/ScrollToPlugin";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
-/* GSAP runs all the scrolling: a Lenis-style smooth wheel on its ticker (below), ScrollTrigger for the reveals and
-   the map's trail, ScrollTo for the glides to a section. Touch keeps the phone's own momentum scrolling.
-   scrollState says whether the page is moving and how fast, for the bits that hold still during a scroll. */
+/* Scrolling. On a desktop that draws at full speed the page glides: a slow, smooth, Lenis-style ease after the real
+   scroll (below). Anywhere else, the browser's own scrolling, which never drops frames. ScrollTrigger runs the reveals
+   and the map's trail either way. scrollState says whether the page is moving and how fast, for the bits that hold
+   still during a scroll. */
 const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const scrollState = { scrolling: false, velocity: 0 };   // velocity: px per 60fps frame, + is down
+const glide = { on: false, y: 0 };                                // is the glide on, and where the page is drawn
 
 /* Looping decorations drawn inside SVGs (the map's river, flags, boat and "!" bubbles, the hero wheel's swell and
    cubes, the margin drawings) hold still while the page scrolls: each of their frames repaints its whole drawing,
@@ -34,62 +36,121 @@ export function syncLoops() {
 }
 
 if (typeof window !== "undefined") {
-  const root = document.documentElement;
+  const root = document.documentElement, body = document.body;
+  const wrapper = document.getElementById("smooth-wrapper"), content = document.getElementById("smooth-content");
+
+  // every ScrollTrigger reads the scroll through here: where the page is drawn (the glide), else the real scroll
+  ScrollTrigger.scrollerProxy(body, {
+    scrollTop(v) { if (arguments.length) { glide.y = v; window.scrollTo(0, v); } else return glide.on ? glide.y : window.scrollY; },
+    getBoundingClientRect: () => ({ top: 0, left: 0, width: innerWidth, height: innerHeight })
+  });
+  ScrollTrigger.defaults({ scroller: body });
+
   let lastY = window.scrollY, lastT = performance.now(), idle = 0;
-  const onScroll = () => {
-    const now = performance.now(), y = window.scrollY;
-    scrollState.velocity = (y - lastY) / Math.max(1, now - lastT) * (1000 / 60);
-    lastY = y; lastT = now;
+  const moving = v => {
+    if (Math.abs(v) < .05 && !scrollState.scrolling) return;
+    scrollState.velocity = v;
     if (!scrollState.scrolling) { scrollState.scrolling = true; syncLoops(); }
     clearTimeout(idle);
     idle = setTimeout(() => { scrollState.scrolling = false; scrollState.velocity = 0; syncLoops(); }, 160);
   };
+
+  /* The glide (desktop). The page content sits in a fixed wrapper; the browser scrolls natively (wheel, trackpad, keys,
+     scroll bar, find-in-page all just work) and every frame the content eases a share of the way to that position,
+     moved by a transform, so each scroll glides out softly like Lenis.
+     That only looks smooth while the browser draws every frame. Safari draws pages at 30 frames a second in macOS Low
+     Power Mode (and when the Mac runs hot), and then ANY script-driven scroll, this one, Lenis, ScrollSmoother, moves
+     in 30fps steps: on the detailed map that read as flicker. The browser's own scrolling isn't held back like that.
+     So the glide is only on while the browser draws at full speed: a few frames are timed every few seconds and the
+     page switches between the glide and native scrolling, only while it stands still, so the switch never shows. */
+  const LAG = 213;   // ms: the glide's time constant (Lenis' lerp ~0.075 per 60fps frame): slow and smooth
+  let ticking = false;
+  const draw = () => { const d = devicePixelRatio || 1; content.style.transform = `translate3d(0,${-Math.round(glide.y * d) / d}px,0)`; };
+  function tick(time, dt) {
+    const to = window.scrollY, from = glide.y;
+    glide.y += (to - glide.y) * (1 - Math.exp(-Math.min(Math.max(dt, 1), 50) / LAG));
+    if (Math.abs(to - glide.y) < .4) glide.y = to;
+    draw();
+    moving((glide.y - from) / Math.max(dt, 1) * (1000 / 60));
+    ScrollTrigger.update();
+    if (glide.y === to) { gsap.ticker.remove(tick); ticking = false; }
+  }
+  const kick = () => { if (glide.on && !ticking) { ticking = true; gsap.ticker.add(tick); } };
+  // the wrapper is as tall as the window; the page's real height lives on <body>, so the native scroll keeps its range
+  const fit = () => { if (glide.on) body.style.height = content.offsetHeight + "px"; };
+  const ro = typeof ResizeObserver !== "undefined" && new ResizeObserver(fit);
+
+  const onScroll = () => {
+    const now = performance.now(), y = window.scrollY, v = (y - lastY) / Math.max(1, now - lastT) * (1000 / 60);
+    lastY = y; lastT = now;
+    if (glide.on) kick(); else moving(v || .1);
+  };
   addEventListener("scroll", onScroll, { passive: true });
 
-  /* Smooth wheel (Lenis-style), on GSAP's ticker: a wheel / trackpad step moves a target, and every frame the page
-     eases a fixed share of the way there (frame-rate independent), so the scroll glides to a soft stop instead of
-     jumping in steps. It moves the real page scroll (no transformed wrapper), so the sticky nav, ScrollTrigger and
-     everything else see a normal page. Touch, keys, the scroll bar and pinch-zoom stay native, and so does any inner
-     box that can still scroll that way (chat thread, terminal, the chest card) and a page locked by a modal. */
+  const glideOn = () => {
+    if (glide.on || !ro) return;
+    const y = window.scrollY, nav = document.querySelector(".nav");
+    if (nav) root.style.setProperty("--nav-h", nav.offsetHeight + "px");
+    body.style.height = root.scrollHeight + "px";      // the document keeps its height, so the scroll can't be clamped
+    glide.on = true; glide.y = y;
+    root.classList.add("smooth");
+    draw(); fit(); ro.observe(content);
+    if (window.scrollY !== y) window.scrollTo(0, y);
+    ScrollTrigger.update();
+  };
+  const glideOff = () => {
+    if (!glide.on) return;
+    const y = window.scrollY;
+    gsap.ticker.remove(tick); ticking = false;
+    glide.on = false; ro.unobserve(content);
+    root.classList.remove("smooth");
+    content.style.transform = ""; body.style.height = "";
+    if (window.scrollY !== y) window.scrollTo(0, y);
+    ScrollTrigger.update();
+  };
+  // the browser may scroll the wrapper itself to show a focused field or a #link target: hand that to the page scroll
+  if (wrapper) wrapper.addEventListener("scroll", () => {
+    const s = wrapper.scrollTop; if (!s) return;
+    wrapper.scrollTop = 0; if (glide.on) window.scrollTo(0, window.scrollY + s);
+  });
+
   const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (!reduce && fine) {
-    const LERP = 0.085, WHEEL = 0.95;
-    let target = 0, cur = 0, last = 0, running = false;
-    // land on whole screen pixels, so the glide's last tiny steps don't shimmer between two positions
-    const px = v => { const d = devicePixelRatio || 1; return Math.round(v * d) / d; };
-    const max = () => root.scrollHeight - innerHeight;
-    const stop = () => { running = false; gsap.ticker.remove(tick); };
-    function tick(time, dt) {
-      // someone else moved the page (keys, scroll bar, a GSAP glide, find-in-page): let them have it
-      if (Math.abs(window.scrollY - last) > 2) return stop();
-      cur += (target - cur) * (1 - Math.pow(1 - LERP, dt / (1000 / 60)));
-      if (Math.abs(target - cur) < 0.4) cur = target;
-      const y = px(cur); window.scrollTo(0, y); last = y;
-      if (cur === target) stop();
-    }
-    const canScroll = (el, dy) => {
-      for (; el && el !== document.body && el !== root; el = el.parentElement) {
-        if (el.scrollHeight <= el.clientHeight) continue;
-        const oy = getComputedStyle(el).overflowY;
-        if (oy !== "auto" && oy !== "scroll") continue;
-        if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
-        if (getComputedStyle(el).overscrollBehaviorY !== "auto") return true;   // contained boxes keep the wheel
-      }
-      return false;
+  if (!reduce && fine && wrapper && content) {
+    // time 16 frames: at full speed some come ~16ms (or ~8ms) apart; held back to 30fps, none comes under ~33ms
+    const sample = () => new Promise(done => {
+      const gaps = []; let last = 0, over = false;
+      const finish = () => {
+        if (over) return; over = true; clearTimeout(timer);
+        if (gaps.length < 12) return done(null);                  // hidden or covered window: no verdict
+        const quick = gaps.filter(g => g < 25).length;
+        done(quick >= 3 ? "fast" : quick === 0 ? "slow" : null);
+      };
+      const timer = setTimeout(finish, 2000);
+      const step = t => { if (over) return; if (last) gaps.push(t - last); last = t; if (gaps.length < 16) requestAnimationFrame(step); else finish(); };
+      requestAnimationFrame(step);
+    });
+    let want = null, prev = null, busy = false;
+    const apply = () => {
+      if (!want || (want === "fast") === glide.on) return;
+      // switch only while the page stands still (no scroll, no glide, no open dialog): it never jumps under the reader
+      if (scrollState.scrolling || ticking || gsap.isTweening(window) || root.style.overflow === "hidden" || body.style.overflow === "hidden") { setTimeout(apply, 400); return; }
+      if (want === "fast") glideOn(); else glideOff();
     };
-    const onWheel = e => {
-      if (e.ctrlKey || e.defaultPrevented) return;                      // pinch-zoom / someone else's wheel
-      const dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1);
-      if (!dy || Math.abs(e.deltaX) > Math.abs(dy)) return;             // sideways swipes stay native
-      if (root.style.overflow === "hidden" || document.body.style.overflow === "hidden") return;
-      if (canScroll(e.target, dy)) return;
-      e.preventDefault();
-      if (!running) { cur = last = target = window.scrollY; running = true; gsap.ticker.add(tick, false, true); }
-      gsap.killTweensOf(window);                                        // a wheel ends any glide to a section
-      target = Math.max(0, Math.min(max(), target + dy * WHEEL));
+    const check = async () => {
+      if (busy || document.hidden) return;
+      busy = true; const v = await sample(); busy = false;
+      if (!v) return;
+      // the first verdict decides; after that a switch needs two in a row, so one busy moment can't flip it
+      if (want === null || v === prev) want = v;
+      prev = v;
+      apply();
     };
-    addEventListener("wheel", onWheel, { passive: false });
-    if (import.meta.hot) import.meta.hot.dispose(() => { removeEventListener("wheel", onWheel); stop(); });
+    check();
+    const every = setInterval(check, 4000);
+    const onVis = () => { if (!document.hidden) check(); };
+    document.addEventListener("visibilitychange", onVis);
+    if (import.meta.hot) import.meta.hot.dispose(() => { clearInterval(every); document.removeEventListener("visibilitychange", onVis); glideOff(); });
+    if (import.meta.env.DEV) window.__scrollMode = m => { want = m === "smooth" ? "fast" : "slow"; prev = want; apply(); };
   }
 
   // in-page links (<a href="#id">) glide like the nav does
@@ -99,7 +160,7 @@ if (typeof window !== "undefined") {
     const id = decodeURIComponent(a.getAttribute("href").slice(1)), el = id ? document.getElementById(id) : null;
     if (id && !el) return;
     e.preventDefault();
-    if (el) glideTo(el); else gsap.to(window, { scrollTo: { y: 0, autoKill: true }, duration: reduce ? 0 : 1, ease: "power4.out", overwrite: true });
+    if (el) glideTo(el); else glideToY(0);
     history.replaceState(null, "", id ? "#" + id : location.pathname + location.search);
   };
   document.addEventListener("click", onClick);
@@ -107,15 +168,22 @@ if (typeof window !== "undefined") {
   if (import.meta.hot) import.meta.hot.dispose(() => { removeEventListener("scroll", onScroll); document.removeEventListener("click", onClick); clearTimeout(idle); });
 }
 
-/** Smoothly scroll the page to an element. block: "start" (under the sticky nav), "center" or "end".
-    Any wheel / touch / key scroll by the reader cancels the glide on the spot (autoKill). */
-export function glideTo(el, { block = "start", duration } = {}) {
-  if (!el) return;
-  const root = document.documentElement, r = el.getBoundingClientRect(), y = window.scrollY;
-  const pad = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-  let to = block === "center" ? y + r.top - (innerHeight - r.height) / 2 : block === "end" ? y + r.bottom - innerHeight + 16 : y + r.top - pad;
-  to = Math.max(0, Math.min(to, root.scrollHeight - innerHeight));
+function glideToY(to) {
+  const y = window.scrollY;
+  to = Math.max(0, Math.min(to, document.documentElement.scrollHeight - innerHeight));
   if (reduce) { window.scrollTo(0, to); return; }
-  const dist = Math.abs(to - y);
-  gsap.to(window, { scrollTo: { y: to, autoKill: true }, duration: duration ?? Math.min(1.5, 0.7 + dist / 5000), ease: "power4.out", overwrite: true });
+  // with the glide on, the real scroll is eased there and the page follows it softly; any wheel / key takes over
+  if (glide.on) { gsap.to(window, { scrollTo: { y: to, autoKill: true }, duration: Math.min(1.4, .7 + Math.abs(to - y) / 5000), ease: "power3.inOut", overwrite: true }); return; }
+  // otherwise the browser's own smooth scroll: it runs off the page's thread, so it keeps the full frame rate even
+  // when the page itself is held to 30fps (Low Power Mode)
+  window.scrollTo({ top: to, behavior: "smooth" });
+}
+
+/** Smoothly scroll the page to an element. block: "start" (under the nav), "center" or "end". */
+export function glideTo(el, { block = "start" } = {}) {
+  if (!el) return;
+  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  // measured where the page is drawn (with the glide on, that trails the real scroll for a moment)
+  const r = el.getBoundingClientRect(), y = glide.on ? glide.y : window.scrollY;
+  glideToY(block === "center" ? y + r.top - (innerHeight - r.height) / 2 : block === "end" ? y + r.bottom - innerHeight + 16 : y + r.top - pad);
 }
