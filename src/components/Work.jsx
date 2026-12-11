@@ -590,6 +590,8 @@ export default function Work() {
       const cl = Math.min(0, sr.left - mr.left), ct = Math.min(0, sr.top - mr.top), cr = Math.max(W, sr.right - mr.left), cb = Math.max(H, sr.bottom - mr.top);
       Object.assign(clip.style, { left: cl + "px", top: ct + "px", width: cr - cl + "px", height: cb - ct + "px" });
       Object.assign(win.style, { width: Ww + "px", height: Wh + "px", left: -cl + "px", top: -ct + "px" });
+      // (on a touch screen the window stands still, over the whole map and its shadow)
+      if (direct) { win.style.transform = `translate(${cl - 50}px, ${ct - 50}px)`; inner.style.transform = `translate(${50 - cl}px, ${50 - ct}px)`; }
       for (const el of [roll, ...lines]) { el.style.height = L0 + "px"; el.style.marginTop = -L0 / 2 + "px"; }
       if (tail) {
         // the half of the plane beyond the line the paper's edge stops on, in the shadow picture's own px
@@ -618,8 +620,15 @@ export default function Work() {
       measure();
       const t = t0 + (t1 - t0) * u, c = Math.cos(t), sn = Math.sin(t), ang = t.toFixed(5) + "rad";
       const s = s0 + u * (s1 - s0), th = Math.sqrt(Math.max(0, 1 - u)), [v0, v1] = across(Math.min(s, s1 - 4), c, sn), a = s - Ww;
-      win.style.transform = `rotate(${ang}) translate(${a}px, ${-Wh / 2}px)`;
-      inner.style.transform = `translate(${-a}px, ${Wh / 2}px) rotate(-${ang})`;
+      if (direct) {
+        // (on a touch screen nothing big turns or slides: the picture stays put, and only the line it is cut along moves,
+        // which a phone redraws without painting anything; a big turned layer moving every step made phones flicker)
+        const q = [c * s, sn * s], B = 6000, P = (x, y) => `${(q[0] - sn * x + c * y).toFixed(1)}px ${(q[1] + c * x + sn * y).toFixed(1)}px`;
+        inner.style.clipPath = `polygon(${P(-B, 0)},${P(B, 0)},${P(B, -B)},${P(-B, -B)})`;
+      } else {
+        win.style.transform = `rotate(${ang}) translate(${a}px, ${-Wh / 2}px)`;
+        inner.style.transform = `translate(${-a}px, ${Wh / 2}px) rotate(-${ang})`;
+      }
       // (the ends turn as a roll its size would, rolling that far)
       const vm = (v0 + v1) / 2, m = (v1 - v0) / L0, r = th * D / 2, spin = (s / (D / 2) * 180 / Math.PI).toFixed(1);
       roll.style.transform = `rotate(${ang}) translate(${s}px, ${vm}px) scale(${th}, ${m})`;
@@ -677,7 +686,7 @@ export default function Work() {
     if (first) update(ust.progress);
     return () => {
       st.kill(); ust.kill(); clearTimeout(swap); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
-      stage.classList.remove("paper", "still", "direct"); tail?.classList.remove("on"); trailSvg.style.clipPath = "";
+      stage.classList.remove("paper", "still", "direct"); tail?.classList.remove("on"); trailSvg.style.clipPath = ""; inner.style.clipPath = "";
       showAll();
     };
   }, [lay, paperOk, hinge]);
