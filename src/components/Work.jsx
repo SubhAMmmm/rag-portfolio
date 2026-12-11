@@ -51,7 +51,7 @@ const L = {
     scene: {
       river: null, cliff: null,
       lake: "M10 1120 C20 1010 60 975 140 980 C220 985 270 960 330 950 C400 940 430 1020 430 1120 Z",
-      forests: [[332, 470, .8], [86, 890, .7]], mountains: [[126, 625, .7]], palms: [], compass: [368, 778, 22],
+      forests: [[120, 376, .75], [86, 890, .7]], mountains: [[126, 625, .7]], palms: [], compass: [336, 124, 22],
       xs: [[366, 400, 8], [222, 712, -8], [68, 262, 6], [212, 560, 10]]
     }
   }
@@ -483,6 +483,12 @@ export default function Work() {
     if (!trail) return;
     const showAll = () => { trail.style.strokeDasharray = ""; trail.style.visibility = ""; stops.concat(ends).forEach(el => el.setAttribute("data-on", "")); };
     if (reduceMotion) { showAll(); return; }
+    // On a touch screen the page scrolls smoothly by itself, and a glide restarted on every scroll step is what makes it
+    // flicker there (the phone plays it on its own clock, so each restart nudges the roll): there the paper just goes
+    // where the scroll has it, step for step (.tm-stage.direct, styles.css). And there the trail isn't drawn on bit by
+    // bit (each step repaints its whole layer, more than a phone has time for): it is drawn once and cut at the paper's
+    // edge, which moves without repainting anything
+    const direct = matchMedia("(hover: none), (pointer: coarse)").matches;
     // where along the route (0..1) the line passes each stop: the nearest of 600 samples to the stop's position
     const L = trail.getTotalLength(), samples = Array.from({ length: 601 }, (_, i) => { const p = trail.getPointAtLength(L * i / 600); return [p.x, p.y]; });
     const along = ([x, y]) => { let best = 0, bd = Infinity; samples.forEach(([sx, sy], i) => { const d = (sx - x) ** 2 + (sy - y) ** 2; if (d < bd) { bd = d; best = i; } }); return best / 600; };
@@ -511,7 +517,8 @@ export default function Work() {
       const len = L * Math.max(0, p), n = Math.floor(len / 17), r = len - n * 17;
       stops.forEach((el, i) => el.toggleAttribute("data-on", p >= at[i] - .002 && (!flat || reach[i][0] * flat.c + reach[i][1] * flat.s <= flat.v)));
       ends.forEach(el => el.toggleAttribute("data-on", p >= hereAt - .002));
-      trail.style.strokeDasharray = "9 8 ".repeat(n) + (Math.min(r, 9) || 0.001).toFixed(2) + " " + Math.ceil(L + 20);
+      const dash = "9 8 ".repeat(n) + (Math.min(r, 9) || 0.001).toFixed(2) + " " + Math.ceil(L + 20);
+      if (dash !== trail.style.strokeDasharray) trail.style.strokeDasharray = dash;
       trail.style.visibility = len < .5 ? "hidden" : "";   // (nothing drawn yet: not even the round cap's dot)
     };
     // the line runs until the route first comes near the paper's edge, and never as far as the boat: the route's tail
@@ -523,7 +530,22 @@ export default function Work() {
     };
     let live = true, want = 0, flat = null;
     // (cap: on the live map the route's tail is drawn on from where the paper left it)
-    const cap = { v: 1 }, draw = () => set(Math.min(want, live ? cap.v : reachAt(flat)), live ? null : flat);
+    // (on a touch screen, on paper: the whole route as far as the fold, cut at the paper's edge, cutTrail)
+    const trailSvg = trailRef.current; let cutAt = { x: 0, y: 0, k: 1 }, cut = "";
+    const cutTrail = f => {
+      let c = "";
+      if (f) {
+        const { x, y, k } = cutAt, [nx, ny] = [f.c, f.s], q = [x + nx * f.v * k, y + ny * f.v * k], B = 5000;
+        const P = (a, b) => `${(q[0] - ny * a + nx * b).toFixed(1)}px ${(q[1] + nx * a + ny * b).toFixed(1)}px`;
+        c = `polygon(${P(-B, 0)},${P(B, 0)},${P(B, -B)},${P(-B, -B)})`;
+      }
+      if (c !== cut) { cut = c; trailSvg.style.clipPath = c; }
+    };
+    const cap = { v: 1 }, draw = () => {
+      if (direct && !live) { cutTrail(flat); return set(Math.min(1, hereAt - .004), flat); }
+      if (direct) cutTrail(null);
+      set(Math.min(want, live ? cap.v : reachAt(flat)), live ? null : flat);
+    };
     set(0);
     // where the map's top is when the unroll and the trail start and end: they run all the way through the map's
     // coming into view, starting as its top comes onto the screen and done (the glide that follows the scroll
@@ -537,10 +559,6 @@ export default function Work() {
     if (paperOk !== lay.vb || !box) return () => { st.kill(); showAll(); };
 
     // the glide to a new scroll position (styles.css, .tm-unroll: the same time and curve)
-    // On a touch screen the page scrolls smoothly by itself, and a glide restarted on every scroll step is what makes it
-    // flicker there (the phone plays it on its own clock, so each restart nudges the roll): there the paper just goes
-    // where the scroll has it, step for step (.tm-stage.direct, styles.css)
-    const direct = matchMedia("(hover: none), (pointer: coarse)").matches;
     const GLIDE = direct ? 0 : 450;
     const clip = box.querySelector(".tm-ur-clip"), win = box.querySelector(".tm-ur-win"), inner = box.querySelector(".tm-ur-in"), roll = box.querySelector(".tm-ur-roll"), sd = box.querySelector(".tm-ur-sd");
     const pic = box.querySelector(".tm-ur-box"), shadow = stage.querySelector(".tm-shadow"), tail = stage.querySelector(".tm-sd-tail");
@@ -560,6 +578,7 @@ export default function Work() {
       const sr = shadow.getBoundingClientRect(), mr = pic.getBoundingClientRect(), H = vb.height * k, diag = Math.hypot(W, H);
       const id = [W, sr.left - mr.left, sr.top - mr.top, sr.width, sr.height].map(v => v.toFixed(1)).join(" ");
       if (id === geo) return; geo = id;
+      const tr = trailSvg.getBoundingClientRect(); cutAt = { x: mr.left - tr.left, y: mr.top - tr.top, k };
       D = Math.round(Math.min(72, Math.max(30, W * .065))); box.style.setProperty("--rd", D + "px");
       // the outlines as thick as the map's own (2.2 of its units), on the ends too (drawn 100 units across)
       const line = 2.2 * k; box.style.setProperty("--sw", line.toFixed(2) + "px");
@@ -608,6 +627,7 @@ export default function Work() {
       lines.forEach((el, i) => { el.style.transform = `rotate(${ang}) translate(${s + (i ? r : -r)}px, ${vm}px) scale(${Math.min(1, th * 6).toFixed(3)}, ${m})`; });
       caps.forEach((el, i) => { el.style.transform = `rotate(${ang}) translate(${s}px, ${i ? v1 : v0}px) rotate(${spin}deg) scale(${v1 > v0 ? th : 0})`; });
       tail?.classList.toggle("on", u >= 1);
+      if (direct) flat = th < .02 ? null : { c, s: sn, v: (s - th * D / 2) / k };
     };
     // where the flat paper ends right now, read from the roll as it glides (so the trail keeps up with it)
     const track = () => {
@@ -634,7 +654,8 @@ export default function Work() {
       target = u; clearTimeout(swap);
       if (u < 1) toPaper();
       put(u);
-      until = performance.now() + GLIDE + 50; if (!raf) raf = requestAnimationFrame(track);
+      if (direct) { if (!live) draw(); }
+      else { until = performance.now() + GLIDE + 50; if (!raf) raf = requestAnimationFrame(track); }
       // the live map takes over once the paper lies open
       if (u >= 1) { if (direct) toLive(false); else swap = setTimeout(() => toLive(false), GLIDE + 60); }
     };
@@ -656,7 +677,7 @@ export default function Work() {
     if (first) update(ust.progress);
     return () => {
       st.kill(); ust.kill(); clearTimeout(swap); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
-      stage.classList.remove("paper", "still", "direct"); tail?.classList.remove("on");
+      stage.classList.remove("paper", "still", "direct"); tail?.classList.remove("on"); trailSvg.style.clipPath = "";
       showAll();
     };
   }, [lay, paperOk, hinge]);
