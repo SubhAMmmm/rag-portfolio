@@ -503,8 +503,11 @@ export default function Work() {
     // ...and where the browser can tie an animation to the scroll itself (ScrollTimeline: Chrome), the roll is moved by
     // the scroll on the compositor, in the same frame as the page, never a frame behind it: set from script, the roll
     // waited for the page's own thread, and on a phone that falls behind now and then, so it jittered against the page
-    // (.tm-stage.sda). The paper then lies still and whole, and a cover in the page's colour slides off it instead of a
-    // turned window sliding open over it: a plain colour costs the phone nothing to move, a turned picture a lot
+    // (.tm-stage.sda). The paper is then the live map itself, lying still and whole, checkpoints, trail and all, and a
+    // cover in the page's colour slides off it instead of a turned window sliding open over a copy of it: a plain colour
+    // costs the phone nothing to move, a turned picture a lot. And when the roll is done nothing is swapped (the copy
+    // for the live map made the phone draw the whole map's pictures again in one go, and the screen blinked): only
+    // the cover over the folded corner fades away
     const sda = direct && typeof ScrollTimeline === "function";
     // where along the route (0..1) the line passes each stop: the nearest of 600 samples to the stop's position
     const L = trail.getTotalLength(), samples = Array.from({ length: 601 }, (_, i) => { const p = trail.getPointAtLength(L * i / 600); return [p.x, p.y]; });
@@ -553,6 +556,8 @@ export default function Work() {
     // (on a touch screen the trail is drawn whole, once: on paper the live one is hidden and the paper's copy shows)
     const trailSvg = trailRef.current, onPaper = on => { trailSvg.style.visibility = on ? "hidden" : ""; };
     const cap = { v: 1 }, draw = () => {
+      // (sda: the live map is the paper, all drawn from the start, uncovered as it unrolls: nothing to change)
+      if (sda) { onPaper(false); return set(1); }
       if (direct) { onPaper(!live); return set(1, live ? null : flat); }
       set(Math.min(want, live ? cap.v : reachAt(flat)), live ? null : flat);
     };
@@ -658,8 +663,8 @@ export default function Work() {
     };
     const put = u => {
       tail?.classList.toggle("on", u >= 1);
-      // (with the scroll moving the roll, only where the paper lies flat is needed here, for the checkpoints)
-      if (sda) { flat = flatAt(u); return; }
+      // (with the scroll moving the roll and uncovering the live map, there is nothing to do here)
+      if (sda) return;
       measure();
       const P = pose(u);
       win.style.transform = P.win; inner.style.transform = P.inner; roll.style.transform = P.roll;
