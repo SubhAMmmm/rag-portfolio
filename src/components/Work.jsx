@@ -29,10 +29,6 @@ const ALL = STOPS;
 const L = {
   wide: {
     vb: "0 0 1000 680", end: [906, 598],
-    // the map unfolds in 6 leaves while its top scrolls from 88% to 52% of the screen; the trail is drawn from there
-    // (its top at 48%) and is complete by the time 75% of the map is on screen (Work, the unfold: `when`: on most
-    // screens both come a little later than these numbers, to fit that)
-    leaves: 6, unfold: [88, 52], trail: 48,
     paper: "M46 72 L515 44 L532 70 L550 40 L975 32 L966 182 L992 198 L962 214 L972 562 L884 654 L752 650 L738 630 L722 654 L26 644 L36 424 L10 408 L36 394 Z",
     fold: "M972 562 Q920 578 878 563 Q894 612 884 654 Z", foldG: [926, 610, 878, 563],
     curl: { x: 46, y: 86, rx: 20, ry: 23, wedge: "M46 63 Q210 32 364 53 Q210 64 46 109 Z", g: [200, 40, 200, 84] },
@@ -47,8 +43,6 @@ const L = {
   },
   tall: {
     vb: "0 0 420 1120", end: [338, 1030],
-    // (`down: true` would unfold it downward instead, each leaf hanging from the bottom edge of the one above)
-    leaves: 4, unfold: [78, 42], trail: 34,
     paper: "M42 62 L390 42 L398 300 L416 312 L392 326 L398 990 L320 1082 L252 1084 L236 1062 L220 1086 L24 1078 L34 700 L12 688 L33 676 Z",
     fold: "M398 990 Q352 1008 305 1003 Q318 1046 320 1082 Z", foldG: [352, 1044, 305, 1003],
     curl: { x: 42, y: 74, rx: 16, ry: 18, wedge: "M42 56 Q140 33 234 51 Q130 58 42 92 Z", g: [130, 36, 130, 74] },
@@ -247,8 +241,8 @@ function Chest({ s, onClose }) {
 /** The map's soft drop shadow, painted once into a canvas with the canvas's own shadow (the same look as the old CSS
     drop-shadow), and repainted only when the map changes size or the theme changes. Scrolling just moves a finished
     picture: no filter to recompute, nothing to redraw when a fast scroll brings it back on screen. */
-function MapShadow({ vb, paper, mapRef, leaves = 0, down = false }) {
-  const ref = useRef(null), cuts = useRef([]);
+function MapShadow({ vb, paper, mapRef }) {
+  const ref = useRef(null);
   useEffect(() => {
     const img = ref.current, svg = mapRef.current; if (!img || !svg) return;
     const [vx, vy, vw] = vb.split(/[\s,]+/).map(Number);
@@ -267,19 +261,12 @@ function MapShadow({ vb, paper, mapRef, leaves = 0, down = false }) {
       x.shadowBlur = (dark ? 30 : 24) * dpr; x.shadowOffsetX = FAR * dpr; x.shadowOffsetY = 18 * dpr;
       x.setTransform(k * dpr, 0, 0, k * dpr, (sr.left - cr.left - FAR) * dpr - vx * k * dpr, (sr.top - cr.top) * dpr - vy * k * dpr);
       x.fillStyle = "#000"; x.fill(new Path2D(paper));
-      // the pieces under each leaf of the folding map (Work, the unfold): the same picture, cut at the folds; the
-      // first and the last piece also take the shadow's margin beyond the map's sides
-      // (across for leaves side by side, down for leaves one under another)
-      const o = down ? sr.top - cr.top : sr.left - cr.left, lw = (down ? sr.height : sr.width) / leaves, size = down ? cr.height : cr.width;
-      cuts.current.forEach((el, i) => {
-        if (!el || i >= leaves) return;
-        const a = (i ? o + i * lw : 0).toFixed(2), b = (i < leaves - 1 ? size - o - (i + 1) * lw : 0).toFixed(2);
-        el.style.clipPath = down ? `inset(${a}px 0 ${b}px 0)` : `inset(0 ${b}px 0 ${a}px)`;
-      });
       c.toBlob(bl => {
         if (dead || !bl) return;
         const old = url; url = URL.createObjectURL(bl); img.src = url;
-        cuts.current.forEach(el => { if (el) el.src = url; });
+        // (and its copies for the unrolling map: the one it uncovers with the paper, and the strip beyond where the paper
+        // stops, Work, the unroll)
+        img.parentElement?.querySelectorAll(".tm-ur-sd,.tm-sd-tail").forEach(el => { el.src = url; });
         if (old) URL.revokeObjectURL(old);
       });
     };
@@ -288,11 +275,8 @@ function MapShadow({ vb, paper, mapRef, leaves = 0, down = false }) {
     const ro = new ResizeObserver(later); ro.observe(svg);
     const mo = new MutationObserver(later); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     return () => { dead = true; cancelAnimationFrame(raf); ro.disconnect(); mo.disconnect(); if (url) URL.revokeObjectURL(url); };
-  }, [vb, paper, mapRef, leaves, down]);
-  return (<>
-    <img ref={ref} className="tm-shadow" alt="" aria-hidden="true" />
-    {Array.from({ length: leaves }, (_, i) => <img key={i} ref={el => { cuts.current[i] = el; }} className={"tm-sd" + (i ? "" : " open")} alt="" aria-hidden="true" />)}
-  </>);
+  }, [vb, paper, mapRef]);
+  return <img ref={ref} className="tm-shadow" alt="" aria-hidden="true" />;
 }
 
 /* the folded corner's soft shadow, blurred once into a picture (a live SVG blur is redrawn whenever the map repaints) */
@@ -317,7 +301,7 @@ function FoldShadow({ fold }) {
    on top; the compass "N" is drawn into the picture in the page's own font (a picture of an SVG can't use it). The
    parts of the top drawing that never come and go (the folded corner and its shadow, the paper's outline, the rolled
    edge) become a second picture, laid over the trail as they were. Redrawn only when the map changes size. The
-   unfolding map's leaves are cut from the same two pictures, so the live map and the leaves match to the pixel. */
+   unrolling map shows the same two pictures, so the live map and the paper match to the pixel. */
 const LIVE = ".river-hi,.fall-hi,text";
 // (not visibility: once the pictures show, the drawing itself is hidden, and a redraw for a new size must not copy that)
 const PROPS = ["fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "opacity", "display", "paint-order", "stop-color", "stop-opacity"];
@@ -355,8 +339,17 @@ function drawText(x, svg, dpr) {
   x.setTransform(1, 0, 0, 1, 0, 0);
 }
 
-/* o: { base, top, scene, over, leaves } refs (the two drawings, the two pictures, the leaves' box), folds (how many
-   leaves), onReady (told the layout once the leaves can unfold) */
+/* The crease of the map's folded bottom right corner (lay.fold: a flap folded over along the paper's edge from A to B,
+   its tip at P): the unrolling paper stops along it (Work, the unroll). n: square to it, pointing off the paper */
+function creaseOf(lay) {
+  const v = lay.fold.match(/-?\d+(\.\d+)?/g).map(Number), A = [v[0], v[1]], P = [v[4], v[5]], B = [v[8], v[9]];
+  const l = Math.hypot(B[0] - A[0], B[1] - A[1]), u = [(B[0] - A[0]) / l, (B[1] - A[1]) / l];
+  let n = [u[1], -u[0]]; if (n[0] * (P[0] - A[0]) + n[1] * (P[1] - A[1]) > 0) n = [-n[0], -n[1]];
+  return { A, B, n };
+}
+
+/* o: { base, top, scene, over, roll } refs (the two drawings, the two pictures, the unrolling paper's box), onReady
+   (told the layout once the paper can unroll) */
 function useBakedScene(key, o) {
   const opts = useRef(o); opts.current = o;
   useEffect(() => {
@@ -372,18 +365,13 @@ function useBakedScene(key, o) {
       const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
       return { dpr, W, H, id: `${W} ${H} ${dpr}` };
     };
-    // lay the pictures and the leaves out to the size they were drawn for (g), or back to plain proportions (null) while
-    // a new size waits for its pictures. Each fold falls on a whole device pixel, and so does every leaf's piece of the
-    // picture: an open leaf shows exactly the pixels the live map shows there, and two leaves meet without a seam
+    // lay the pictures and the unrolling paper out to the size they were drawn for (g), or back to plain proportions
+    // (null) while a new size waits for its pictures: the paper, unrolled, shows exactly the pixels the live map shows
     const fit = g => {
       for (const el of [img, overImg]) { el.style.width = g ? g.w + "px" : ""; el.style.height = g ? g.h + "px" : ""; }
-      const box = opts.current.leaves.current; if (!box) return;
-      if (g) { box.style.setProperty("--bs", `${g.w}px ${g.h}px`); box.style.setProperty("--lh", g.h + "px"); }
-      else { box.style.removeProperty("--bs"); box.style.removeProperty("--lh"); }
-      box.querySelectorAll(".tm-leaf").forEach((l, k) => {
-        if (g && k + 1 < g.xs.length) { l.style.setProperty("--lw", g.xs[k + 1] - g.xs[k] + "px"); l.style.setProperty("--bx", -g.xs[k] + "px"); }
-        else { l.style.removeProperty("--lw"); l.style.removeProperty("--bx"); }
-      });
+      const box = opts.current.roll.current; if (!box) return;
+      if (g) { box.style.setProperty("--rw", g.w + "px"); box.style.setProperty("--rh", g.h + "px"); }
+      else { box.style.removeProperty("--rw"); box.style.removeProperty("--rh"); }
     };
     const bake = async () => {
       if (dead) return;
@@ -391,8 +379,7 @@ function useBakedScene(key, o) {
       if (id === done) { fit(geo); return; }
       if (id === doing) return;
       const my = ++gen, stale = () => dead || my !== gen; doing = id;
-      // xs: where the folds fall (across the map, or down it when the leaves hang one under another)
-      const w = W / dpr, h = H / dpr, n = opts.current.folds, down = opts.current.down, xs = Array.from({ length: n + 1 }, (_, i) => Math.round((down ? H : W) * i / n) / dpr);
+      const w = W / dpr, h = H / dpr;
       const vb = svg.viewBox.baseVal, kx = w / vb.width, ky = h / vb.height, mine = [];
       const drop = () => { mine.forEach(u => URL.revokeObjectURL(u)); if (my === gen) doing = ""; };
       // the drawings fill the pictures exactly (the rounding to whole pixels moves nothing by more than half of one)
@@ -406,33 +393,21 @@ function useBakedScene(key, o) {
         const oc = canvas(W, H), y = oc.getContext("2d"), im = top.querySelector("image");
         if (im) y.drawImage(await picture(im.getAttribute("href")), (im.x.baseVal.value - vb.x) * kx * dpr, (im.y.baseVal.value - vb.y) * ky * dpr, im.width.baseVal.value * kx * dpr, im.height.baseVal.value * ky * dpr);
         y.drawImage(await picture(svgData(fill(styledCopy(top, el => el.matches("image") || !!el.closest(".mk,.tm-boat,.tm-here,.tm-cont"))), w, h)), 0, 0, W, H);
-        // the shade a leaf wears while it is turned away from the light: the map's own shape (paper, rolled edge,
-        // folded corner) in one dark colour
-        const lc = canvas(w, h), z = lc.getContext("2d");
-        z.drawImage(sc, 0, 0, lc.width, lc.height); z.drawImage(oc, 0, 0, lc.width, lc.height);
-        z.globalCompositeOperation = "source-in"; z.fillStyle = "#3B2508"; z.fillRect(0, 0, lc.width, lc.height);
-        // and the creases: a soft shadow along each fold, where the paper bends back while the next leaf is folded
-        const cc = canvas(w, h), q = cc.getContext("2d"), s = (down ? cc.height / h : cc.width / w);
-        for (let i = 1; i < n; i++) {
-          const f = xs[i] * s, g = down ? q.createLinearGradient(0, f - 16, 0, f) : q.createLinearGradient(f - 16, 0, f, 0);
-          g.addColorStop(0, "rgba(59,37,8,0)"); g.addColorStop(.7, "rgba(59,37,8,.16)"); g.addColorStop(1, "rgba(59,37,8,.42)");
-          q.fillStyle = g; if (down) q.fillRect(0, f - 16, cc.width, 16); else q.fillRect(f - 16, 0, 16, cc.height);
-        }
-        q.globalCompositeOperation = "destination-in"; q.drawImage(lc, 0, 0);
-        for (const c of [sc, oc, lc, cc]) { const u = await pngUrl(c); if (!u) throw new Error("no picture"); mine.push(u); }
+        const pics = [sc, oc];
+        for (const c of pics) { const u = await pngUrl(c); if (!u) throw new Error("no picture"); mine.push(u); }
       } catch { drop(); return; }   // a browser that can't draw an SVG into a canvas keeps the live drawing
       if (stale()) { drop(); return; }
-      const [sceneUrl, overUrl, shadeUrl, creaseUrl] = mine;
+      const [sceneUrl, overUrl] = mine;
       await Promise.all([show(img, sceneUrl), show(overImg, overUrl)]);
       if (stale()) { drop(); return; }
-      geo = { w, h, xs }; fit(geo); done = id; doing = "";
+      geo = { w, h }; fit(geo); done = id; doing = "";
       svg.classList.add("baked"); top.classList.add("baked");
-      const box = opts.current.leaves.current;
-      if (box) [["--tm-scene", sceneUrl], ["--tm-over", overUrl], ["--tm-sil", shadeUrl], ["--tm-crease", creaseUrl]].forEach(([v, u]) => box.style.setProperty(v, `url("${u}")`));
+      const box = opts.current.roll.current;
+      if (box) [["--tm-scene", sceneUrl], ["--tm-over", overUrl]].forEach(([v, u]) => box.style.setProperty(v, `url("${u}")`));
       urls.forEach(u => URL.revokeObjectURL(u)); urls = mine;
       if (box && !reduceMotion) opts.current.onReady(key);
     };
-    // a new size: the old pictures stretch to it (and the leaves go back to plain proportions) until new ones are
+    // a new size: the old pictures stretch to it (and the paper goes back to plain proportions) until new ones are
     // drawn; back at the size they were drawn for, they fit again (and any drawing for another size is dropped)
     const later = () => {
       const { id } = measure();
@@ -448,12 +423,24 @@ function useBakedScene(key, o) {
   }, [key]);
 }
 
-/* the unfolding map's leaves: leaf 0 holds leaf 1 on its right edge, leaf 1 holds leaf 2, and so on. In each: its
-   shade (<i>), the next leaf, and the crease along its right edge (<b>) */
-function Leaves({ n, boxRef, down }) {
-  let leaf = null;
-  for (let k = n - 1; k >= 0; k--) leaf = <div className={"tm-leaf" + (k ? "" : " open")} style={{ "--k": k }}>{k > 0 && <i />}{leaf}{leaf && <b />}</div>;
-  return <div ref={boxRef} className={"tm-leaves" + (down ? " down" : "")} style={{ "--n": n }} aria-hidden="true">{leaf}</div>;
+/* the unrolling map (styles.css, .tm-unroll): the map and its shadow in a window turned to lie across the map's
+   diagonal, which slides open toward the folded bottom right corner while what is in it slides back by just as much (so it
+   stays put and is uncovered, not moved), and the roll of paper still to come, riding along the window's edge: drawn
+   like the map's own rolled corner (its tube, its outline, the spiral ends), its body, its two outlines and its two
+   ends each moved on their own (so the outlines keep their width as the roll thins), the ends turning as it rolls */
+const SPIRAL = "M23 0 a23 23 0 1 0 -23 23 a13.8 13.8 0 1 1 -4.6 -25.3";
+function Unroll({ boxRef }) {
+  const end = <svg className="tm-ur-end" viewBox="-50 -50 100 100"><circle r="46" /><path d={SPIRAL} /></svg>;
+  return (
+    <div ref={boxRef} className="tm-unroll" aria-hidden="true">
+      <div className="tm-ur-box">
+        <div className="tm-ur-win"><div className="tm-ur-in"><img className="tm-ur-sd" alt="" /><div className="tm-ur-pic" /></div></div>
+        <div className="tm-ur-roll"><i /></div>
+        <i className="tm-ur-ln" /><i className="tm-ur-ln" />
+        {end}{end}
+      </div>
+    </div>
+  );
 }
 
 export default function Work() {
@@ -467,145 +454,203 @@ export default function Work() {
   // the hunt starts fresh on every visit (every stop back to "!"); the old saved progress is cleared once
   const [seen, setSeen] = useState([]);
   useEffect(() => { try { localStorage.removeItem("map-seen"); } catch { /* private mode */ } }, []);
-  const ref = useRef(null), stageRef = useRef(null), mapRef = useRef(null), topRef = useRef(null), trailRef = useRef(null), bakeRef = useRef(null), overRef = useRef(null), leavesRef = useRef(null);
-  // which layout the leaves' pictures are ready for (the map unfolds only once they are)
+  const ref = useRef(null), stageRef = useRef(null), mapRef = useRef(null), topRef = useRef(null), trailRef = useRef(null), bakeRef = useRef(null), overRef = useRef(null), rollRef = useRef(null);
+  // which layout the paper's pictures are ready for (the map unrolls only once they are)
   const [paperOk, setPaperOk] = useState("");
-  useBakedScene(lay.vb, { base: mapRef, top: topRef, scene: bakeRef, over: overRef, leaves: leavesRef, folds: lay.leaves, down: !!lay.down, onReady: setPaperOk });
+  const hinge = useMemo(() => creaseOf(lay), [lay]);
+  useBakedScene(lay.vb, { base: mapRef, top: topRef, scene: bakeRef, over: overRef, roll: rollRef, onReady: setPaperOk });
   useEffect(() => {
     if (reduceMotion) { setGo(true); return; }
     // start as soon as the map's top is well into view (not once a fifth of the tall map is showing)
     const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setGo(true); io.disconnect(); } }, { rootMargin: "0px 0px -12% 0px" });
     io.observe(ref.current); return () => io.disconnect();
   }, []);
-  /* The map unfolds as it scrolls into view, and the trail is drawn across it as it opens.
-     Unfolding: the scroll decides how many leaves are open and the leaves turn one after another, a little apart, each
-     a CSS transition the compositor plays at the screen's full rate; scrolling back folds them away again, last first.
-     A fast fling unfolds them in a quick ripple instead of all at once. When the last leaf lies flat the live map takes
-     over (the same picture).
+  /* The map unrolls as it scrolls into view, and the trail is drawn across it as it opens.
+     Unrolling: the scroll sets how far the paper is unrolled, and the paper and its roll glide there in a CSS transition
+     of transforms only, which the compositor plays at the screen's full rate (even while Safari holds the page's own
+     drawing to 30 frames a second, Low Power Mode); a new scroll position just sends them on from wherever they are.
+     Scrolling back rolls it up again. Once it lies fully open the live map takes over (the same picture).
      The trail is drawn by the scroll, frame by frame: scrolling down the dashed line grows along the route and each
      checkpoint pops up the moment the line reaches it (then the boat and "you are here" at its end); scrolling back up
      the line shrinks and the checkpoints drop away again, in reverse. Each stop's distance along the route is measured
-     once, so a stop switches exactly where the line passes it. While the map is still unfolding, the line only runs
-     over the leaves already lying flat (the route goes left to right, as the leaves open): it reaches onto each leaf as
-     the leaf comes down, with the checkpoints on it, and pulls back off a leaf, checkpoints and all, as it lifts. */
+     once, so a stop switches exactly where the line passes it. While the map is unrolling, the line only runs over the
+     paper already lying flat (the route goes left to right, as the paper opens): it follows the roll, the checkpoints
+     coming out as the roll passes them, and it is wound back in, checkpoints and all, as the paper rolls up. */
   useEffect(() => {
     const svg = mapRef.current, top = topRef.current, stage = stageRef.current; if (!svg || !top || !stage || !trailRef.current) return;
     const trail = trailRef.current.querySelector(".tm-trail");
     const stops = [...top.querySelectorAll(".mk")], ends = [...top.querySelectorAll(".tm-boat,.tm-here,.tm-cont")];
     if (!trail) return;
-    const showAll = () => { trail.style.strokeDasharray = ""; stops.concat(ends).forEach(el => el.setAttribute("data-on", "")); };
+    const showAll = () => { trail.style.strokeDasharray = ""; trail.style.visibility = ""; stops.concat(ends).forEach(el => el.setAttribute("data-on", "")); };
     if (reduceMotion) { showAll(); return; }
     // where along the route (0..1) the line passes each stop: the nearest of 600 samples to the stop's position
     const L = trail.getTotalLength(), samples = Array.from({ length: 601 }, (_, i) => { const p = trail.getPointAtLength(L * i / 600); return [p.x, p.y]; });
     const along = ([x, y]) => { let best = 0, bd = Infinity; samples.forEach(([sx, sy], i) => { const d = (sx - x) ** 2 + (sy - y) ** 2; if (d < bd) { bd = d; best = i; } }); return best / 600; };
     const at = STOPS.map(st => along(lay.at[st.id])), hereAt = along(lay.at.here);
-    // how far right (or, on a map unfolding downward, how far down) each checkpoint reaches, glyph and name tag and
-    // all, so it only shows on leaves lying flat
-    const down = !!lay.down;
-    const right = stops.map((el, i) => {
-      const [x, y] = lay.at[STOPS[i].id];
-      if (down) { const bb = el.getBBox(); return y + bb.y + bb.height + 4; }
-      return x + Math.max(64, (el.querySelector(".mk-tag rect")?.width.baseVal.value || 0) / 2 + 4);
+    // the map unrolls from its top left corner: the paper's edge, where it comes off the roll, is a straight line that
+    // sweeps across toward the bottom right, turning a little as it goes until it lies along the crease of the folded
+    // bottom right corner, where it stops. How far each checkpoint reaches (its bottom right corner, glyph and name tag
+    // and score and all, in the map's own units), so it only shows on paper lying flat
+    const vb = svg.viewBox.baseVal;
+    const reach = stops.map((el, i) => {
+      const [x, y] = lay.at[STOPS[i].id]; let x1 = 64, y1 = 0;
+      el.querySelectorAll(".mk-hit,.mk-tag>rect,.mk-score>rect").forEach(r => {
+        let dy = 0; for (let g = r.parentNode; g && g !== el; g = g.parentNode) dy += g.transform?.baseVal.consolidate()?.matrix.f || 0;
+        const bb = r.getBBox(); x1 = Math.max(x1, bb.x + bb.width); y1 = Math.max(y1, dy + bb.y + bb.height);
+      });
+      return [x + x1 + 4 - vb.x, y + y1 + 4 - vb.y];
     });
-    let last = -1, lastB = -1;
-    // p: how much of the route is drawn; b: how far right (in the map's own units) checkpoints may show
-    const set = (p, b = Infinity) => {
-      if (Math.abs(p - last) < .0005 && b === lastB) return; last = p; lastB = b;
+    let last = -1, lastB = "";
+    // p: how much of the route is drawn; flat: where the flat paper ends (null: everywhere), as { c, s, v }: the line
+    // of points whose x·c + y·s is v (in the map's own units, from its top left corner)
+    const set = (p, flat = null) => {
+      const key = flat ? `${flat.c.toFixed(4)} ${flat.v.toFixed(1)}` : "";
+      if (Math.abs(p - last) < .0005 && key === lastB) return; last = p; lastB = key;
       // the drawn part is the trail's own 9-on 8-off dashes up to p, then one gap longer than the route: no mask, which
       // Safari would repaint into a buffer of its own on every scroll frame
       const len = L * Math.max(0, p), n = Math.floor(len / 17), r = len - n * 17;
-      stops.forEach((el, i) => el.toggleAttribute("data-on", p >= at[i] - .002 && right[i] <= b));
+      stops.forEach((el, i) => el.toggleAttribute("data-on", p >= at[i] - .002 && (!flat || reach[i][0] * flat.c + reach[i][1] * flat.s <= flat.v)));
       ends.forEach(el => el.toggleAttribute("data-on", p >= hereAt - .002));
       trail.style.strokeDasharray = "9 8 ".repeat(n) + (Math.min(r, 9) || 0.001).toFixed(2) + " " + Math.ceil(L + 20);
+      trail.style.visibility = len < .5 ? "hidden" : "";   // (nothing drawn yet: not even the round cap's dot)
     };
-    // the leaves lying flat (`flat` of the `folds`): where they end, and how far along the route the line can run before
-    // it leaves them (it stops just short of the fold, and short of the boat: the route's tail runs under the folded
-    // corner, which on the leaves is part of the picture, so it waits for the live map)
-    const vb = svg.viewBox.baseVal, folds = lay.leaves, edge = f => f >= folds ? Infinity : down ? vb.y + vb.height * f / folds : vb.x + vb.width * f / folds;
-    const reach = Array.from({ length: folds + 1 }, (_, f) => { const i = samples.findIndex(([x, y]) => (down ? y : x) > edge(f) - 8); return Math.min(i < 0 ? 1 : Math.max(0, i - 1) / 600, hereAt - .004); });
-    let live = true, want = 0, flat = folds;
-    const cap = { v: 1 }, draw = () => set(Math.min(want, cap.v), live ? Infinity : edge(flat));
-    const goal = () => live ? 1 : reach[flat];
-    // the line catches up with what the flat leaves allow (steadily onto a leaf that came down, quickly off one lifting)
-    const follow = () => {
-      const g = goal(); gsap.killTweensOf(cap);
-      if (Math.abs(cap.v - g) < 1e-4) { cap.v = g; draw(); return; }
-      const back = g < cap.v;
-      gsap.to(cap, { v: g, duration: back ? .2 : .3, ease: "power1.out", onUpdate: draw });
-      draw();
+    // the line runs until the route first comes near the paper's edge, and never as far as the boat: the route's tail
+    // runs under the folded corner, so it waits for the live map
+    const pts0 = samples.map(([x, y]) => [x - vb.x, y - vb.y]);
+    const reachAt = flat => {
+      if (flat) for (let i = 0; i <= 600; i++) if (pts0[i][0] * flat.c + pts0[i][1] * flat.s > flat.v - 8) return Math.min(Math.max(0, i - 1) / 600, hereAt - .004);
+      return hereAt - .004;
     };
+    let live = true, want = 0, flat = null;
+    // (cap: on the live map the route's tail is drawn on from where the paper left it)
+    const cap = { v: 1 }, draw = () => set(Math.min(want, live ? cap.v : reachAt(flat)), live ? null : flat);
     set(0);
-    // where the map's top is (as a share of the screen) when each step happens. The trail starts with the unfold, and
-    // the whole route and every checkpoint are out by the time three quarters of the map are on screen. On a screen
-    // tall enough to show the map early, the unfold comes that much later (but never before the map is on screen)
+    // where the map's top is when the unroll and the trail start and end: they run all the way through the map's
+    // coming into view, starting as its top comes onto the screen and done (the glide that follows the scroll
+    // included) by the time 90% of the map is on screen; a map taller than the screen is done as it fills it
     const when = () => {
-      const vh = innerHeight, full = (vh - .73 * svg.getBoundingClientRect().height) / vh * 100;   // 75% of the map in view (with a little to spare)
-      const later = Math.max(0, full + 25 - lay.trail), px = pct => `top ${Math.round(vh * pct / 100)}px`, from = Math.min(100, lay.unfold[0] + later);
-      return { unfold: [px(from), px(lay.unfold[1] + later)], trail: [px(from), px(Math.min(full, from - 25))] };
+      const vh = innerHeight, h = svg.getBoundingClientRect().height, from = Math.round(vh * .97);
+      return [`top ${from}px`, `top ${Math.round(Math.min(from - 200, Math.max(0, vh - .86 * h)))}px`];
     };
-    const st = ScrollTrigger.create({ trigger: svg, start: () => when().trail[0], end: () => when().trail[1], onUpdate: self => { want = self.progress; draw(); }, onRefresh: self => { want = self.progress; draw(); } });
-    const box = leavesRef.current;
+    const st = ScrollTrigger.create({ trigger: svg, start: () => when()[0], end: () => when()[1], onUpdate: self => { want = self.progress; draw(); }, onRefresh: self => { want = self.progress; draw(); } });
+    const box = rollRef.current;
     if (paperOk !== lay.vb || !box) return () => { st.kill(); showAll(); };
 
-    // a leaf's turn (styles.css, .tm-leaf) and the wait before the next one starts; quicker when the scroll has run two
-    // or more leaves ahead (a fast scroll), so the map, and the trail on it, keep up with the page
-    const TURN = 750, GAP = 130, QUICK = 380, QGAP = 45;
-    const leaves = [...box.querySelectorAll(".tm-leaf")], cuts = [...stage.querySelectorAll(".tm-sd")], n = leaves.length;
-    let target = 1, shown = 1, lastK = -1, lastT = -1e9, timer = 0, swap = 0, first = true, quick = false, settled = 0;
-    const lands = [];   // per leaf: the moment it comes down flat enough for the line to run onto it
-    const flip = (k, on, turn = TURN) => {
-      leaves[k].style.setProperty("--turn", turn + "ms");
-      leaves[k].classList.toggle("open", on); if (cuts[k]) cuts[k].classList.toggle("open", on);
-      clearTimeout(lands[k]);
-      // the line runs onto a leaf while it settles (half way through its turn it is all but flat)
-      if (on) lands[k] = setTimeout(() => { if (shown > k) { flat = Math.max(flat, k + 1); follow(); } }, turn * (turn < TURN ? .4 : .5));
-      else if (flat > k) { flat = k; follow(); }   // off the leaf before it lifts
+    // the glide to a new scroll position (styles.css, .tm-unroll: the same time and curve)
+    const GLIDE = 450;
+    const win = box.querySelector(".tm-ur-win"), inner = box.querySelector(".tm-ur-in"), roll = box.querySelector(".tm-ur-roll"), sd = box.querySelector(".tm-ur-sd");
+    const pic = box.querySelector(".tm-ur-box"), shadow = stage.querySelector(".tm-shadow"), tail = stage.querySelector(".tm-sd-tail");
+    const lines = [...box.querySelectorAll(".tm-ur-ln")], caps = [...box.querySelectorAll(".tm-ur-end")];
+    // the paper's outline, to measure the roll against: it is as long as the paper is wide where it lies
+    const pts = []; lay.paper.match(/-?\d+(\.\d+)?/g).map(Number).forEach((n, i, a) => { if (i % 2) pts.push([a[i - 1] - vb.x, n - vb.y]); });
+    // which way the paper's edge faces: across the diagonal at first, square to the crease at the end
+    const t0 = Math.atan2(vb.height, vb.width), t1 = Math.atan2(hinge.n[1], hinge.n[0]);
+    const A = [hinge.A[0] - vb.x, hinge.A[1] - vb.y];
+    let target = -1, first = true, swap = 0, until = 0, raf = 0, W = 0, D = 0, k = 1, geo = "", s0 = 0, s1 = 0, L0 = 1, Ww = 0, Wh = 0;
+    // the size of things, again whenever the map's size changes: the roll's width (--rd), where the shadow lies, where
+    // the edge starts (s0) and stops (s1: just past the crease, its outline and all), the window's own size (big enough
+    // to hold the whole map, turned), and the strip of shadow beyond the crease (.tm-sd-tail)
+    const measure = () => {
+      W = parseFloat(getComputedStyle(pic).width) || pic.offsetWidth; k = W / vb.width;
+      const sr = shadow.getBoundingClientRect(), mr = pic.getBoundingClientRect(), H = vb.height * k, diag = Math.hypot(W, H);
+      const id = [W, sr.left - mr.left, sr.top - mr.top, sr.width, sr.height].map(v => v.toFixed(1)).join(" ");
+      if (id === geo) return; geo = id;
+      D = Math.round(Math.min(72, Math.max(30, W * .065))); box.style.setProperty("--rd", D + "px");
+      // the outlines as thick as the map's own (2.2 of its units), on the ends too (drawn 100 units across)
+      const line = 2.2 * k; box.style.setProperty("--sw", line.toFixed(2) + "px");
+      caps.forEach(e => e.querySelectorAll("circle,path").forEach(el => { el.style.strokeWidth = (line * 100 / D).toFixed(2); }));
+      Object.assign(sd.style, { left: sr.left - mr.left + "px", top: sr.top - mr.top + "px", width: sr.width + "px", height: sr.height + "px" });
+      s0 = diag * .09; s1 = (A[0] * hinge.n[0] + A[1] * hinge.n[1]) * k + 3; L0 = diag * .6; Ww = diag + 300; Wh = diag * 2 + 400;
+      Object.assign(win.style, { width: Ww + "px", height: Wh + "px" });
+      for (const el of [roll, ...lines]) { el.style.height = L0 + "px"; el.style.marginTop = -L0 / 2 + "px"; }
+      if (tail) {
+        // the half of the plane beyond the line the paper's edge stops on, in the shadow picture's own px
+        const ox = mr.left - sr.left, oy = mr.top - sr.top, [nx, ny] = hinge.n, [ux, uy] = [-ny, nx], B = 4000;
+        const q = [A[0] * k + nx * 3 + ox, A[1] * k + ny * 3 + oy], P = (a, b) => `${(q[0] + ux * a + nx * b).toFixed(2)}px ${(q[1] + uy * a + ny * b).toFixed(2)}px`;
+        tail.style.clipPath = `polygon(${P(-B, 0)},${P(B, 0)},${P(B, B)},${P(-B, B)})`;
+      }
+    };
+    // where the paper crosses the line { x·c + y·sn = s } (px): from v0 to v1 along the line
+    const across = (s, c, sn) => {
+      let v0 = Infinity, v1 = -Infinity;
+      pts.forEach(([x0, y0], i) => {
+        const [x1, y1] = pts[(i + 1) % pts.length], a = (x0 * c + y0 * sn) * k - s, b = (x1 * c + y1 * sn) * k - s;
+        if (a * b > 0 || a === b) return;
+        const t = a / (a - b), v = ((-x0 * sn + y0 * c) + t * ((-x1 * sn + y1 * c) - (-x0 * sn + y0 * c))) * k;
+        v0 = Math.min(v0, v); v1 = Math.max(v1, v);
+      });
+      return v0 < v1 ? [v0, v1] : [0, 0];
+    };
+    // u (0..1): how far unrolled. The paper's edge (the window's edge, and the roll's middle) runs from near the top left
+    // corner to the crease, turning as it goes; the roll thins as it goes (the paper left on it: its width goes with the
+    // square root) and is as long as the paper is wide there, so it settles on the crease, the folded corner all that is
+    // left of it. Window and picture turn and slide by exactly opposite amounts, so the picture always lies exactly
+    // where the live map is
+    const put = u => {
+      measure();
+      const t = t0 + (t1 - t0) * u, c = Math.cos(t), sn = Math.sin(t), ang = t.toFixed(5) + "rad";
+      const s = s0 + u * (s1 - s0), th = Math.sqrt(Math.max(0, 1 - u)), [v0, v1] = across(Math.min(s, s1 - 4), c, sn), a = s - Ww;
+      win.style.transform = `rotate(${ang}) translate(${a}px, ${-Wh / 2}px)`;
+      inner.style.transform = `translate(${-a}px, ${Wh / 2}px) rotate(-${ang})`;
+      // (the ends turn as a roll its size would, rolling that far)
+      const vm = (v0 + v1) / 2, m = (v1 - v0) / L0, r = th * D / 2, spin = (s / (D / 2) * 180 / Math.PI).toFixed(1);
+      roll.style.transform = `rotate(${ang}) translate(${s}px, ${vm}px) scale(${th}, ${m})`;
+      // (its outlines keep their width as it thins, until it is all but gone: then they go with it)
+      lines.forEach((el, i) => { el.style.transform = `rotate(${ang}) translate(${s + (i ? r : -r)}px, ${vm}px) scale(${Math.min(1, th * 6).toFixed(3)}, ${m})`; });
+      caps.forEach((el, i) => { el.style.transform = `rotate(${ang}) translate(${s}px, ${i ? v1 : v0}px) rotate(${spin}deg) scale(${v1 > v0 ? th : 0})`; });
+      tail?.classList.toggle("on", u >= 1);
+    };
+    // where the flat paper ends right now, read from the roll as it glides (so the trail keeps up with it)
+    const track = () => {
+      raf = 0;
+      const tf = getComputedStyle(roll).transform;
+      if (tf.startsWith("matrix(")) {
+        const [a, b, , , e, f] = tf.slice(7, -1).split(",").map(Number), th = Math.hypot(a, b);
+        if (th < .02) flat = null;
+        else { const c = a / th, sn = b / th; flat = { c, s: sn, v: ((e * c + f * sn) - th * D / 2) / k }; }
+      }
+      if (!live) draw();
+      if (performance.now() < until) raf = requestAnimationFrame(track);
     };
     const toLive = now => {
       if (live) return;
       live = true; stage.classList.remove("paper");
-      if (now) { gsap.killTweensOf(cap); cap.v = 1; draw(); } else follow();
+      gsap.killTweensOf(cap); cap.v = now ? 1 : reachAt(flat);
+      if (!now) gsap.to(cap, { v: 1, duration: .3, ease: "power1.out", onUpdate: draw });
+      draw();
     };
-    // (the route's tail and the boat go at once: on the leaves they would lie over the folded corner)
-    const toPaper = () => { if (!live) return; live = false; stage.classList.add("paper"); cap.v = Math.min(cap.v, reach[folds]); follow(); };
-    // one leaf at a time toward what the scroll asks for; turning the same leaf back needs no wait
-    const pump = () => {
-      clearTimeout(timer); timer = 0;
-      if (shown === target) return;
-      // (a quick ripple stays quick to its last leaf)
-      const now = performance.now(), fast = Math.abs(target - shown) > 1 || (quick && now - lastT < 250);
-      const turn = fast ? QUICK : TURN, gap = fast ? QGAP : GAP;
-      const k = shown < target ? shown : shown - 1, wait = k === lastK ? 0 : gap - (now - lastT);
-      if (wait > 0) { timer = setTimeout(pump, wait); return; }
-      if (shown < target) { flip(k, true, turn); shown++; } else { toPaper(); flip(k, false, turn); shown--; }
-      lastK = k; lastT = now; quick = fast;
-      // the live map takes over once every leaf has come down (a slow one may still be turning after a quick one)
-      settled = Math.max(settled, now + turn);
-      clearTimeout(swap); if (shown === n) swap = setTimeout(() => toLive(false), settled - now + 60);
-      if (shown !== target) timer = setTimeout(pump, gap);
+    const toPaper = () => { if (!live) return; live = false; gsap.killTweensOf(cap); stage.classList.add("paper"); draw(); };
+    const glide = u => {
+      if (u === target) return;
+      target = u; clearTimeout(swap);
+      if (u < 1) toPaper();
+      put(u);
+      until = performance.now() + GLIDE + 50; if (!raf) raf = requestAnimationFrame(track);
+      // the live map takes over once the paper lies open
+      if (u >= 1) swap = setTimeout(() => toLive(false), GLIDE + 60);
     };
-    // the first look (and a page opened partway down): straight to the right state, nothing turns
-    const jump = t => {
-      stage.classList.add("still");
-      target = shown = t;
-      for (let k = 1; k < n; k++) flip(k, k < t);
-      flat = t; lands.forEach(clearTimeout);
-      if (t === n) toLive(true); else { toPaper(); gsap.killTweensOf(cap); cap.v = goal(); draw(); }
+    // the first look (and a page opened partway down, or a new screen size): straight there, nothing glides
+    const jump = u => {
+      stage.classList.add("still"); clearTimeout(swap);
+      target = u; put(u);
       void stage.offsetWidth; stage.classList.remove("still");
+      track();
+      if (u >= 1) toLive(true); else toPaper();
     };
-    const update = prog => {
-      const t = prog <= 0 ? 1 : Math.min(n, 2 + Math.floor(prog * (n - 2) + 1e-6));
-      if (first) { first = false; jump(t); return; }
-      if (t !== target) { target = t; pump(); }
+    const update = (prog, refresh) => {
+      const u = Math.round(prog * 240) / 240;
+      // (a re-measure that changed nothing on the map, after the page grew elsewhere, lets a glide carry on)
+      if (first || (refresh && parseFloat(getComputedStyle(pic).width) !== W)) { first = false; jump(u); return; }
+      glide(u);
     };
-    const ust = ScrollTrigger.create({ trigger: svg, start: () => when().unfold[0], end: () => when().unfold[1], onUpdate: self => update(self.progress), onRefresh: self => update(self.progress) });
+    const ust = ScrollTrigger.create({ trigger: svg, start: () => when()[0], end: () => when()[1], onUpdate: self => update(self.progress), onRefresh: self => update(self.progress, true) });
     if (first) update(ust.progress);
     return () => {
-      st.kill(); ust.kill(); clearTimeout(timer); clearTimeout(swap); lands.forEach(clearTimeout); gsap.killTweensOf(cap);
-      stage.classList.remove("paper", "still"); for (let k = 1; k < n; k++) flip(k, false);
+      st.kill(); ust.kill(); clearTimeout(swap); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
+      stage.classList.remove("paper", "still"); tail?.classList.remove("on");
       showAll();
     };
-  }, [lay, paperOk]);
+  }, [lay, paperOk, hinge]);
   const open = (s, e) => {
     const r = e.currentTarget.getBoundingClientRect();
     setSel({ ...s, ox: e.clientX || r.left + r.width / 2, oy: e.clientY || r.top + r.height / 2 }); setHot("");
@@ -637,9 +682,10 @@ export default function Work() {
               of CSS filters on the map: a filter made the browser recompute the whole map's shadow every time anything
               on it moved, and a blurred layer had to be redrawn each time a fast scroll brought it back on screen */}
           <div className="tm-stage" ref={stageRef}>
-            <MapShadow vb={lay.vb} paper={lay.paper} mapRef={mapRef} leaves={reduceMotion ? 0 : lay.leaves} down={!!lay.down} />
-            {/* the paper leaves the map unfolds from, under the live map (styles.css, .tm-leaves) */}
-            {!reduceMotion && <Leaves n={lay.leaves} boxRef={leavesRef} down={!!lay.down} />}
+            <MapShadow vb={lay.vb} paper={lay.paper} mapRef={mapRef} />
+            {!reduceMotion && <img className="tm-sd-tail" alt="" aria-hidden="true" />}
+            {/* the paper the map unrolls from, under the live map (styles.css, .tm-unroll) */}
+            {!reduceMotion && <Unroll boxRef={rollRef} />}
             <img ref={bakeRef} className="tm-bake" alt="" aria-hidden="true" />
             <svg ref={mapRef} viewBox={lay.vb} className="tm-svg tm-base" aria-hidden="true">
               <defs>

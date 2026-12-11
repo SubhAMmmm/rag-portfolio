@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SKILLS } from "../lib/data.js";
 import { bus, reduceMotion } from "../lib/ui.jsx";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // list view: a Kubernetes cluster. each group is a node, each tool a pod that gets scheduled and turns Running
 const NODE = { "Azure": ["#2F7FE0", "azure"], "AWS": ["#E8890C", "aws"], "DevOps & CI/CD": ["#326CE5", "devops"], "GenAI & ML": ["#8B5CF6", "genai"], "Languages & data": ["#C99212", "lang"] };
@@ -69,27 +70,56 @@ export default function Skills() {
   const [applied, setApplied] = useState([]);
   const [applying, setApplying] = useState(false);
   const outRef = useRef(null), segRef = useRef(null), tfRef = useRef(null);
-  const [unrolled, setUnrolled] = useState(false); // the scroll unrolls the first time it scrolls into view
+  const [switched, setSwitched] = useState(false); // animate the views only after the visitor switches
+  /* The captain's scroll unrolls as it scrolls into view, and rolls back up as it scrolls back out: the scroll sets how
+     far it is open, and the paper's window, the paper and the bottom roller glide there (styles.css, .tf-win), each a
+     CSS transition of a transform, which the compositor plays at the screen's own rate (even while Safari holds the
+     page's own drawing to 30 frames a second). It starts as the scroll's top comes onto the screen and is open by the
+     time 90% of it is on screen (or, if it is taller than the screen, as it fills it). Switching to this view unrolls it
+     from closed to where the scroll has it. */
+  const switchedRef = useRef(false); switchedRef.current = switched;
   useEffect(() => {
-    const el = tfRef.current; if (!el) return;
-    const paper = el.querySelector(".tf-paper");
-    const size = () => el.style.setProperty("--ph", paper.offsetHeight + "px");
-    size();
-    const ro = new ResizeObserver(size); ro.observe(paper);
-    if (reduceMotion || typeof IntersectionObserver === "undefined") { setUnrolled(true); return () => ro.disconnect(); }
-    const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { setUnrolled(true); io.disconnect(); } }, { threshold: 0.2 });
-    io.observe(el);
-    return () => { io.disconnect(); ro.disconnect(); };
+    const el = tfRef.current; if (!el || reduceMotion) return;
+    const win = el.querySelector(".tf-win"), paper = el.querySelector(".tf-paper"), rod = el.querySelector(".tf-rod.b");
+    let target = -1, first = true, slow = 0;
+    // u (0..1): how far open. The window's bottom edge (and the roller on it) runs from just under the top roller to the
+    // paper's foot; the paper slides back by as much, so it stays put
+    const put = u => {
+      const ph = paper.offsetHeight, e = 18 + u * (ph - 18), t = `translateY(${(e - ph).toFixed(1)}px)`;
+      win.style.transform = t; rod.style.transform = t; paper.style.transform = `translateY(${(ph - e).toFixed(1)}px)`;
+    };
+    const still = u => { el.classList.add("still"); put(u); void el.offsetWidth; el.classList.remove("still"); };
+    const go = prog => {
+      const u = Math.round(prog * 240) / 240;
+      if (first) {
+        first = false; target = u;
+        if (!switchedRef.current) { still(u); return; }
+        // (switched to: from closed, unhurried)
+        still(0); el.classList.add("slow"); requestAnimationFrame(() => put(u)); slow = setTimeout(() => el.classList.remove("slow"), 1300);
+        return;
+      }
+      if (u !== target) { target = u; put(u); }
+    };
+    const when = () => {
+      const vh = innerHeight, h = el.getBoundingClientRect().height, from = Math.round(vh * .97);
+      return [`top ${from}px`, `top ${Math.round(Math.min(from - 200, Math.max(0, vh - .86 * h)))}px`];
+    };
+    const st = ScrollTrigger.create({ trigger: el, start: () => when()[0], end: () => when()[1], onUpdate: self => go(self.progress), onRefresh: self => go(self.progress) });
+    if (first) go(st.progress);
+    // the paper grows as the plan is applied: keep it where it is, at its new size
+    let h0 = paper.offsetHeight;
+    const ro = new ResizeObserver(() => { const h = paper.offsetHeight; if (h !== h0 && target >= 0) { h0 = h; still(target); } });
+    ro.observe(paper);
+    return () => { st.kill(); ro.disconnect(); clearTimeout(slow); el.classList.remove("slow", "still"); for (const x of [win, paper, rod]) x.style.transform = ""; };
   }, [view]);
   const [ind, setInd] = useState(null);           // sliding pill under the active view button
-  const [switched, setSwitched] = useState(false); // animate the views only after the visitor switches
   useLayoutEffect(() => {
     const place = () => { const b = segRef.current && segRef.current.querySelector('[aria-pressed="true"]'); if (b) setInd({ x: b.offsetLeft, w: b.offsetWidth }); };
     place();
     const ro = new ResizeObserver(place); ro.observe(segRef.current);
     return () => ro.disconnect();
   }, [view]);
-  const show = v => { if (v !== view) { setSwitched(true); setUnrolled(false); } setView(v); if (v === "plan") setApplied([]); };
+  const show = v => { if (v !== view) setSwitched(true); setView(v); if (v === "plan") setApplied([]); };
   useEffect(() => bus.on("skills:plan", () => { setView("plan"); setApplied([]); }), []);
   useEffect(() => { if (outRef.current && applied.length) outRef.current.scrollTop = outRef.current.scrollHeight; }, [applied]);
 
@@ -118,9 +148,9 @@ export default function Skills() {
           </div>
         </div>
         {view === "plan" ? (
-          <div className={"tf" + (switched ? " enter" : "") + (unrolled ? " open" : "") + (applied.length && !applying ? " done" : "")} key="plan" ref={tfRef}>
+          <div className={"tf" + (switched ? " enter" : "") + (applied.length && !applying ? " done" : "")} key="plan" ref={tfRef}>
             <span className="tf-rod" aria-hidden="true" />
-            <div className="tf-paper">
+            <div className="tf-win"><div className="tf-paper">
               <div className="tf-title"><span aria-hidden="true">🏴‍☠️</span> Captain’s orders <small>· skills.tf</small></div>
               <pre className="tf-out" ref={outRef} tabIndex={0}><Plan />{applied.map((l, i) => <React.Fragment key={i}>{"\n"}<span className={l.c || ""}>{l.t}</span></React.Fragment>)}</pre>
               <div className="tf-actions">
@@ -128,7 +158,7 @@ export default function Skills() {
                 <span className="muted">{applied.length && !applying ? <>Provisioned. <a href="#contact">Get in touch</a> to put it to work.</> : "Apply to provision these skills on your team."}</span>
                 <span className="tf-stamp" aria-hidden="true">Provisioned<small>⚓ seal of the crew ⚓</small></span>
               </div>
-            </div>
+            </div></div>
             <span className="tf-rod b" aria-hidden="true" />
           </div>
         ) : (

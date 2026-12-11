@@ -1814,58 +1814,59 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .tm-base.baked :is(.river-hi,.fall-hi),.tm-base.baked clipPath *{visibility:visible}
 .tm-top.baked>:is(image,.tm-fold,.tm-edge,.tm-roll,.tm-roll-end,.tm-spiral){visibility:hidden}
 .tm-shadow:not([src]){visibility:hidden}
-.tm-shadow{position:absolute;max-width:none;left:-60px;top:-40px;width:calc(100% + 120px);height:calc(100% + 110px);pointer-events:none;z-index:0}
+.tm-shadow,.tm-sd-tail{position:absolute;max-width:none;left:-60px;top:-40px;width:calc(100% + 120px);height:calc(100% + 110px);pointer-events:none;z-index:0}
 .tm-dim{position:relative;z-index:2;pointer-events:none;display:none}
 .tm-dim path{fill:#000;fill-opacity:.05}
 :root[data-theme="dark"] .tm-dim{display:block}
-/* The map unfolds as it scrolls into view and folds away again as it scrolls back out (Work.jsx, the unfold). Until
-   it is fully open it is shown as paper leaves: pictures of the finished map, cut at the folds. Each leaf hangs on the
-   right edge of the one before it (it is that leaf's child, so a leaf still turning carries the rest with it) and
-   swings open from behind it like a panel of a folded map, shading lighter as it comes flat. Every turn is a CSS
-   transition of a transform or an opacity, which the compositor plays at the screen's own rate even while Safari
-   holds the page's own drawing to 30 frames a second (Low Power Mode). The leaves sit under the live map, which takes
-   over once the last leaf is flat (it is the same picture, so nothing changes on screen). */
-/* while the live map shows, the leaves are there but clear: kept drawn, so folding starts without a repaint */
-.tm-leaves{grid-area:1/1;position:relative;z-index:1;pointer-events:none;opacity:0}
-.tm-stage.paper .tm-leaves{opacity:1}
-/* a folded leaf rests just short of edge-on (seen from the front it is a sliver along the fold), and is hidden once it
-   has finished folding; it never turns its back to the viewer, so nothing depends on how a browser draws back faces */
-/* each leaf's width, its piece of the picture (--lw, --bx) and the picture's size (--bs, --lh) come from the pictures
-   themselves (Work.jsx, useBakedScene: every fold on a whole device pixel); plain proportions until then */
-.tm-leaf{position:absolute;top:0;left:100%;width:var(--lw,100%);height:var(--lh,100%);
-  background:var(--tm-over) no-repeat,var(--tm-scene) no-repeat;
-  transform-origin:0 50%;transform:rotateY(84deg);will-change:transform;perspective:1100px;visibility:hidden;
-  transition:transform var(--turn,.75s) cubic-bezier(.6,0,.75,.35),visibility 0s linear var(--turn,.75s)}   /* folding: the reverse of opening */
-/* (--turn: a leaf's turn, quicker while catching up with a fast scroll: Work.jsx sets it on the leaf as it turns) */
-.tm-leaf,.tm-leaf>:is(i,b){background-size:var(--bs,calc(100% * var(--n)) 100%);background-position:var(--bx,calc(100% * var(--k) / (var(--n) - 1))) 0}
-.tm-leaf.open{transform:rotateY(0deg);visibility:visible;transition-timing-function:cubic-bezier(.25,.65,.4,1);transition-delay:0s}
-.tm-leaves>.tm-leaf{left:0;width:var(--lw,calc(100% / var(--n)));transform:none;transition:none}
-/* on a phone the leaves hang one under another (Work.jsx, the tall map): each swings down from the bottom edge of the
-   one above, and --lw / --bx are its height and its piece of the picture, measured down the map */
-.tm-leaves.down .tm-leaf{top:100%;left:0;width:100%;height:var(--lw,100%);transform-origin:50% 0;transform:rotateX(-84deg)}
-.tm-leaves.down .tm-leaf.open{transform:rotateX(0deg)}
-.tm-leaves.down>.tm-leaf.open{top:0;left:0;width:100%;height:var(--lw,calc(100% / var(--n)));transform:none}
-.tm-leaves.down .tm-leaf,.tm-leaves.down .tm-leaf>:is(i,b){background-size:var(--bs,100% calc(100% * var(--n)));background-position:0 var(--bx,calc(100% * var(--k) / (var(--n) - 1)))}
-.tm-leaf>i{position:absolute;inset:0;background-image:var(--tm-sil);background-repeat:no-repeat;opacity:.42;
-  transition:opacity var(--turn,.75s) cubic-bezier(.6,0,.75,.35)}
-.tm-leaf.open>i{opacity:0;transition-timing-function:cubic-bezier(.25,.65,.4,1)}
-/* the crease at a leaf's right edge shows while the next leaf is folded behind it, and smooths out as that one opens */
-.tm-leaf>b{position:absolute;inset:0;background-image:var(--tm-crease);background-repeat:no-repeat;transition:opacity var(--turn,.75s) cubic-bezier(.6,0,.75,.35)}
-.tm-leaf>.tm-leaf.open+b{opacity:0;transition:opacity .45s ease-out}
-/* the map's shadow, cut the same way: each piece fades in as its leaf comes down flat, and out as it lifts. The fade
-   in waits in its curve (barely there for the first 0.3s), not in a delay: Safari hands a delayed transition to the
-   compositor only once the delay is over, so a busy page could make the shadow pop in late */
-.tm-sd{position:absolute;max-width:none;left:-60px;top:-40px;width:calc(100% + 120px);height:calc(100% + 110px);pointer-events:none;z-index:0;
-  visibility:hidden;opacity:0;transition:opacity .3s ease}
-.tm-sd.open{opacity:1;transition:opacity .7s cubic-bezier(.9,0,.6,1)}
-.tm-stage.paper .tm-sd[src]{visibility:visible}
-/* (the trail and the checkpoints stay: the line is drawn over the leaves lying flat, Work.jsx) */
+/* The map unrolls as it scrolls into view, from its top left corner toward its folded bottom right one, the roll
+   settling on that corner's crease, and rolls back up as it scrolls back out (Work.jsx, the unroll). Until it lies
+   fully open it is shown as paper: the map's pictures and its shadow, uncovered by a turned window that slides open
+   toward the bottom right while the pictures in it slide back by as much (so they stay put), and the roll of paper
+   still to come riding along the window's edge, thinning as it unrolls and as long as the paper is wide where it
+   lies; the window and the roll turn a little as they go, to come to rest along the crease. Every move is a CSS
+   transition of a transform, which the compositor plays at the screen's own rate even while Safari holds the page's
+   own drawing to 30 frames a second (Low Power Mode); a new scroll position sends them on from wherever they are, all
+   with the same time and curve, so they stay together. The paper sits under the live map, which takes over once it
+   lies flat (it is the same picture, so nothing changes on screen). */
+/* while the live map shows, the paper is there but clear: kept drawn, so rolling up starts without a repaint */
+.tm-unroll{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0}
+.tm-stage.paper .tm-unroll{opacity:1}
+/* the map's own box, at the size its pictures were drawn for (--rw, --rh: Work.jsx, useBakedScene) */
+.tm-ur-box{position:absolute;left:0;top:0;width:var(--rw,100%);height:var(--rh,100%)}
+.tm-ur-win,.tm-ur-in,.tm-ur-roll,.tm-ur-ln,.tm-ur-end{will-change:transform;transition:transform .45s cubic-bezier(.25,.46,.45,.94)}
+/* (Work.jsx sizes and turns the window, and places the shadow's copy where the shadow is) */
+.tm-ur-win{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0}
+.tm-ur-in{position:absolute;left:0;top:0;width:var(--rw,100%);height:var(--rh,100%);transform-origin:0 0}
+.tm-ur-sd{display:block;position:absolute;max-width:none}
+.tm-ur-sd:not([src]){visibility:hidden}
+
+.tm-ur-pic{position:absolute;inset:0;background:var(--tm-over) no-repeat,var(--tm-scene) no-repeat;background-size:100% 100%,100% 100%}
+/* the strip of the map's shadow beyond the crease the paper stops on (MapShadow; Work.jsx clips it there) fades in as
+   the roll settles on the crease */
+.tm-sd-tail{visibility:hidden;opacity:0;transition:opacity .25s ease}
+.tm-sd-tail.on{opacity:1;transition:opacity .45s cubic-bezier(.6,0,.8,.4)}
+.tm-stage.paper .tm-sd-tail[src]{visibility:visible}
+/* the roll, drawn like the map's own rolled corner: a tube shaded as the corner's is (lit from the top left, toward the
+   flat paper), with a fold line where the paper's last turn lies on it, its shadow falling on the table toward the
+   bottom right; the map's dark outline along both sides (.tm-ur-ln, as thick as the map's), and a spiral end at each
+   end (.tm-ur-end). Each is drawn upright, its middle on the map's top left corner, and Work.jsx turns it across the
+   diagonal, moves it along, and sets its length (as a scale of the height it gives it) */
+.tm-ur-roll{position:absolute;left:calc(var(--rd,40px) / -2);top:0;width:var(--rd,40px);transform:scale(0);
+  background:linear-gradient(90deg,rgba(255,250,236,.75) 0 6%,transparent 6% 100%),linear-gradient(90deg,transparent 0 63%,rgba(43,38,34,.35) 63% 65.5%,transparent 65.5%),
+    linear-gradient(90deg,#F9E3B4 0%,#FBEACB 18%,#F3D29A 40%,#E6BF80 62%,#D9AC66 78%,#B98845 100%);
+  box-shadow:9px 3px 12px -2px rgba(40,25,5,.32)}
+.tm-ur-ln{position:absolute;left:calc(var(--sw,2px) / -2);top:0;width:var(--sw,2px);background:#2B2622;transform:scale(0)}
+.tm-ur-end{position:absolute;left:calc(var(--rd,40px) / -2);top:calc(var(--rd,40px) / -2);width:var(--rd,40px);height:var(--rd,40px);overflow:visible;transform:scale(0)}
+.tm-ur-end circle{fill:#E2B978;stroke:#2B2622}
+.tm-ur-end path{fill:none;stroke:#2B2622}
+.tm-ur-roll>i{position:absolute;top:1%;bottom:1%;right:88%;width:60%;background:linear-gradient(90deg,rgba(59,37,8,0),rgba(59,37,8,.16));border-radius:6px 0 0 6px}
+/* (the trail and the checkpoints stay: the line is drawn over the paper lying flat, Work.jsx) */
 .tm-stage.paper :is(.tm-shadow,.tm-bake,.tm-over){visibility:hidden}
-/* the river's flowing highlights aren't on the leaves (they would stand still there and jump when the live map took
-   over): they fade out as the map starts to fold and back in once it lies open */
+/* the river's flowing highlights aren't on the paper (they would stand still there and jump when the live map took
+   over): they fade out as the map starts to roll up and back in once it lies open */
 .tm-base :is(.river-hi,.fall-hi){transition:opacity .6s ease}
 .tm-stage.paper .tm-base :is(.river-hi,.fall-hi){opacity:0;transition-duration:.25s;animation-play-state:paused}
-.tm-stage.still :is(.tm-leaf,.tm-leaf>i,.tm-leaf>b,.tm-sd,.river-hi,.fall-hi){transition:none!important}
+.tm-stage.still :is(.tm-ur-win,.tm-ur-in,.tm-ur-roll,.tm-ur-ln,.tm-ur-end,.tm-sd-tail,.river-hi,.fall-hi){transition:none!important}
 .tm-svg path,.tm-svg circle,.tm-svg rect,.tm-svg ellipse{stroke-linejoin:round;stroke-linecap:round}
 .tm-paper{fill:url(#tm-paper)}
 .tm-edge{fill:none;stroke:#2B2622;stroke-width:2.4}
@@ -1973,7 +1974,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .mk.dim{opacity:.45}
 .mk:focus-visible .mk-tag rect{stroke:#E5473A;stroke-width:3}
 @media (hover:none){.mk.dim{opacity:1!important}}
-@media (max-width:700px){.im-hint{font-size:.8rem}.tmap :is(.tm-svg,.tm-bake,.tm-over,.tm-leaves){width:calc(100% + 28px);margin-left:-14px}.tm-leaf{perspective:700px}}
+@media (max-width:700px){.im-hint{font-size:.8rem}.tmap :is(.tm-svg,.tm-bake,.tm-over){width:calc(100% + 28px);margin-left:-14px}.tmap .tm-ur-box{margin-left:-14px}}
 @media (prefers-reduced-motion:reduce){.mk[data-on],.river-hi,.fall-hi,.cmp,.tm-boat-b,.tm-here circle,.mk-wave,.mk-qb,.im-hint i,.mk-glow{animation:none!important}.go .mk-pop{animation:none}.mk{transition:none}.go .mk{animation:none}}
 /* opening a checkpoint: spyglass iris → shovel digs → chest rises → lid bursts open → the card unfolds like a map */
 .ch-back{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;overflow:hidden;background:radial-gradient(circle at var(--ox) var(--oy),rgba(40,30,10,.45),rgba(8,10,28,.82) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);-webkit-clip-path:circle(0 at var(--ox) var(--oy));clip-path:circle(0 at var(--ox) var(--oy));animation:ch-iris .55s cubic-bezier(.6,0,.25,1) forwards}
@@ -2124,7 +2125,10 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 #skills .seg-ind,#skills .seg.plan .seg-ind{top:4px;bottom:4px;background:linear-gradient(180deg,#FFE27A,var(--tb-brass) 55%,var(--tb-brass-d));border:2px solid var(--tb-ink);box-shadow:inset 0 1px 0 rgba(255,250,220,.7)}
 
 /* terraform plan: a parchment scroll between two wooden rollers */
-#skills .tf{--ink:#22201D;--muted:#7A5A36;position:relative;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;filter:drop-shadow(7px 8px 0 var(--tb-ink))}
+#skills .tf{--ink:#22201D;--muted:#7A5A36;position:relative;padding:0;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible}
+/* (each piece casts its own hard shadow, drawn once with it, rather than one filter over the whole scroll, which the
+   browser would redraw on every frame the scroll unrolls) */
+#skills .tf-rod{filter:drop-shadow(7px 8px 0 var(--tb-ink))}
 #skills .tf-rod{position:relative;z-index:2;display:block;height:26px;margin:0 6px -13px;border:2.5px solid var(--tb-ink);border-radius:13px;
   background:repeating-linear-gradient(90deg,transparent 0 38px,rgba(0,0,0,.12) 38px 40px),linear-gradient(180deg,#B57A47,#8A5229 40%,#5E3517 70%,#7E4A25)}
 #skills .tf-rod.b{margin:-13px 6px 0}
@@ -2134,7 +2138,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 #skills .tf-rod::after{right:-14px}
 #skills .tf-paper{position:relative;z-index:1;margin:0 22px;padding-top:13px;padding-bottom:13px;border-left:2.5px solid var(--tb-ink);border-right:2.5px solid var(--tb-ink);overflow:hidden;
   background:radial-gradient(circle at 18% 22%,rgba(160,100,40,.10),transparent 30%),radial-gradient(circle at 82% 70%,rgba(160,100,40,.12),transparent 28%),linear-gradient(90deg,var(--tb-paper-d),var(--tb-paper) 7%,#FBF0D5 50%,var(--tb-paper) 93%,var(--tb-paper-d));
-  box-shadow:inset 0 14px 18px -12px rgba(90,50,15,.55),inset 0 -14px 18px -12px rgba(90,50,15,.55)}
+  box-shadow:inset 0 14px 18px -12px rgba(90,50,15,.55),inset 0 -14px 18px -12px rgba(90,50,15,.55),7px 8px 0 var(--tb-ink)}
 #skills .tf-title{display:flex;align-items:center;justify-content:center;gap:.6rem;padding:1rem 1.25rem .5rem;font:800 1.15rem "Bricolage Grotesque",system-ui;letter-spacing:-.01em;color:var(--tb-ink)}
 #skills .tf-title small{font:600 .82rem var(--mono);color:#7A5A36;letter-spacing:0}
 #skills .tf-title::before,#skills .tf-title::after{content:"";flex:1;max-width:220px;height:6px;
@@ -2632,16 +2636,16 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
   .nav.island .wrap{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:color-mix(in srgb,var(--surface) 96%,transparent)!important}
   .hero{contain:paint}
 }
-/* the captain's scroll unrolls downward when it scrolls into view: the bottom roller starts tucked under the top one.
-   one animated value (--unroll, 0 → 1) drives both the paper's reveal and the roller, so the roller always sits on the paper's edge */
-@property --unroll{syntax:"<number>";inherits:true;initial-value:0}
-#skills .tf{--unroll:0;transition:--unroll 1.6s cubic-bezier(.55,.05,.25,1)}
-#skills .tf.open{--unroll:1}
-#skills .tf-paper{clip-path:inset(0 0 calc((100% - 13px) * (1 - var(--unroll))) 0)}
-#skills .tf-rod.b{transform:translateY(calc((18px - var(--ph,0px)) * (1 - var(--unroll))));background-position:0 0,0 calc(var(--unroll) * 120px)}
+/* the captain's scroll unrolls as it scrolls into view and rolls back up as it scrolls back out (Skills.jsx): the paper
+   sits in a window whose foot slides down while the paper in it slides back up by as much (so the paper stays put and
+   is uncovered, not moved), the bottom roller riding the window's foot. Every move is a CSS transition of a transform,
+   which the compositor plays at the screen's own rate; a new scroll position sends them on from wherever they are */
+#skills .tf-win{position:relative;z-index:1;overflow:hidden}
+#skills .tf-win,#skills .tf-paper,#skills .tf-rod.b{will-change:transform;transition:transform .45s cubic-bezier(.25,.46,.45,.94)}
+#skills .tf.slow :is(.tf-win,.tf-paper,.tf-rod.b){transition-duration:1.2s;transition-timing-function:cubic-bezier(.55,.05,.25,1)}
+#skills .tf.still :is(.tf-win,.tf-paper,.tf-rod.b){transition:none!important}
 #skills .tf.enter,#skills .tf.enter .tf-out{animation:none}
-@media (prefers-reduced-motion:reduce){#skills .tf{transition:none}}
-@media print{#skills .tf{--unroll:1}}
+@media print{#skills :is(.tf-win,.tf-paper,.tf-rod.b){transform:none!important}}
 /* toolbox list on phones: the chests are closed (just the label row) and open one at a time, so the whole hold fits on screen */
 .kc-toggle{display:none}
 @media (max-width:760px){
