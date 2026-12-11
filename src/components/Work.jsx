@@ -445,6 +445,7 @@ function Unroll({ boxRef, vb, path }) {
     <div ref={boxRef} className="tm-unroll" aria-hidden="true">
       <div className="tm-ur-box">
         <div className="tm-ur-clip"><div className="tm-ur-win"><div className="tm-ur-in"><img className="tm-ur-sd" alt="" /><div className="tm-ur-pic" /><svg className="tm-ur-trail" viewBox={vb} preserveAspectRatio="none"><path d={path} className="tm-trail" /></svg><div className="tm-ur-ov" /></div></div></div>
+        <div className="tm-ur-cut"><div className="tm-ur-cover" /></div>
         <div className="tm-ur-roll"><i /></div>
         <i className="tm-ur-ln" /><i className="tm-ur-ln" />
         {end}{end}
@@ -499,6 +500,12 @@ export default function Work() {
     // (a phone repaints a big layer behind the scroll, and shows it half done: flicker): the trail isn't drawn on bit by
     // bit, a copy of it is printed on the paper (.tm-ur-trail) and uncovered with it, while the live one waits, clear
     const direct = matchMedia("(hover: none), (pointer: coarse)").matches;
+    // ...and where the browser can tie an animation to the scroll itself (ScrollTimeline: Chrome), the roll is moved by
+    // the scroll on the compositor, in the same frame as the page, never a frame behind it: set from script, the roll
+    // waited for the page's own thread, and on a phone that falls behind now and then, so it jittered against the page
+    // (.tm-stage.sda). The paper then lies still and whole, and a cover in the page's colour slides off it instead of a
+    // turned window sliding open over it: a plain colour costs the phone nothing to move, a turned picture a lot
+    const sda = direct && typeof ScrollTimeline === "function";
     // where along the route (0..1) the line passes each stop: the nearest of 600 samples to the stop's position
     const L = trail.getTotalLength(), samples = Array.from({ length: 601 }, (_, i) => { const p = trail.getPointAtLength(L * i / 600); return [p.x, p.y]; });
     const along = ([x, y]) => { let best = 0, bd = Infinity; samples.forEach(([sx, sy], i) => { const d = (sx - x) ** 2 + (sy - y) ** 2; if (d < bd) { bd = d; best = i; } }); return best / 600; };
@@ -543,9 +550,8 @@ export default function Work() {
     };
     let live = true, want = 0, flat = null;
     // (cap: on the live map the route's tail is drawn on from where the paper left it)
-    // (on a touch screen the trail is drawn whole, once: on paper the live one is kept all but clear (it stays drawn) and
-    // the paper's copy shows; nothing about it changes at the hand-over, so nothing is redrawn then)
-    const trailSvg = trailRef.current, onPaper = on => { trailSvg.style.opacity = on ? ".002" : ""; };
+    // (on a touch screen the trail is drawn whole, once: on paper the live one is hidden and the paper's copy shows)
+    const trailSvg = trailRef.current, onPaper = on => { trailSvg.style.visibility = on ? "hidden" : ""; };
     const cap = { v: 1 }, draw = () => {
       if (direct) { onPaper(!live); return set(1, live ? null : flat); }
       set(Math.min(want, live ? cap.v : reachAt(flat)), live ? null : flat);
@@ -564,7 +570,7 @@ export default function Work() {
 
     // the glide to a new scroll position (styles.css, .tm-unroll: the same time and curve)
     const GLIDE = direct ? 0 : 450;
-    const clip = box.querySelector(".tm-ur-clip"), win = box.querySelector(".tm-ur-win"), inner = box.querySelector(".tm-ur-in"), roll = box.querySelector(".tm-ur-roll"), sd = box.querySelector(".tm-ur-sd");
+    const clip = box.querySelector(".tm-ur-clip"), cut = box.querySelector(".tm-ur-cut"), cover = box.querySelector(".tm-ur-cover"), win = box.querySelector(".tm-ur-win"), inner = box.querySelector(".tm-ur-in"), roll = box.querySelector(".tm-ur-roll"), sd = box.querySelector(".tm-ur-sd");
     const pic = box.querySelector(".tm-ur-box"), shadow = stage.querySelector(".tm-shadow"), tail = stage.querySelector(".tm-sd-tail");
     const lines = [...box.querySelectorAll(".tm-ur-ln")], caps = [...box.querySelectorAll(".tm-ur-end")], turns = caps.map(e => e.querySelector(".tm-ur-sp"));
     // the paper's outline, to measure the roll against: it is as long as the paper is wide where it lies
@@ -572,7 +578,7 @@ export default function Work() {
     // which way the paper's edge faces: across the diagonal at first, square to the crease at the end
     const t0 = Math.atan2(vb.height, vb.width), t1 = Math.atan2(hinge.n[1], hinge.n[0]);
     const A = [hinge.A[0] - vb.x, hinge.A[1] - vb.y];
-    stage.classList.toggle("direct", direct);
+    stage.classList.toggle("direct", direct); stage.classList.toggle("sda", sda);
     // (the paper's copy of the trail: drawn once, as far as the live one goes on paper)
     const copy = box.querySelector(".tm-ur-trail path"); if (copy) copy.style.strokeDasharray = dashTo(L);
     let target = -1, first = true, swap = 0, until = 0, raf = 0, W = 0, D = 0, k = 1, geo = "", s0 = 0, s1 = 0, L0 = 1, Ww = 0, Wh = 0;
@@ -599,6 +605,11 @@ export default function Work() {
       const cl = Math.min(0, sr.left - mr.left), ct = Math.min(0, sr.top - mr.top), cr = Math.max(W, sr.right - mr.left), cb = Math.max(H, sr.bottom - mr.top);
       Object.assign(clip.style, { left: cl + "px", top: ct + "px", width: cr - cl + "px", height: cb - ct + "px" });
       Object.assign(win.style, { width: Ww + "px", height: Wh + "px", left: -cl + "px", top: -ct + "px" });
+      // (the cover: as big as the window, held where the window is; cut off just above the map, so it never hides the
+      // treasure bar over it)
+      const ctop = Math.max(ct, -8);
+      Object.assign(cut.style, { left: cl + "px", top: ctop + "px", width: cr - cl + "px", height: cb - ctop + "px" });
+      Object.assign(cover.style, { width: Ww + "px", height: Wh + "px", left: -cl + "px", top: -ctop + "px" });
       for (const el of [roll, ...lines]) { el.style.height = L0 + "px"; el.style.marginTop = -L0 / 2 + "px"; }
       if (tail) {
         // the half of the plane beyond the line the paper's edge stops on, in the shadow picture's own px
@@ -623,22 +634,58 @@ export default function Work() {
     // square root) and is as long as the paper is wide there, so it settles on the crease, the folded corner all that is
     // left of it. Window and picture turn and slide by exactly opposite amounts, so the picture always lies exactly
     // where the live map is
-    const put = u => {
-      measure();
+    const pose = u => {
       const t = t0 + (t1 - t0) * u, c = Math.cos(t), sn = Math.sin(t), ang = t.toFixed(5) + "rad";
       const s = s0 + u * (s1 - s0), th = Math.sqrt(Math.max(0, 1 - u)), [v0, v1] = across(Math.min(s, s1 - 4), c, sn), a = s - Ww;
-      win.style.transform = `rotate(${ang}) translate(${a}px, ${-Wh / 2}px)`;
-      inner.style.transform = `translate(${-a}px, ${Wh / 2}px) rotate(-${ang})`;
       // (the ends lie inside the paper's edges, their tips on them; the body runs between their middles; the turns in
       // them go round as a roll its size would, rolling that far)
       const r = th * D / 2, e = r * TILT, vm = (v0 + v1) / 2, m = Math.max(0, v1 - v0 - 2 * e) / L0, spin = (s / (D / 2) * 180 / Math.PI).toFixed(1);
-      roll.style.transform = `rotate(${ang}) translate(${s}px, ${vm}px) scale(${th}, ${m})`;
-      // (its outlines keep their width as it thins, until it is all but gone: then they go with it)
-      lines.forEach((el, i) => { el.style.transform = `rotate(${ang}) translate(${s + (i ? r : -r)}px, ${vm}px) scale(${Math.min(1, th * 6).toFixed(3)}, ${m})`; });
-      caps.forEach((el, i) => { el.style.transform = `rotate(${ang}) translate(${s}px, ${i ? v1 - e : v0 + e}px) scale(${v1 > v0 ? th : 0})`; });
-      turns.forEach(el => { el.style.transform = `scaleY(${TILT}) rotate(${spin}deg)`; });
+      return {
+        win: `rotate(${ang}) translate(${a}px, ${-Wh / 2}px)`,
+        inner: `translate(${-a}px, ${Wh / 2}px) rotate(-${ang})`,
+        cover: `rotate(${ang}) translate(${s}px, ${-Wh / 2}px)`,
+        roll: `rotate(${ang}) translate(${s}px, ${vm}px) scale(${th}, ${m})`,
+        // (its outlines keep their width as it thins, until it is all but gone: then they go with it)
+        lines: [-r, r].map(d => `rotate(${ang}) translate(${s + d}px, ${vm}px) scale(${Math.min(1, th * 6).toFixed(3)}, ${m})`),
+        caps: [v0 + e, v1 - e].map(v => `rotate(${ang}) translate(${s}px, ${v}px) scale(${v1 > v0 ? th : 0})`),
+        turn: `scaleY(${TILT}) rotate(${spin}deg)`
+      };
+    };
+    // (where the flat paper ends at u: the line { x·c + y·s = v }, in the map's own units)
+    const flatAt = u => {
+      const t = t0 + (t1 - t0) * u, s = s0 + u * (s1 - s0), th = Math.sqrt(Math.max(0, 1 - u));
+      return th < .02 ? null : { c: Math.cos(t), s: Math.sin(t), v: (s - th * D / 2) / k };
+    };
+    const put = u => {
       tail?.classList.toggle("on", u >= 1);
-      if (direct) flat = th < .02 ? null : { c, s: sn, v: (s - th * D / 2) / k };
+      // (with the scroll moving the roll, only where the paper lies flat is needed here, for the checkpoints)
+      if (sda) { flat = flatAt(u); return; }
+      measure();
+      const P = pose(u);
+      win.style.transform = P.win; inner.style.transform = P.inner; roll.style.transform = P.roll;
+      lines.forEach((el, i) => { el.style.transform = P.lines[i]; });
+      caps.forEach((el, i) => { el.style.transform = P.caps[i]; });
+      turns.forEach(el => { el.style.transform = P.turn; });
+      if (direct) flat = flatAt(u);
+    };
+    // the roll and the cover tied to the scroll (sda): every pose from rolled up to open, between the scroll positions
+    // the unroll runs between (the same ones as here), for the compositor to move them by; again whenever those or
+    // the map's size change
+    let anims = [], armed = "", ust = null;
+    const arm = () => {
+      if (!ust) return;
+      measure();
+      const key = `${geo} ${ust.start} ${ust.end}`;
+      if (key === armed || !(ust.end > ust.start)) return;
+      armed = key; anims.forEach(a => a.cancel()); anims = [];
+      const N = 160, P = Array.from({ length: N + 1 }, (_, i) => pose(i / N));
+      const tl = new ScrollTimeline({ source: document.scrollingElement, axis: "block" });
+      const tie = (el, f) => anims.push(el.animate(P.map((p, i) => ({ transform: f(p), offset: i / N })),
+        { timeline: tl, rangeStart: `${ust.start}px`, rangeEnd: `${ust.end}px`, fill: "both", easing: "linear" }));
+      tie(cover, p => p.cover); tie(roll, p => p.roll);
+      lines.forEach((el, i) => tie(el, p => p.lines[i]));
+      caps.forEach((el, i) => tie(el, p => p.caps[i]));
+      turns.forEach(el => tie(el, p => p.turn));
     };
     // where the flat paper ends right now, read from the roll as it glides (so the trail keeps up with it)
     const track = () => {
@@ -675,20 +722,22 @@ export default function Work() {
       stage.classList.add("still"); clearTimeout(swap);
       target = u; put(u);
       void stage.offsetWidth; stage.classList.remove("still");
-      track();
+      if (sda) draw(); else track();
       if (u >= 1) toLive(true); else toPaper();
     };
     const update = (prog, refresh) => {
       const u = Math.round(prog * (direct ? 4000 : 240)) / (direct ? 4000 : 240);
+      if (sda && refresh) arm();
       // (a re-measure that changed nothing on the map, after the page grew elsewhere, lets a glide carry on)
       if (first || (refresh && parseFloat(getComputedStyle(pic).width) !== W)) { first = false; jump(u); return; }
       glide(u);
     };
-    const ust = ScrollTrigger.create({ trigger: svg, start: () => when()[0], end: () => when()[1], onUpdate: self => update(self.progress), onRefresh: self => update(self.progress, true) });
+    ust = ScrollTrigger.create({ trigger: svg, start: () => when()[0], end: () => when()[1], onUpdate: self => update(self.progress), onRefresh: self => update(self.progress, true) });
+    if (sda) arm();
     if (first) update(ust.progress);
     return () => {
-      st.kill(); ust.kill(); clearTimeout(swap); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
-      stage.classList.remove("paper", "still", "direct"); tail?.classList.remove("on"); onPaper(false);
+      st.kill(); ust.kill(); clearTimeout(swap); anims.forEach(a => a.cancel()); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
+      stage.classList.remove("paper", "still", "direct", "sda"); tail?.classList.remove("on"); onPaper(false);
       showAll();
     };
   }, [lay, paperOk, hinge]);
