@@ -297,12 +297,12 @@ function FoldShadow({ fold }) {
 
 /* The scenery (paper, lake, river, forests, mountains, compass...) never changes, so it is drawn once into a picture
    and the live drawing is hidden: scrolling past a picture costs nothing, while Safari re-rasterised the big SVG every
-   time something near it changed. Only the bits that move (the river's and waterfall's flowing highlights) stay live
-   on top; the compass "N" is drawn into the picture in the page's own font (a picture of an SVG can't use it). The
+   time something near it changed. Its text (the compass "N") is left out of the copy and drawn into the picture in
+   the page's own font instead (a picture of an SVG can't use it). The
    parts of the top drawing that never come and go (the folded corner and its shadow, the paper's outline, the rolled
    edge) become a second picture, laid over the trail as they were. Redrawn only when the map changes size. The
    unrolling map shows the same two pictures, so the live map and the paper match to the pixel. */
-const LIVE = ".river-hi,.fall-hi,text";
+const LIVE = "text";
 // (not visibility: once the pictures show, the drawing itself is hidden, and a redraw for a new size must not copy that)
 const PROPS = ["fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "stroke-dashoffset", "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "opacity", "display", "paint-order", "stop-color", "stop-opacity"];
 /* a copy of a drawing with each element's look written into it (a picture of an SVG can't see the page's stylesheet),
@@ -426,11 +426,21 @@ function useBakedScene(key, o) {
 /* the unrolling map (styles.css, .tm-unroll): the map and its shadow in a window turned to lie across the map's
    diagonal, which slides open toward the folded bottom right corner while what is in it slides back by just as much (so it
    stays put and is uncovered, not moved), and the roll of paper still to come, riding along the window's edge: drawn
-   like the map's own rolled corner (its tube, its outline, the spiral ends), its body, its two outlines and its two
-   ends each moved on their own (so the outlines keep their width as the roll thins), the ends turning as it rolls */
-const SPIRAL = "M23 0 a23 23 0 1 0 -23 23 a13.8 13.8 0 1 1 -4.6 -25.3";
+   in the map's own paper and outline, its body, its two outlines and its two ends each moved on their own (so the
+   outlines keep their width as the roll thins). Each end is the roll's end seen a little from the side (an oval, TILT
+   as tall as it is wide), the paper wound in it showing as a spiral round a hollow core, which turns as it rolls */
+const TILT = .42;
+// the paper's turns, seen end on: from the outside in, two and a half turns down to the core
+const WOUND = (() => {
+  const pts = []; for (let i = 0; i <= 90; i++) { const t = i / 90, a = t * 5 * Math.PI, r = 45 - 34 * t; pts.push(`${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`); }
+  return "M" + pts.join(" L");
+})();
 function Unroll({ boxRef, vb, path }) {
-  const end = <svg className="tm-ur-end" viewBox="-50 -50 100 100"><circle r="46" /><path d={SPIRAL} /></svg>;
+  const end = (
+    <div className="tm-ur-end">
+      <svg className="tm-ur-face" viewBox={`-50 ${-50 * TILT} 100 ${100 * TILT}`}><ellipse rx="48" ry={48 * TILT} /></svg>
+      <div className="tm-ur-sp"><svg viewBox="-50 -50 100 100"><path d={WOUND} /><circle r="7" /></svg></div>
+    </div>);
   return (
     <div ref={boxRef} className="tm-unroll" aria-hidden="true">
       <div className="tm-ur-box">
@@ -518,7 +528,8 @@ export default function Work() {
       // Safari would repaint into a buffer of its own on every scroll frame
       const len = L * Math.max(0, p);
       stops.forEach((el, i) => el.toggleAttribute("data-on", p >= at[i] - .002 && (!flat || reach[i][0] * flat.c + reach[i][1] * flat.s <= flat.v)));
-      ends.forEach(el => el.toggleAttribute("data-on", p >= hereAt - .002));
+      // (on a touch screen the trail is all there from the start: the boat and its tags wait for the paper to lie open)
+      ends.forEach(el => el.toggleAttribute("data-on", p >= hereAt - .002 && !(direct && flat)));
       const dash = dashTo(len);
       if (dash !== trail.style.strokeDasharray) trail.style.strokeDasharray = dash;
       trail.style.visibility = len < .5 ? "hidden" : "";   // (nothing drawn yet: not even the round cap's dot)
@@ -532,10 +543,11 @@ export default function Work() {
     };
     let live = true, want = 0, flat = null;
     // (cap: on the live map the route's tail is drawn on from where the paper left it)
-    // (on a touch screen, on paper: the live trail drawn as far as the fold and kept clear, the paper's copy showing)
-    const trailSvg = trailRef.current, onPaper = on => { trailSvg.style.opacity = on ? "0" : ""; };
+    // (on a touch screen the trail is drawn whole, once: on paper the live one is kept all but clear (it stays drawn) and
+    // the paper's copy shows; nothing about it changes at the hand-over, so nothing is redrawn then)
+    const trailSvg = trailRef.current, onPaper = on => { trailSvg.style.opacity = on ? ".002" : ""; };
     const cap = { v: 1 }, draw = () => {
-      if (direct) { onPaper(!live); if (!live) return set(hereAt - .004, flat); }
+      if (direct) { onPaper(!live); return set(1, live ? null : flat); }
       set(Math.min(want, live ? cap.v : reachAt(flat)), live ? null : flat);
     };
     set(0);
@@ -554,7 +566,7 @@ export default function Work() {
     const GLIDE = direct ? 0 : 450;
     const clip = box.querySelector(".tm-ur-clip"), win = box.querySelector(".tm-ur-win"), inner = box.querySelector(".tm-ur-in"), roll = box.querySelector(".tm-ur-roll"), sd = box.querySelector(".tm-ur-sd");
     const pic = box.querySelector(".tm-ur-box"), shadow = stage.querySelector(".tm-shadow"), tail = stage.querySelector(".tm-sd-tail");
-    const lines = [...box.querySelectorAll(".tm-ur-ln")], caps = [...box.querySelectorAll(".tm-ur-end")];
+    const lines = [...box.querySelectorAll(".tm-ur-ln")], caps = [...box.querySelectorAll(".tm-ur-end")], turns = caps.map(e => e.querySelector(".tm-ur-sp"));
     // the paper's outline, to measure the roll against: it is as long as the paper is wide where it lies
     const pts = []; lay.paper.match(/-?\d+(\.\d+)?/g).map(Number).forEach((n, i, a) => { if (i % 2) pts.push([a[i - 1] - vb.x, n - vb.y]); });
     // which way the paper's edge faces: across the diagonal at first, square to the crease at the end
@@ -562,7 +574,7 @@ export default function Work() {
     const A = [hinge.A[0] - vb.x, hinge.A[1] - vb.y];
     stage.classList.toggle("direct", direct);
     // (the paper's copy of the trail: drawn once, as far as the live one goes on paper)
-    const copy = box.querySelector(".tm-ur-trail path"); if (copy) copy.style.strokeDasharray = dashTo(L * (hereAt - .004));
+    const copy = box.querySelector(".tm-ur-trail path"); if (copy) copy.style.strokeDasharray = dashTo(L);
     let target = -1, first = true, swap = 0, until = 0, raf = 0, W = 0, D = 0, k = 1, geo = "", s0 = 0, s1 = 0, L0 = 1, Ww = 0, Wh = 0;
     // the size of things, again whenever the map's size changes: the roll's width (--rd), where the shadow lies, where
     // the edge starts (s0) and stops (s1: just past the crease, its outline and all), the window's own size (big enough
@@ -572,10 +584,14 @@ export default function Work() {
       const sr = shadow.getBoundingClientRect(), mr = pic.getBoundingClientRect(), H = vb.height * k, diag = Math.hypot(W, H);
       const id = [W, sr.left - mr.left, sr.top - mr.top, sr.width, sr.height].map(v => v.toFixed(1)).join(" ");
       if (id === geo) return; geo = id;
-      D = Math.round(Math.min(72, Math.max(30, W * .065))); box.style.setProperty("--rd", D + "px");
+      D = Math.round(Math.min(72, Math.max(46, W * .065))); box.style.setProperty("--rd", D + "px");
       // the outlines as thick as the map's own (2.2 of its units), on the ends too (drawn 100 units across)
       const line = 2.2 * k; box.style.setProperty("--sw", line.toFixed(2) + "px");
-      caps.forEach(e => e.querySelectorAll("circle,path").forEach(el => { el.style.strokeWidth = (line * 100 / D).toFixed(2); }));
+      // (the end's rim as thick as the map's outline; the paper's turns in it thinner)
+      caps.forEach(e => {
+        e.querySelector(".tm-ur-face ellipse").style.strokeWidth = (line * 100 / D).toFixed(2);
+        e.querySelector(".tm-ur-sp path").style.strokeWidth = (line * 55 / D).toFixed(2);
+      });
       Object.assign(sd.style, { left: sr.left - mr.left + "px", top: sr.top - mr.top + "px", width: sr.width + "px", height: sr.height + "px" });
       s0 = diag * .09; s1 = (A[0] * hinge.n[0] + A[1] * hinge.n[1]) * k + 3; L0 = diag * .6; Ww = diag + 300; Wh = diag * 2 + 400;
       // the window is far bigger than the map (it turns): it shows only through the map and its shadow, so it never
@@ -613,12 +629,14 @@ export default function Work() {
       const s = s0 + u * (s1 - s0), th = Math.sqrt(Math.max(0, 1 - u)), [v0, v1] = across(Math.min(s, s1 - 4), c, sn), a = s - Ww;
       win.style.transform = `rotate(${ang}) translate(${a}px, ${-Wh / 2}px)`;
       inner.style.transform = `translate(${-a}px, ${Wh / 2}px) rotate(-${ang})`;
-      // (the ends turn as a roll its size would, rolling that far)
-      const vm = (v0 + v1) / 2, m = (v1 - v0) / L0, r = th * D / 2, spin = (s / (D / 2) * 180 / Math.PI).toFixed(1);
+      // (the ends lie inside the paper's edges, their tips on them; the body runs between their middles; the turns in
+      // them go round as a roll its size would, rolling that far)
+      const r = th * D / 2, e = r * TILT, vm = (v0 + v1) / 2, m = Math.max(0, v1 - v0 - 2 * e) / L0, spin = (s / (D / 2) * 180 / Math.PI).toFixed(1);
       roll.style.transform = `rotate(${ang}) translate(${s}px, ${vm}px) scale(${th}, ${m})`;
       // (its outlines keep their width as it thins, until it is all but gone: then they go with it)
       lines.forEach((el, i) => { el.style.transform = `rotate(${ang}) translate(${s + (i ? r : -r)}px, ${vm}px) scale(${Math.min(1, th * 6).toFixed(3)}, ${m})`; });
-      caps.forEach((el, i) => { el.style.transform = `rotate(${ang}) translate(${s}px, ${i ? v1 : v0}px) rotate(${spin}deg) scale(${v1 > v0 ? th : 0})`; });
+      caps.forEach((el, i) => { el.style.transform = `rotate(${ang}) translate(${s}px, ${i ? v1 - e : v0 + e}px) scale(${v1 > v0 ? th : 0})`; });
+      turns.forEach(el => { el.style.transform = `scaleY(${TILT}) rotate(${spin}deg)`; });
       tail?.classList.toggle("on", u >= 1);
       if (direct) flat = th < .02 ? null : { c, s: sn, v: (s - th * D / 2) / k };
     };

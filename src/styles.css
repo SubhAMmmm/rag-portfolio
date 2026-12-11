@@ -1808,10 +1808,10 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 /* (out of the grid's sizing: once drawn they are given the exact size the pictures were drawn at, Work.jsx useBakedScene) */
 .tm-bake,.tm-over{grid-area:1/1;position:absolute;top:0;left:0;z-index:1;display:block;width:100%;height:100%;max-width:none;pointer-events:none}
 .tm-bake:not([src]),.tm-over:not([src]){visibility:hidden}
-/* once the scenery is a picture (Work.jsx, useBakedScene), its live drawing is hidden except the moving bits; so are
+/* once the scenery is a picture (Work.jsx, useBakedScene), its live drawing is hidden; so are
    the top drawing's parts that never change (the folded corner, the outline, the rolled edge: .tm-over shows them) */
 .tm-base.baked :is(path,circle,rect,ellipse,polygon,line,image,text){visibility:hidden}
-.tm-base.baked :is(.river-hi,.fall-hi),.tm-base.baked clipPath *{visibility:visible}
+.tm-base.baked clipPath *{visibility:visible}
 .tm-top.baked>:is(image,.tm-fold,.tm-edge,.tm-roll,.tm-roll-end,.tm-spiral){visibility:hidden}
 .tm-shadow:not([src]){visibility:hidden}
 .tm-shadow,.tm-sd-tail{position:absolute;max-width:none;left:-60px;top:-40px;width:calc(100% + 120px);height:calc(100% + 110px);pointer-events:none;z-index:0}
@@ -1833,7 +1833,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .tm-stage.paper .tm-unroll{opacity:1}
 /* the map's own box, at the size its pictures were drawn for (--rw, --rh: Work.jsx, useBakedScene) */
 .tm-ur-box{position:absolute;left:0;top:0;width:var(--rw,100%);height:var(--rh,100%)}
-.tm-ur-win,.tm-ur-in,.tm-ur-roll,.tm-ur-ln,.tm-ur-end{will-change:transform;transition:transform .45s cubic-bezier(.25,.46,.45,.94)}
+.tm-ur-win,.tm-ur-in,.tm-ur-roll,.tm-ur-ln,.tm-ur-end,.tm-ur-sp{will-change:transform;transition:transform .45s cubic-bezier(.25,.46,.45,.94)}
 /* (Work.jsx sizes and turns the window, and places the shadow's copy where the shadow is) */
 .tm-ur-clip{position:absolute;left:0;top:0;overflow:hidden}
 /* the map's shadow and the roll's ends may reach past a phone's edge: cut there, or the phone zooms the page out */
@@ -1854,28 +1854,36 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .tm-sd-tail{visibility:hidden;opacity:0;transition:opacity .25s ease}
 .tm-sd-tail.on{opacity:1;transition:opacity .45s cubic-bezier(.6,0,.8,.4)}
 .tm-stage.paper .tm-sd-tail[src]{visibility:visible}
-/* the roll, drawn like the map's own rolled corner: a tube shaded as the corner's is (lit from the top left, toward the
-   flat paper), with a fold line where the paper's last turn lies on it, its shadow falling on the table toward the
-   bottom right; the map's dark outline along both sides (.tm-ur-ln, as thick as the map's), and a spiral end at each
-   end (.tm-ur-end). Each is drawn upright, its middle on the map's top left corner, and Work.jsx turns it across the
-   diagonal, moves it along, and sets its length (as a scale of the height it gives it) */
+/* the roll: the map's own paper, wound up. A tube in the paper's colours, matte, shaded as a roll lit from the top
+   left (toward the flat paper), the paper running straight on into it, its shadow falling on the table toward the
+   bottom right; the map's dark outline along both sides (.tm-ur-ln, as thick as the map's), and at each end the roll's
+   end seen a little from the side (.tm-ur-end: an oval rim, the paper's turns in it, .tm-ur-sp, round a hollow core).
+   Each is drawn upright, its middle on the map's top left corner, and Work.jsx turns it across the diagonal, moves it
+   along, and sets its length (as a scale of the height it gives it) */
 .tm-ur-roll{position:absolute;left:calc(var(--rd,40px) / -2);top:0;width:var(--rd,40px);transform:scale(0);
-  background:linear-gradient(90deg,rgba(255,250,236,.75) 0 6%,transparent 6% 100%),linear-gradient(90deg,transparent 0 63%,rgba(43,38,34,.35) 63% 65.5%,transparent 65.5%),
-    linear-gradient(90deg,#F9E3B4 0%,#FBEACB 18%,#F3D29A 40%,#E6BF80 62%,#D9AC66 78%,#B98845 100%);
-  box-shadow:9px 3px 12px -2px rgba(40,25,5,.32)}
+  background:linear-gradient(90deg,#EBCD98 0%,#F8E8C6 12%,#FFF8E6 28%,#FCEFD3 44%,#F2DAAB 62%,#E2BD82 80%,#CFA266 94%,#C4985C 100%);
+  box-shadow:8px 4px 10px -3px rgba(40,25,5,.28)}
 .tm-ur-ln{position:absolute;left:calc(var(--sw,2px) / -2);top:0;width:var(--sw,2px);background:#2B2622;transform:scale(0)}
-.tm-ur-end{position:absolute;left:calc(var(--rd,40px) / -2);top:calc(var(--rd,40px) / -2);width:var(--rd,40px);height:var(--rd,40px);overflow:visible;transform:scale(0)}
-.tm-ur-end circle{fill:#E2B978;stroke:#2B2622}
-.tm-ur-end path{fill:none;stroke:#2B2622}
-.tm-ur-roll>i{position:absolute;top:1%;bottom:1%;right:88%;width:60%;background:linear-gradient(90deg,rgba(59,37,8,0),rgba(59,37,8,.16));border-radius:6px 0 0 6px}
+.tm-ur-end{position:absolute;left:calc(var(--rd,40px) / -2);top:calc(var(--rd,40px) / -2);width:var(--rd,40px);height:var(--rd,40px);transform:scale(0)}
+.tm-ur-face{position:absolute;left:0;top:calc(var(--rd,40px) * .29);width:100%;height:calc(var(--rd,40px) * .42);overflow:visible}
+.tm-ur-face ellipse{fill:#F1DCAF;stroke:#2B2622}
+.tm-ur-sp{position:absolute;inset:0;transform:scaleY(.42)}
+.tm-ur-sp svg{display:block;width:100%;height:100%;overflow:visible}
+.tm-ur-sp path{fill:none;stroke:#8A6434;stroke-linecap:round}
+.tm-ur-sp circle{fill:#6B4A22}
+/* (where the flat paper runs into the roll, a little shade on it) */
+.tm-ur-roll>i{position:absolute;top:0;bottom:0;right:100%;width:45%;background:linear-gradient(90deg,rgba(59,37,8,0),rgba(59,37,8,.12))}
 /* (the trail and the checkpoints stay: the line is drawn over the paper lying flat, Work.jsx) */
 .tm-stage.paper :is(.tm-shadow,.tm-bake,.tm-over){visibility:hidden}
-/* the river's flowing highlights aren't on the paper (they would stand still there and jump when the live map took
-   over): they fade out as the map starts to roll up and back in once it lies open */
-.tm-base :is(.river-hi,.fall-hi){transition:opacity .6s ease}
-.tm-stage.paper .tm-base :is(.river-hi,.fall-hi){opacity:0;transition-duration:.25s;animation-play-state:paused}
-.tm-stage.direct :is(.tm-ur-win,.tm-ur-in,.tm-ur-roll,.tm-ur-ln,.tm-ur-end){transition:none}
-.tm-stage.still :is(.tm-ur-win,.tm-ur-in,.tm-ur-roll,.tm-ur-ln,.tm-ur-end,.tm-sd-tail,.river-hi,.fall-hi){transition:none!important}
+/* On a touch screen nothing is hidden outright, only made all but clear (.2%: no one can see it): a phone throws away
+   what it isn't showing, and redrawing the whole map at the hand-over, in the middle of a swipe, showed as a flicker.
+   Each is a layer of its own, so its clearness changes without a repaint */
+.tm-stage.direct :is(.tm-unroll,.tm-shadow,.tm-bake,.tm-over){will-change:opacity}
+.tm-stage.direct .tm-unroll{opacity:.002}
+.tm-stage.direct.paper .tm-unroll{opacity:1}
+.tm-stage.direct.paper :is(.tm-shadow,.tm-bake,.tm-over){visibility:visible;opacity:.002}
+.tm-stage.direct :is(.tm-ur-win,.tm-ur-in,.tm-ur-roll,.tm-ur-ln,.tm-ur-end,.tm-ur-sp){transition:none}
+.tm-stage.still :is(.tm-ur-win,.tm-ur-in,.tm-ur-roll,.tm-ur-ln,.tm-ur-end,.tm-ur-sp,.tm-sd-tail){transition:none!important}
 .tm-svg path,.tm-svg circle,.tm-svg rect,.tm-svg ellipse{stroke-linejoin:round;stroke-linecap:round}
 .tm-paper{fill:url(#tm-paper)}
 .tm-edge{fill:none;stroke:#2B2622;stroke-width:2.4}
@@ -1895,12 +1903,10 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .lake-in{fill:none;stroke:#B9E2F7;stroke-width:10;opacity:.6;transform:translate(0,8px)}
 .river-o{fill:none;stroke:#22201D;stroke-width:27}
 .river{fill:none;stroke:#7EC4EC;stroke-width:22}
-.river-hi{fill:none;stroke:#C2E7FA;stroke-width:3;stroke-dasharray:22 30;animation:tm-flow 3s linear infinite}
-@keyframes tm-flow{to{stroke-dashoffset:-104}}
-.river-hi{animation-name:tm-flow-back}
-@keyframes tm-flow-back{to{stroke-dashoffset:104}}
+/* (the water's highlights stand still: part of the scenery's picture) */
+.river-hi{fill:none;stroke:#C2E7FA;stroke-width:3;stroke-dasharray:22 30}
 .cliff{fill:#A9764A;stroke:#22201D;stroke-width:2}.crack{fill:none;stroke:#5E3B1E;stroke-width:1.5}
-.fall{fill:#7EC4EC;stroke:#22201D;stroke-width:1.6}.fall-hi{stroke:#E4F6FF;stroke-width:2;stroke-dasharray:6 6;animation:tm-flow 1s linear infinite}
+.fall{fill:#7EC4EC;stroke:#22201D;stroke-width:1.6}.fall-hi{stroke:#E4F6FF;stroke-width:2;stroke-dasharray:6 6}
 .splash circle{fill:#fff;stroke:#22201D;stroke-width:1.4}
 .palm .pt{fill:none;stroke:#7A4B26;stroke-width:4}.palm .pl{fill:#3FAE5B;stroke:#22201D;stroke-width:1.4}
 .cmp-c{fill:#D8CBB2;stroke:#22201D;stroke-width:2}
@@ -1937,6 +1943,10 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .mk-in{transform-box:fill-box;transform-origin:50% 100%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 .mk[data-on] .mk-pop{animation:mk-drop .5s cubic-bezier(.3,1.6,.5,1) both}
 @keyframes mk-drop{from{translate:0 -26px;scale:.3}to{translate:0 0;scale:1}}
+/* (on a touch screen they just appear: popping in repaints the whole layer of checkpoints while the swipe goes on,
+   and a phone shows that half done, a flicker) */
+.tm-stage.direct .mk,.tm-stage.direct :is(.tm-boat,.tm-here,.tm-cont){transition:none}
+.tm-stage.direct .mk[data-on],.tm-stage.direct .mk[data-on] .mk-pop{animation:none}
 .tent{fill:#F2884B;stroke:#22201D;stroke-width:2}.tent2{fill:#CF6332;stroke:#22201D;stroke-width:2}.tdoor{fill:#4A2412}
 .pole{stroke:#22201D;stroke-width:2.4}
 .flag{fill:#E5473A;stroke:#22201D;stroke-width:1.6}
@@ -1984,7 +1994,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .mk:focus-visible .mk-tag rect{stroke:#E5473A;stroke-width:3}
 @media (hover:none){.mk.dim{opacity:1!important}}
 @media (max-width:700px){.im-hint{font-size:.8rem}.tmap :is(.tm-svg,.tm-bake,.tm-over){width:calc(100% + 28px);margin-left:-14px}.tmap .tm-ur-box{margin-left:-14px}}
-@media (prefers-reduced-motion:reduce){.mk[data-on],.river-hi,.fall-hi,.cmp,.tm-boat-b,.tm-here circle,.mk-wave,.mk-qb,.im-hint i,.mk-glow{animation:none!important}.go .mk-pop{animation:none}.mk{transition:none}.go .mk{animation:none}}
+@media (prefers-reduced-motion:reduce){.mk[data-on],.cmp,.tm-boat-b,.tm-here circle,.mk-wave,.mk-qb,.im-hint i,.mk-glow{animation:none!important}.go .mk-pop{animation:none}.mk{transition:none}.go .mk{animation:none}}
 /* opening a checkpoint: spyglass iris → shovel digs → chest rises → lid bursts open → the card unfolds like a map */
 .ch-back{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;overflow:hidden;background:radial-gradient(circle at var(--ox) var(--oy),rgba(40,30,10,.45),rgba(8,10,28,.82) 70%);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);-webkit-clip-path:circle(0 at var(--ox) var(--oy));clip-path:circle(0 at var(--ox) var(--oy));animation:ch-iris .55s cubic-bezier(.6,0,.25,1) forwards}
 @keyframes ch-iris{to{-webkit-clip-path:circle(150vmax at var(--ox) var(--oy));clip-path:circle(150vmax at var(--ox) var(--oy))}}
