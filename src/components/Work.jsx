@@ -537,7 +537,11 @@ export default function Work() {
     if (paperOk !== lay.vb || !box) return () => { st.kill(); showAll(); };
 
     // the glide to a new scroll position (styles.css, .tm-unroll: the same time and curve)
-    const GLIDE = 450;
+    // On a touch screen the page scrolls smoothly by itself, and a glide restarted on every scroll step is what makes it
+    // flicker there (the phone plays it on its own clock, so each restart nudges the roll): there the paper just goes
+    // where the scroll has it, step for step (.tm-stage.direct, styles.css)
+    const direct = matchMedia("(hover: none), (pointer: coarse)").matches;
+    const GLIDE = direct ? 0 : 450;
     const clip = box.querySelector(".tm-ur-clip"), win = box.querySelector(".tm-ur-win"), inner = box.querySelector(".tm-ur-in"), roll = box.querySelector(".tm-ur-roll"), sd = box.querySelector(".tm-ur-sd");
     const pic = box.querySelector(".tm-ur-box"), shadow = stage.querySelector(".tm-shadow"), tail = stage.querySelector(".tm-sd-tail");
     const lines = [...box.querySelectorAll(".tm-ur-ln")], caps = [...box.querySelectorAll(".tm-ur-end")];
@@ -546,6 +550,7 @@ export default function Work() {
     // which way the paper's edge faces: across the diagonal at first, square to the crease at the end
     const t0 = Math.atan2(vb.height, vb.width), t1 = Math.atan2(hinge.n[1], hinge.n[0]);
     const A = [hinge.A[0] - vb.x, hinge.A[1] - vb.y];
+    stage.classList.toggle("direct", direct);
     let target = -1, first = true, swap = 0, until = 0, raf = 0, W = 0, D = 0, k = 1, geo = "", s0 = 0, s1 = 0, L0 = 1, Ww = 0, Wh = 0;
     // the size of things, again whenever the map's size changes: the roll's width (--rd), where the shadow lies, where
     // the edge starts (s0) and stops (s1: just past the crease, its outline and all), the window's own size (big enough
@@ -631,7 +636,7 @@ export default function Work() {
       put(u);
       until = performance.now() + GLIDE + 50; if (!raf) raf = requestAnimationFrame(track);
       // the live map takes over once the paper lies open
-      if (u >= 1) swap = setTimeout(() => toLive(false), GLIDE + 60);
+      if (u >= 1) { if (direct) toLive(false); else swap = setTimeout(() => toLive(false), GLIDE + 60); }
     };
     // the first look (and a page opened partway down, or a new screen size): straight there, nothing glides
     const jump = u => {
@@ -642,7 +647,7 @@ export default function Work() {
       if (u >= 1) toLive(true); else toPaper();
     };
     const update = (prog, refresh) => {
-      const u = Math.round(prog * 240) / 240;
+      const u = Math.round(prog * (direct ? 4000 : 240)) / (direct ? 4000 : 240);
       // (a re-measure that changed nothing on the map, after the page grew elsewhere, lets a glide carry on)
       if (first || (refresh && parseFloat(getComputedStyle(pic).width) !== W)) { first = false; jump(u); return; }
       glide(u);
@@ -651,7 +656,7 @@ export default function Work() {
     if (first) update(ust.progress);
     return () => {
       st.kill(); ust.kill(); clearTimeout(swap); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
-      stage.classList.remove("paper", "still"); tail?.classList.remove("on");
+      stage.classList.remove("paper", "still", "direct"); tail?.classList.remove("on");
       showAll();
     };
   }, [lay, paperOk, hinge]);

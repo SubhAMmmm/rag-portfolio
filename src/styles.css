@@ -1869,6 +1869,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
    over): they fade out as the map starts to roll up and back in once it lies open */
 .tm-base :is(.river-hi,.fall-hi){transition:opacity .6s ease}
 .tm-stage.paper .tm-base :is(.river-hi,.fall-hi){opacity:0;transition-duration:.25s;animation-play-state:paused}
+.tm-stage.direct :is(.tm-ur-win,.tm-ur-in,.tm-ur-roll,.tm-ur-ln,.tm-ur-end){transition:none}
 .tm-stage.still :is(.tm-ur-win,.tm-ur-in,.tm-ur-roll,.tm-ur-ln,.tm-ur-end,.tm-sd-tail,.river-hi,.fall-hi){transition:none!important}
 .tm-svg path,.tm-svg circle,.tm-svg rect,.tm-svg ellipse{stroke-linejoin:round;stroke-linecap:round}
 .tm-paper{fill:url(#tm-paper)}
@@ -2647,6 +2648,7 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
 #skills .tf-win,#skills .tf-paper,#skills .tf-rod.b{will-change:transform;transition:transform .45s cubic-bezier(.25,.46,.45,.94)}
 #skills .tf.slow :is(.tf-win,.tf-paper,.tf-rod.b){transition-duration:1.2s;transition-timing-function:cubic-bezier(.55,.05,.25,1)}
 #skills .tf.still :is(.tf-win,.tf-paper,.tf-rod.b){transition:none!important}
+#skills .tf.direct:not(.slow) :is(.tf-win,.tf-paper,.tf-rod.b){transition:none}
 #skills .tf.enter,#skills .tf.enter .tf-out{animation:none}
 @media print{#skills :is(.tf-win,.tf-paper,.tf-rod.b){transform:none!important}}
 /* toolbox list on phones: the chests are closed (just the label row) and open one at a time, so the whole hold fits on screen */

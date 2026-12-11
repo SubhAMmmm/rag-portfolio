@@ -81,6 +81,10 @@ export default function Skills() {
   useEffect(() => {
     const el = tfRef.current; if (!el || reduceMotion) return;
     const win = el.querySelector(".tf-win"), paper = el.querySelector(".tf-paper"), rod = el.querySelector(".tf-rod.b");
+    // (on a touch screen it goes where the scroll has it, step for step, no glide: a glide restarted on every scroll step
+    // flickers there; .tf.direct, styles.css)
+    const direct = matchMedia("(hover: none), (pointer: coarse)").matches;
+    el.classList.toggle("direct", direct);
     let target = -1, first = true, slow = 0;
     // u (0..1): how far open. The window's bottom edge (and the roller on it) runs from just under the top roller to the
     // paper's foot; the paper slides back by as much, so it stays put
@@ -90,7 +94,7 @@ export default function Skills() {
     };
     const still = u => { el.classList.add("still"); put(u); void el.offsetWidth; el.classList.remove("still"); };
     const go = prog => {
-      const u = Math.round(prog * 240) / 240;
+      const q = direct ? 4000 : 240, u = Math.round(prog * q) / q;
       if (first) {
         first = false; target = u;
         if (!switchedRef.current) { still(u); return; }
@@ -110,7 +114,7 @@ export default function Skills() {
     let h0 = paper.offsetHeight;
     const ro = new ResizeObserver(() => { const h = paper.offsetHeight; if (h !== h0 && target >= 0) { h0 = h; still(target); } });
     ro.observe(paper);
-    return () => { st.kill(); ro.disconnect(); clearTimeout(slow); el.classList.remove("slow", "still"); for (const x of [win, paper, rod]) x.style.transform = ""; };
+    return () => { st.kill(); ro.disconnect(); clearTimeout(slow); el.classList.remove("slow", "still", "direct"); for (const x of [win, paper, rod]) x.style.transform = ""; };
   }, [view]);
   const [ind, setInd] = useState(null);           // sliding pill under the active view button
   useLayoutEffect(() => {
