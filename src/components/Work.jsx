@@ -4,6 +4,7 @@ import { WORK } from "../lib/data.js";
 import { reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
 import { scrollState } from "../lib/scroll.js";
+import { toCss, pageZoom } from "../lib/fit.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -199,7 +200,7 @@ function Chest({ s, onClose }) {
   useEffect(() => {
     const h = document.documentElement, b = document.body, sw = innerWidth - h.clientWidth;
     const prev = [h.style.overflow, b.style.overflow, b.style.paddingRight];
-    h.style.overflow = "hidden"; b.style.overflow = "hidden"; if (sw > 0) b.style.paddingRight = sw + "px";
+    h.style.overflow = "hidden"; b.style.overflow = "hidden"; if (sw > 0) b.style.paddingRight = toCss(sw) + "px";
     return () => { h.style.overflow = prev[0]; b.style.overflow = prev[1]; b.style.paddingRight = prev[2]; };
   }, []);
   useEffect(() => {
@@ -211,7 +212,7 @@ function Chest({ s, onClose }) {
   const d = s.d;
   return createPortal(
     <div className={"ch-back" + (closing ? " out" : "")} onClick={close} role="dialog" aria-modal="true" aria-label={d.title}
-      style={{ "--ox": (s.ox || innerWidth / 2) + "px", "--oy": (s.oy || innerHeight / 2) + "px" }}>
+      style={{ "--ox": toCss(s.ox || innerWidth / 2) + "px", "--oy": toCss(s.oy || innerHeight / 2) + "px" }}>
       <div className="ch-stage" onClick={e => e.stopPropagation()} style={{ "--lift": lift + "px" }}>
         <div className="ch-card" ref={card}>
           <button className="ch-x" onClick={close} aria-label="Close">✕</button>
@@ -258,7 +259,8 @@ function MapShadow({ vb, paper, mapRef }) {
       const x = c.getContext("2d"), k = sr.width / vw, FAR = 20000;
       // shadows are in device pixels; draw the paper far off to the left so only its shadow lands on the canvas
       x.shadowColor = dark ? "rgba(0,0,0,.6)" : "rgba(40,25,5,.28)";
-      x.shadowBlur = (dark ? 30 : 24) * dpr; x.shadowOffsetX = FAR * dpr; x.shadowOffsetY = 18 * dpr;
+      const z = pageZoom();   // (the blur and offset in the page's own px, drawn smaller as the page is: fit.js)
+      x.shadowBlur = (dark ? 30 : 24) * dpr * z; x.shadowOffsetX = FAR * dpr; x.shadowOffsetY = 18 * dpr * z;
       x.setTransform(k * dpr, 0, 0, k * dpr, (sr.left - cr.left - FAR) * dpr - vx * k * dpr, (sr.top - cr.top) * dpr - vy * k * dpr);
       x.fillStyle = "#000"; x.fill(new Path2D(paper));
       c.toBlob(bl => {
@@ -368,9 +370,10 @@ function useBakedScene(key, o) {
     // lay the pictures and the unrolling paper out to the size they were drawn for (g), or back to plain proportions
     // (null) while a new size waits for its pictures: the paper, unrolled, shows exactly the pixels the live map shows
     const fit = g => {
-      for (const el of [img, overImg]) { el.style.width = g ? g.w + "px" : ""; el.style.height = g ? g.h + "px" : ""; }
+      // (g is in screen px, the styles in the page's own: they differ while the page is zoomed to fit, fit.js)
+      for (const el of [img, overImg]) { el.style.width = g ? toCss(g.w) + "px" : ""; el.style.height = g ? toCss(g.h) + "px" : ""; }
       const box = opts.current.roll.current; if (!box) return;
-      if (g) { box.style.setProperty("--rw", g.w + "px"); box.style.setProperty("--rh", g.h + "px"); }
+      if (g) { box.style.setProperty("--rw", toCss(g.w) + "px"); box.style.setProperty("--rh", toCss(g.h) + "px"); }
       else { box.style.removeProperty("--rw"); box.style.removeProperty("--rh"); }
     };
     const bake = async () => {
@@ -388,7 +391,7 @@ function useBakedScene(key, o) {
         // the scenery, then the compass "N" on it
         const sc = canvas(W, H), x = sc.getContext("2d");
         x.drawImage(await picture(svgData(fill(styledCopy(svg, el => el.matches(LIVE) && !el.closest("defs,clipPath"))), w, h)), 0, 0, W, H);
-        drawText(x, svg, dpr);
+        drawText(x, svg, dpr * pageZoom());
         // the folded corner's shadow (a picture itself: drawn straight from its data), then the corner, the outline, the rolled edge
         const oc = canvas(W, H), y = oc.getContext("2d"), im = top.querySelector("image");
         if (im) y.drawImage(await picture(im.getAttribute("href")), (im.x.baseVal.value - vb.x) * kx * dpr, (im.y.baseVal.value - vb.y) * ky * dpr, im.width.baseVal.value * kx * dpr, im.height.baseVal.value * ky * dpr);
@@ -592,7 +595,9 @@ export default function Work() {
     // to hold the whole map, turned), and the strip of shadow beyond the crease (.tm-sd-tail)
     const measure = () => {
       W = parseFloat(getComputedStyle(pic).width) || pic.offsetWidth; k = W / vb.width;
-      const sr = shadow.getBoundingClientRect(), mr = pic.getBoundingClientRect(), H = vb.height * k, diag = Math.hypot(W, H);
+      // (in the page's own px, as the styles set from them: fit.js)
+      const own = r => ({ left: toCss(r.left), top: toCss(r.top), right: toCss(r.right), bottom: toCss(r.bottom), width: toCss(r.width), height: toCss(r.height) });
+      const sr = own(shadow.getBoundingClientRect()), mr = own(pic.getBoundingClientRect()), H = vb.height * k, diag = Math.hypot(W, H);
       const id = [W, sr.left - mr.left, sr.top - mr.top, sr.width, sr.height].map(v => v.toFixed(1)).join(" ");
       if (id === geo) return; geo = id;
       D = Math.round(Math.min(72, Math.max(46, W * .065))); box.style.setProperty("--rd", D + "px");

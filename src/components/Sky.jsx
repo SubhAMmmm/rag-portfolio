@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useTime } from "../lib/time.jsx";
 import { solarElevation, sunTimes } from "../lib/sun.js";
 import { bus, reduceMotion, useToast } from "../lib/ui.jsx";
+import { toCss } from "../lib/fit.js";
 
 /* sky colour keyframes by solar elevation: [elevation, zenith, middle, horizon] */
 const KEYS = [
@@ -38,7 +39,7 @@ export default function Sky() {
   const [W, setW] = useState(1000);
   useEffect(() => {
     const el = ref.current && ref.current.parentElement; if (!el) return;
-    const ro = new ResizeObserver(() => { const { width, height } = el.getBoundingClientRect(); if (width) { setVH(Math.max(420, Math.round(1000 * height / width))); setW(width); } });
+    const ro = new ResizeObserver(() => { const { width, height } = el.getBoundingClientRect(); if (width) { setVH(Math.max(420, Math.round(1000 * height / width))); setW(toCss(width)); } });
     ro.observe(el); return () => ro.disconnect();
   }, []);
   // horizon: tall phone layouts get a deeper sea so the water under the wheel is actually visible

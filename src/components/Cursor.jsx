@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { toCss } from "../lib/fit.js";
 
 /* Custom cursor: a pirate cutlass. The blade tip is the hotspot and points up-left like a normal arrow.
    - follows the pointer exactly every frame (no easing, no trail)
@@ -14,7 +15,8 @@ export default function Cursor() {
     const c = el.current, root = document.documentElement;
     root.classList.add("has-cursor");
     let x = -100, y = -100, raf = 0;
-    const paint = () => { raf = 0; c.style.transform = `translate3d(${x}px,${y}px,0)`; };
+    // (the pointer is in screen px, the cursor placed in the page's own: they differ while the page is zoomed to fit, fit.js)
+    const paint = () => { raf = 0; c.style.transform = `translate3d(${toCss(x)}px,${toCss(y)}px,0)`; };
     const move = e => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(paint); c.classList.add("on"); };
     const over = e => {
       const t = e.target instanceof Element ? e.target : null;
@@ -26,7 +28,7 @@ export default function Cursor() {
     const burst = (bx, by, gold) => {
       const b = document.createElement("div");
       b.className = "cur-burst" + (gold ? " gold" : "");
-      b.style.left = bx + "px"; b.style.top = by + "px";
+      b.style.left = toCss(bx) + "px"; b.style.top = toCss(by) + "px";
       b.innerHTML = "<i class='cur-wave'></i>" + Array.from({ length: 8 }, (_, i) => {
         const a = (i / 8) * Math.PI * 2 + Math.random() * .4, d = 22 + Math.random() * 18;
         return `<i class='cur-coin' style='--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d + 12).toFixed(1)}px'></i>`;

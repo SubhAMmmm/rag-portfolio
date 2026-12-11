@@ -3,6 +3,7 @@ import { ResumeIconButton } from "./ResumeButton.jsx";
 import { bus, reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
 import { glideTo } from "../lib/scroll.js";
+import { toCss, toScreen } from "../lib/fit.js";
 import { gsap } from "gsap";
 
 /* desktop: the bar → pill morph is a GSAP FLIP. Every piece is measured just before the switch, the new layout snaps in,
@@ -119,12 +120,13 @@ export default function Nav() {
       defaults: MORPH,
       onComplete: () => { gsap.set(sh, { clearProps: "x,y,width,height,borderRadius" }); gsap.set(els, { clearProps: "transform" }); flipTl.current = null; if (isl.current) setSettled(true); }
     });
-    tl.fromTo(sh, { x: from.shape.left - to.left, y: from.shape.top - to.top, width: from.shape.width, height: from.shape.height, borderRadius: from.radius },
-      { x: 0, y: 0, width: to.width, height: to.height, borderRadius: toRadius }, 0);
+    // (measured on screen, moved in the page's own px: they differ while the page is zoomed to fit, fit.js)
+    tl.fromTo(sh, { x: toCss(from.shape.left - to.left), y: toCss(from.shape.top - to.top), width: toCss(from.shape.width), height: toCss(from.shape.height), borderRadius: from.radius },
+      { x: 0, y: 0, width: toCss(to.width), height: toCss(to.height), borderRadius: toRadius }, 0);
     for (const [el, r0] of from.pieces) {
       const r1 = el.getBoundingClientRect();
       if (!r0.width || !r1.width || !el.isConnected) continue;   // hidden before or after (e.g. the phone helm): just appears
-      tl.fromTo(el, { x: r0.left - r1.left, y: r0.top - r1.top }, { x: 0, y: 0, force3D: true }, 0);
+      tl.fromTo(el, { x: toCss(r0.left - r1.left), y: toCss(r0.top - r1.top) }, { x: 0, y: 0, force3D: true }, 0);
     }
     return undefined;
   }, [island]);
@@ -155,7 +157,7 @@ export default function Nav() {
     const measure = () => {
       const y = window.scrollY;
       for (const [id] of STEPS.concat(LINKS)) { const el = document.getElementById(id); geo.tops[id] = el ? el.getBoundingClientRect().top + y : Infinity; }
-      geo.vh = innerHeight; geo.max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+      geo.vh = innerHeight; geo.max = Math.max(1, toScreen(document.documentElement.scrollHeight) - innerHeight);
       geo.phone = matchMedia("(max-width:640px)").matches;
     };
     measure();

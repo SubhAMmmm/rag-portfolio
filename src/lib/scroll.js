@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ScrollToPlugin } from "gsap/ScrollToPlugin";
+import { toCss, toScreen } from "./fit.js";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
@@ -65,7 +66,8 @@ if (typeof window !== "undefined") {
      page switches between the glide and native scrolling, only while it stands still, so the switch never shows. */
   const LAG = 213;   // ms: the glide's time constant (Lenis' lerp ~0.075 per 60fps frame): slow and smooth
   let ticking = false;
-  const draw = () => { const d = devicePixelRatio || 1; content.style.transform = `translate3d(0,${-Math.round(glide.y * d) / d}px,0)`; };
+  // (the scroll is in screen px, the content moved in its own: they differ while the page is zoomed to fit, fit.js)
+  const draw = () => { const d = devicePixelRatio || 1; content.style.transform = `translate3d(0,${-toCss(Math.round(glide.y * d) / d)}px,0)`; };
   function tick(time, dt) {
     const to = window.scrollY, from = glide.y;
     glide.y += (to - glide.y) * (1 - Math.exp(-Math.min(Math.max(dt, 1), 50) / LAG));
@@ -170,7 +172,7 @@ if (typeof window !== "undefined") {
 
 function glideToY(to) {
   const y = window.scrollY;
-  to = Math.max(0, Math.min(to, document.documentElement.scrollHeight - innerHeight));
+  to = Math.max(0, Math.min(to, toScreen(document.documentElement.scrollHeight) - innerHeight));
   if (reduce) { window.scrollTo(0, to); return; }
   // with the glide on, the real scroll is eased there and the page follows it softly; any wheel / key takes over
   if (glide.on) { gsap.to(window, { scrollTo: { y: to, autoKill: true }, duration: Math.min(1.4, .7 + Math.abs(to - y) / 5000), ease: "power3.inOut", overwrite: true }); return; }
@@ -182,7 +184,7 @@ function glideToY(to) {
 /** Smoothly scroll the page to an element. block: "start" (under the nav), "center" or "end". */
 export function glideTo(el, { block = "start" } = {}) {
   if (!el) return;
-  const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const pad = toScreen(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
   // measured where the page is drawn (with the glide on, that trails the real scroll for a moment)
   const r = el.getBoundingClientRect(), y = glide.on ? glide.y : window.scrollY;
   glideToY(block === "center" ? y + r.top - (innerHeight - r.height) / 2 : block === "end" ? y + r.bottom - innerHeight + 16 : y + r.top - pad);
