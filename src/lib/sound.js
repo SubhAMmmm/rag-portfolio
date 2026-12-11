@@ -31,7 +31,12 @@ function playSilence(c) {
 
 if (typeof window !== "undefined") {
   const EVENTS = ["touchend", "click", "keydown"];
-  const unlock = () => {
+  // (a touch that scrolled the page is no tap, and grants no activation: starting the audio engine then only stalls the
+  // end of the scroll, so wait for a real tap)
+  let x0 = 0, y0 = 0;
+  addEventListener("touchstart", e => { const t = e.touches[0]; if (t) { x0 = t.clientX; y0 = t.clientY; } }, { capture: true, passive: true });
+  const unlock = e => {
+    if (e.type === "touchend") { const t = e.changedTouches[0]; if (t && Math.hypot(t.clientX - x0, t.clientY - y0) > 10) return; }
     const c = ensure(true); if (!c) return done();
     playSilence(c);
     if (c.state === "running") done();

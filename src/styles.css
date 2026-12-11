@@ -1843,7 +1843,12 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 .tm-ur-sd{display:block;position:absolute;max-width:none}
 .tm-ur-sd:not([src]){visibility:hidden}
 
-.tm-ur-pic{position:absolute;inset:0;background:var(--tm-over) no-repeat,var(--tm-scene) no-repeat;background-size:100% 100%,100% 100%}
+.tm-ur-pic,.tm-ur-ov,.tm-ur-trail{position:absolute;left:0;top:0;width:100%;height:100%}
+.tm-ur-pic{background:var(--tm-scene) no-repeat;background-size:100% 100%}
+.tm-ur-ov{background:var(--tm-over) no-repeat;background-size:100% 100%}
+/* the trail printed on the paper, between the two pictures as on the live map: only on a touch screen (Work.jsx) */
+.tm-ur-trail{display:none;overflow:visible}
+.tm-stage.direct .tm-ur-trail{display:block}
 /* the strip of the map's shadow beyond the crease the paper stops on (MapShadow; Work.jsx clips it there) fades in as
    the roll settles on the crease */
 .tm-sd-tail{visibility:hidden;opacity:0;transition:opacity .25s ease}

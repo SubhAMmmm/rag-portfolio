@@ -429,12 +429,12 @@ function useBakedScene(key, o) {
    like the map's own rolled corner (its tube, its outline, the spiral ends), its body, its two outlines and its two
    ends each moved on their own (so the outlines keep their width as the roll thins), the ends turning as it rolls */
 const SPIRAL = "M23 0 a23 23 0 1 0 -23 23 a13.8 13.8 0 1 1 -4.6 -25.3";
-function Unroll({ boxRef }) {
+function Unroll({ boxRef, vb, path }) {
   const end = <svg className="tm-ur-end" viewBox="-50 -50 100 100"><circle r="46" /><path d={SPIRAL} /></svg>;
   return (
     <div ref={boxRef} className="tm-unroll" aria-hidden="true">
       <div className="tm-ur-box">
-        <div className="tm-ur-clip"><div className="tm-ur-win"><div className="tm-ur-in"><img className="tm-ur-sd" alt="" /><div className="tm-ur-pic" /></div></div></div>
+        <div className="tm-ur-clip"><div className="tm-ur-win"><div className="tm-ur-in"><img className="tm-ur-sd" alt="" /><div className="tm-ur-pic" /><svg className="tm-ur-trail" viewBox={vb} preserveAspectRatio="none"><path d={path} className="tm-trail" /></svg><div className="tm-ur-ov" /></div></div></div>
         <div className="tm-ur-roll"><i /></div>
         <i className="tm-ur-ln" /><i className="tm-ur-ln" />
         {end}{end}
@@ -485,9 +485,9 @@ export default function Work() {
     if (reduceMotion) { showAll(); return; }
     // On a touch screen the page scrolls smoothly by itself, and a glide restarted on every scroll step is what makes it
     // flicker there (the phone plays it on its own clock, so each restart nudges the roll): there the paper just goes
-    // where the scroll has it, step for step (.tm-stage.direct, styles.css). And there the trail isn't drawn on bit by
-    // bit (each step repaints its whole layer, more than a phone has time for): it is drawn once and cut at the paper's
-    // edge, which moves without repainting anything
+    // where the scroll has it, step for step (.tm-stage.direct, styles.css). And there nothing is redrawn as it unrolls
+    // (a phone repaints a big layer behind the scroll, and shows it half done: flicker): the trail isn't drawn on bit by
+    // bit, a copy of it is printed on the paper (.tm-ur-trail) and uncovered with it, while the live one waits, clear
     const direct = matchMedia("(hover: none), (pointer: coarse)").matches;
     // where along the route (0..1) the line passes each stop: the nearest of 600 samples to the stop's position
     const L = trail.getTotalLength(), samples = Array.from({ length: 601 }, (_, i) => { const p = trail.getPointAtLength(L * i / 600); return [p.x, p.y]; });
@@ -507,6 +507,8 @@ export default function Work() {
       return [x + x1 + 4 - vb.x, y + y1 + 4 - vb.y];
     });
     let last = -1, lastB = "";
+    // the trail's own 9-on 8-off dashes as far as len along it, then one gap longer than the route
+    const dashTo = len => { const n = Math.floor(len / 17), r = len - n * 17; return "9 8 ".repeat(n) + (Math.min(r, 9) || 0.001).toFixed(2) + " " + Math.ceil(L + 20); };
     // p: how much of the route is drawn; flat: where the flat paper ends (null: everywhere), as { c, s, v }: the line
     // of points whose x·c + y·s is v (in the map's own units, from its top left corner)
     const set = (p, flat = null) => {
@@ -514,10 +516,10 @@ export default function Work() {
       if (Math.abs(p - last) < .0005 && key === lastB) return; last = p; lastB = key;
       // the drawn part is the trail's own 9-on 8-off dashes up to p, then one gap longer than the route: no mask, which
       // Safari would repaint into a buffer of its own on every scroll frame
-      const len = L * Math.max(0, p), n = Math.floor(len / 17), r = len - n * 17;
+      const len = L * Math.max(0, p);
       stops.forEach((el, i) => el.toggleAttribute("data-on", p >= at[i] - .002 && (!flat || reach[i][0] * flat.c + reach[i][1] * flat.s <= flat.v)));
       ends.forEach(el => el.toggleAttribute("data-on", p >= hereAt - .002));
-      const dash = "9 8 ".repeat(n) + (Math.min(r, 9) || 0.001).toFixed(2) + " " + Math.ceil(L + 20);
+      const dash = dashTo(len);
       if (dash !== trail.style.strokeDasharray) trail.style.strokeDasharray = dash;
       trail.style.visibility = len < .5 ? "hidden" : "";   // (nothing drawn yet: not even the round cap's dot)
     };
@@ -530,20 +532,10 @@ export default function Work() {
     };
     let live = true, want = 0, flat = null;
     // (cap: on the live map the route's tail is drawn on from where the paper left it)
-    // (on a touch screen, on paper: the whole route as far as the fold, cut at the paper's edge, cutTrail)
-    const trailSvg = trailRef.current; let cutAt = { x: 0, y: 0, k: 1 }, cut = "";
-    const cutTrail = f => {
-      let c = "";
-      if (f) {
-        const { x, y, k } = cutAt, [nx, ny] = [f.c, f.s], q = [x + nx * f.v * k, y + ny * f.v * k], B = 5000;
-        const P = (a, b) => `${(q[0] - ny * a + nx * b).toFixed(1)}px ${(q[1] + nx * a + ny * b).toFixed(1)}px`;
-        c = `polygon(${P(-B, 0)},${P(B, 0)},${P(B, -B)},${P(-B, -B)})`;
-      }
-      if (c !== cut) { cut = c; trailSvg.style.clipPath = c; }
-    };
+    // (on a touch screen, on paper: the live trail drawn as far as the fold and kept clear, the paper's copy showing)
+    const trailSvg = trailRef.current, onPaper = on => { trailSvg.style.opacity = on ? "0" : ""; };
     const cap = { v: 1 }, draw = () => {
-      if (direct && !live) { cutTrail(flat); return set(Math.min(1, hereAt - .004), flat); }
-      if (direct) cutTrail(null);
+      if (direct) { onPaper(!live); if (!live) return set(hereAt - .004, flat); }
       set(Math.min(want, live ? cap.v : reachAt(flat)), live ? null : flat);
     };
     set(0);
@@ -569,6 +561,8 @@ export default function Work() {
     const t0 = Math.atan2(vb.height, vb.width), t1 = Math.atan2(hinge.n[1], hinge.n[0]);
     const A = [hinge.A[0] - vb.x, hinge.A[1] - vb.y];
     stage.classList.toggle("direct", direct);
+    // (the paper's copy of the trail: drawn once, as far as the live one goes on paper)
+    const copy = box.querySelector(".tm-ur-trail path"); if (copy) copy.style.strokeDasharray = dashTo(L * (hereAt - .004));
     let target = -1, first = true, swap = 0, until = 0, raf = 0, W = 0, D = 0, k = 1, geo = "", s0 = 0, s1 = 0, L0 = 1, Ww = 0, Wh = 0;
     // the size of things, again whenever the map's size changes: the roll's width (--rd), where the shadow lies, where
     // the edge starts (s0) and stops (s1: just past the crease, its outline and all), the window's own size (big enough
@@ -578,7 +572,6 @@ export default function Work() {
       const sr = shadow.getBoundingClientRect(), mr = pic.getBoundingClientRect(), H = vb.height * k, diag = Math.hypot(W, H);
       const id = [W, sr.left - mr.left, sr.top - mr.top, sr.width, sr.height].map(v => v.toFixed(1)).join(" ");
       if (id === geo) return; geo = id;
-      const tr = trailSvg.getBoundingClientRect(); cutAt = { x: mr.left - tr.left, y: mr.top - tr.top, k };
       D = Math.round(Math.min(72, Math.max(30, W * .065))); box.style.setProperty("--rd", D + "px");
       // the outlines as thick as the map's own (2.2 of its units), on the ends too (drawn 100 units across)
       const line = 2.2 * k; box.style.setProperty("--sw", line.toFixed(2) + "px");
@@ -590,8 +583,6 @@ export default function Work() {
       const cl = Math.min(0, sr.left - mr.left), ct = Math.min(0, sr.top - mr.top), cr = Math.max(W, sr.right - mr.left), cb = Math.max(H, sr.bottom - mr.top);
       Object.assign(clip.style, { left: cl + "px", top: ct + "px", width: cr - cl + "px", height: cb - ct + "px" });
       Object.assign(win.style, { width: Ww + "px", height: Wh + "px", left: -cl + "px", top: -ct + "px" });
-      // (on a touch screen the window stands still, over the whole map and its shadow)
-      if (direct) { win.style.transform = `translate(${cl - 50}px, ${ct - 50}px)`; inner.style.transform = `translate(${50 - cl}px, ${50 - ct}px)`; }
       for (const el of [roll, ...lines]) { el.style.height = L0 + "px"; el.style.marginTop = -L0 / 2 + "px"; }
       if (tail) {
         // the half of the plane beyond the line the paper's edge stops on, in the shadow picture's own px
@@ -620,15 +611,8 @@ export default function Work() {
       measure();
       const t = t0 + (t1 - t0) * u, c = Math.cos(t), sn = Math.sin(t), ang = t.toFixed(5) + "rad";
       const s = s0 + u * (s1 - s0), th = Math.sqrt(Math.max(0, 1 - u)), [v0, v1] = across(Math.min(s, s1 - 4), c, sn), a = s - Ww;
-      if (direct) {
-        // (on a touch screen nothing big turns or slides: the picture stays put, and only the line it is cut along moves,
-        // which a phone redraws without painting anything; a big turned layer moving every step made phones flicker)
-        const q = [c * s, sn * s], B = 6000, P = (x, y) => `${(q[0] - sn * x + c * y).toFixed(1)}px ${(q[1] + c * x + sn * y).toFixed(1)}px`;
-        inner.style.clipPath = `polygon(${P(-B, 0)},${P(B, 0)},${P(B, -B)},${P(-B, -B)})`;
-      } else {
-        win.style.transform = `rotate(${ang}) translate(${a}px, ${-Wh / 2}px)`;
-        inner.style.transform = `translate(${-a}px, ${Wh / 2}px) rotate(-${ang})`;
-      }
+      win.style.transform = `rotate(${ang}) translate(${a}px, ${-Wh / 2}px)`;
+      inner.style.transform = `translate(${-a}px, ${Wh / 2}px) rotate(-${ang})`;
       // (the ends turn as a roll its size would, rolling that far)
       const vm = (v0 + v1) / 2, m = (v1 - v0) / L0, r = th * D / 2, spin = (s / (D / 2) * 180 / Math.PI).toFixed(1);
       roll.style.transform = `rotate(${ang}) translate(${s}px, ${vm}px) scale(${th}, ${m})`;
@@ -686,7 +670,7 @@ export default function Work() {
     if (first) update(ust.progress);
     return () => {
       st.kill(); ust.kill(); clearTimeout(swap); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
-      stage.classList.remove("paper", "still", "direct"); tail?.classList.remove("on"); trailSvg.style.clipPath = ""; inner.style.clipPath = "";
+      stage.classList.remove("paper", "still", "direct"); tail?.classList.remove("on"); onPaper(false);
       showAll();
     };
   }, [lay, paperOk, hinge]);
@@ -724,7 +708,7 @@ export default function Work() {
             <MapShadow vb={lay.vb} paper={lay.paper} mapRef={mapRef} />
             {!reduceMotion && <img className="tm-sd-tail" alt="" aria-hidden="true" />}
             {/* the paper the map unrolls from, under the live map (styles.css, .tm-unroll) */}
-            {!reduceMotion && <Unroll boxRef={rollRef} />}
+            {!reduceMotion && <Unroll boxRef={rollRef} vb={lay.vb} path={path} />}
             <img ref={bakeRef} className="tm-bake" alt="" aria-hidden="true" />
             <svg ref={mapRef} viewBox={lay.vb} className="tm-svg tm-base" aria-hidden="true">
               <defs>
