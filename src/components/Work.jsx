@@ -434,7 +434,7 @@ function Unroll({ boxRef }) {
   return (
     <div ref={boxRef} className="tm-unroll" aria-hidden="true">
       <div className="tm-ur-box">
-        <div className="tm-ur-win"><div className="tm-ur-in"><img className="tm-ur-sd" alt="" /><div className="tm-ur-pic" /></div></div>
+        <div className="tm-ur-clip"><div className="tm-ur-win"><div className="tm-ur-in"><img className="tm-ur-sd" alt="" /><div className="tm-ur-pic" /></div></div></div>
         <div className="tm-ur-roll"><i /></div>
         <i className="tm-ur-ln" /><i className="tm-ur-ln" />
         {end}{end}
@@ -538,7 +538,7 @@ export default function Work() {
 
     // the glide to a new scroll position (styles.css, .tm-unroll: the same time and curve)
     const GLIDE = 450;
-    const win = box.querySelector(".tm-ur-win"), inner = box.querySelector(".tm-ur-in"), roll = box.querySelector(".tm-ur-roll"), sd = box.querySelector(".tm-ur-sd");
+    const clip = box.querySelector(".tm-ur-clip"), win = box.querySelector(".tm-ur-win"), inner = box.querySelector(".tm-ur-in"), roll = box.querySelector(".tm-ur-roll"), sd = box.querySelector(".tm-ur-sd");
     const pic = box.querySelector(".tm-ur-box"), shadow = stage.querySelector(".tm-shadow"), tail = stage.querySelector(".tm-sd-tail");
     const lines = [...box.querySelectorAll(".tm-ur-ln")], caps = [...box.querySelectorAll(".tm-ur-end")];
     // the paper's outline, to measure the roll against: it is as long as the paper is wide where it lies
@@ -561,7 +561,11 @@ export default function Work() {
       caps.forEach(e => e.querySelectorAll("circle,path").forEach(el => { el.style.strokeWidth = (line * 100 / D).toFixed(2); }));
       Object.assign(sd.style, { left: sr.left - mr.left + "px", top: sr.top - mr.top + "px", width: sr.width + "px", height: sr.height + "px" });
       s0 = diag * .09; s1 = (A[0] * hinge.n[0] + A[1] * hinge.n[1]) * k + 3; L0 = diag * .6; Ww = diag + 300; Wh = diag * 2 + 400;
-      Object.assign(win.style, { width: Ww + "px", height: Wh + "px" });
+      // the window is far bigger than the map (it turns): it shows only through the map and its shadow, so it never
+      // reaches past the page's sides (a phone would zoom the whole page out to fit it)
+      const cl = Math.min(0, sr.left - mr.left), ct = Math.min(0, sr.top - mr.top), cr = Math.max(W, sr.right - mr.left), cb = Math.max(H, sr.bottom - mr.top);
+      Object.assign(clip.style, { left: cl + "px", top: ct + "px", width: cr - cl + "px", height: cb - ct + "px" });
+      Object.assign(win.style, { width: Ww + "px", height: Wh + "px", left: -cl + "px", top: -ct + "px" });
       for (const el of [roll, ...lines]) { el.style.height = L0 + "px"; el.style.marginTop = -L0 / 2 + "px"; }
       if (tail) {
         // the half of the plane beyond the line the paper's edge stops on, in the shadow picture's own px
