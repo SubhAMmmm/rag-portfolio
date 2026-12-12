@@ -4,6 +4,11 @@ import { bus, reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
 import { glideTo } from "../lib/scroll.js";
 import { toCss, toScreen } from "../lib/fit.js";
+
+/* a real mouse or trackpad over it, not a finger: on a touch screen (an iPad) a tap fires hover events too, and as the
+   page scrolls on, WebKit sends more, as from a "mouse", to whatever link slides under the spot last tapped, so the
+   highlight stuck on a link that wasn't the current section. (An iPad with a trackpad does hover: any-hover) */
+const hovers = e => e.pointerType === "mouse" && matchMedia("(any-hover: hover)").matches;
 import { gsap } from "gsap";
 
 /* desktop: the bar → pill morph is a GSAP FLIP. Every piece is measured just before the switch, the new layout snaps in,
@@ -73,7 +78,7 @@ function useWrite() {
 function Mark() {
   const write = useWrite();
   return (
-    <a className="mark mark-div" href="#top" aria-label="Subham.dev, back to top" onMouseEnter={write.replay} onFocus={write.replay}>
+    <a className="mark mark-div" href="#top" aria-label="Subham.dev, back to top" onPointerEnter={e => { if (hovers(e)) write.replay(); }} onFocus={write.replay}>
       <span className={"mk-div" + (write.run ? "" : " mk-wait")} aria-hidden="true">
         <span className="mk-s">S</span>
         <span className="mk-rest">{write.chars.map((ch, i) => <i key={i} data-c={WORD[i]} className={i < write.locked ? "ok" : "scr"}><span>{ch}</span></i>)}</span>
@@ -263,14 +268,15 @@ export default function Nav() {
         <div className="wrap" ref={wrapRef}>
           <span className="nav-shape" ref={shapeRef} aria-hidden="true" />
           <Mark />
-          <ul ref={ulRef} onMouseLeave={() => { setHover(""); setMx(0); }}
-            onMouseMove={e => { const a = e.target.closest && e.target.closest("li > a"); if (!a) return; const r = a.getBoundingClientRect(); setMx(Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2)))); }} className={blob ? (blob.dir || "") + (blob.on ? " has-blob" : "") : undefined}
+          <ul ref={ulRef} onPointerLeave={() => { setHover(""); setMx(0); }}
+            onPointerMove={e => { if (!hovers(e)) return; const a = e.target.closest && e.target.closest("li > a"); if (!a) return; const r = a.getBoundingClientRect(); setMx(Math.max(-1, Math.min(1, (e.clientX - r.left - r.width / 2) / (r.width / 2)))); }} className={blob ? (blob.dir || "") + (blob.on ? " has-blob" : "") : undefined}
             style={blob ? { "--bl": blob.l + "px", "--br": blob.r + "px", "--mx": (mx * 10).toFixed(1) + "px" } : undefined}>
             <span className="nav-blob" aria-hidden="true"><i key={target || "none"} className="nav-goo"><i className="nav-sheen" /></i></span>
             {LINKS.map(([id, label, cls]) => (
               <li key={id} className={cls}>
                 <a href={"#" + id} aria-current={active === id ? "location" : undefined} onClick={e => sendPacket(e, id)}
-                  onMouseEnter={() => setHover(id)} onFocus={() => setHover(id)} onBlur={() => setHover("")}>{label}</a>
+                  onPointerEnter={e => { if (hovers(e)) setHover(id); }}
+                  onFocus={e => { if (e.currentTarget.matches(":focus-visible")) setHover(id); }} onBlur={() => setHover("")}>{label}</a>
               </li>
             ))}
             {/* packet travel: a glowing data packet zips along a wire to the clicked link, which pings when it lands */}
