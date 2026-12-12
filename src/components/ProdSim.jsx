@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { bus, useToast } from "../lib/ui.jsx";
 import { createSim, BASE, HIST } from "../lib/prodsim.js";
 import ShipIt from "./ShipIt.jsx";
+import ZeroDay from "./ZeroDay.jsx";
 
 /** The live cluster sandbox: break things freely and watch it self-heal. */
 function Sandbox({ killOnMount = false, onKilled }) {
@@ -84,8 +85,9 @@ function Sandbox({ killOnMount = false, onKilled }) {
 }
 
 const TABS = [
-  { id: "sandbox", icon: "🧪", label: "Break the cluster" },
-  { id: "game", icon: "🐳", label: "Ship It!", tag: "game" }
+  { id: "sandbox", icon: "🧪", label: "Break the cluster", short: "Break it" },
+  { id: "game", icon: "🐳", label: "Ship It!", tag: "game" },
+  { id: "zeroday", icon: "👾", label: "Zero Day", tag: "new" }
 ];
 
 /** Segmented control with a coloured pill that springs to the active tab. */
@@ -106,7 +108,7 @@ function ModeTabs({ tab, setTab }) {
       <span className={`mode-ind ${tab}`} aria-hidden="true" style={ind ? { transform: `translateX(${ind.x}px)`, width: ind.w } : { opacity: 0 }} />
       {TABS.map(t => (
         <button key={t.id} data-tab={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
-          <span className="tab-ico" aria-hidden="true">{t.icon}</span>{t.label}{t.tag && <span className="tab-tag">{t.tag}</span>}
+          <span className="tab-ico" aria-hidden="true">{t.icon}</span>{t.short ? <><span className="tab-long">{t.label}</span><span className="tab-short">{t.short}</span></> : t.label}{t.tag && <span className="tab-tag">{t.tag}</span>}
         </button>
       ))}
     </div>
@@ -161,11 +163,11 @@ export default function ProdSim() {
       <div className="wrap">
         <div className="section-head">
           <h2>Chaos Engineering Lab</h2>
-          <p>Break things on purpose, the way chaos engineers do. This is a simulated cluster wired the way I wire real ones: health checks that replace dead pods, an autoscaler that adds capacity under load, and canary releases that roll back on their own when errors climb. Throw anything at it and watch it heal, or switch to <b>Ship It!</b> and carry the containers through my delivery pipeline.</p>
+          <p>Break things on purpose, the way chaos engineers do. This is a simulated cluster wired the way I wire real ones: health checks that replace dead pods, an autoscaler that adds capacity under load, and canary releases that roll back on their own when errors climb. Throw anything at it and watch it heal, carry containers through my delivery pipeline in <b>Ship It!</b>, or defend prod from waves of attacks in <b>Zero Day</b>.</p>
         </div>
         <ModeTabs tab={tab} setTab={setTab} />
         <div>
-          <ModeStage tab={tab} render={t => t === "game" ? <ShipIt /> : <Sandbox killOnMount={t === tab && pendingKill} onKilled={() => setPendingKill(false)} />} />
+          <ModeStage tab={tab} render={t => t === "zeroday" ? <ZeroDay /> : t === "game" ? <ShipIt /> : <Sandbox killOnMount={t === tab && pendingKill} onKilled={() => setPendingKill(false)} />} />
         </div>
       </div>
     </section>
