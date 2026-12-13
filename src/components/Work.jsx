@@ -512,6 +512,10 @@ export default function Work() {
     // for the live map made the phone draw the whole map's pictures again in one go, and the screen blinked): only
     // the cover over the folded corner fades away
     const sda = direct && typeof ScrollTimeline === "function";
+    // On a phone the map is taller than the screen: unrolled by the scroll, its roll ran along the screen's foot, under
+    // the nav, out of sight. There it unrolls by itself, all the way, once its top is 40% up from the screen's foot, and
+    // rolls itself back up once the page goes back above that (so not tied to the scroll: set frame by frame here)
+    const timed = direct && innerWidth <= 640;
     // (Lenis, lib/scroll.js, eases the page's real scroll, so the scroll timeline follows it just as well)
     // where along the route (0..1) the line passes each stop: the nearest of 600 samples to the stop's position
     const L = trail.getTotalLength(), samples = Array.from({ length: 601 }, (_, i) => { const p = trail.getPointAtLength(L * i / 600); return [p.x, p.y]; });
@@ -669,8 +673,18 @@ export default function Work() {
     };
     const put = u => {
       tail?.classList.toggle("on", u >= 1);
-      // (with the scroll moving the roll and uncovering the live map, there is nothing to do here)
-      if (sda) return;
+      // (with the scroll moving the roll and uncovering the live map, there is nothing to do here; on a phone, where it
+      // unrolls by itself, the same poses are set here, frame by frame)
+      if (sda) {
+        if (!timed) return;
+        measure();
+        const P = pose(u);
+        cover.style.transform = P.cover; roll.style.transform = P.roll;
+        lines.forEach((el, i) => { el.style.transform = P.lines[i]; });
+        caps.forEach((el, i) => { el.style.transform = P.caps[i]; });
+        turns.forEach(el => { el.style.transform = P.turn; });
+        return;
+      }
       measure();
       const P = pose(u);
       win.style.transform = P.win; inner.style.transform = P.inner; roll.style.transform = P.roll;
@@ -688,7 +702,7 @@ export default function Work() {
     // length is part of the key, and the roll is tied again whenever the page grows or shrinks.)
     let anims = [], armed = "", ust = null;
     const arm = () => {
-      if (!ust || !sda) return;
+      if (!ust || !sda || timed) return;
       measure();
       const se = document.scrollingElement, max = se.scrollHeight - se.clientHeight;
       const key = `${geo} ${ust.start} ${ust.end} ${max}`;
@@ -755,14 +769,19 @@ export default function Work() {
       if (first || (refresh && parseFloat(getComputedStyle(pic).width) !== W)) { first = false; jump(u); return; }
       glide(u);
     };
-    ust = ScrollTrigger.create({ trigger: svg, start: () => when()[0], end: () => when()[1], onUpdate: self => update(self.progress), onRefresh: self => update(self.progress, true) });
+    const now = { u: 0 };
+    const rollTo = open => gsap.to(now, { u: open ? 1 : 0, duration: .4 + 1.4 * Math.abs((open ? 1 : 0) - now.u), ease: "power2.inOut", overwrite: true, onUpdate: () => update(now.u) });
+    ust = timed
+      ? ScrollTrigger.create({ trigger: svg, start: () => `top ${Math.round(innerHeight * .6)}px`, end: "max", onToggle: self => rollTo(self.isActive), onRefresh: () => { if (!first) update(now.u, true); } })
+      : ScrollTrigger.create({ trigger: svg, start: () => when()[0], end: () => when()[1], onUpdate: self => update(self.progress), onRefresh: self => update(self.progress, true) });
+    if (timed && first) { now.u = svg.getBoundingClientRect().top <= innerHeight * .6 ? 1 : 0; update(now.u); }
     if (sda) arm();
     // (the page's length changes as its sections settle: the roll is tied to the scroll again then)
-    const grow = sda ? new ResizeObserver(() => arm()) : null;
+    const grow = sda && !timed ? new ResizeObserver(() => arm()) : null;
     grow?.observe(document.body);
     if (first) update(ust.progress);
     return () => {
-      grow?.disconnect(); st.kill(); ust.kill(); clearTimeout(swap); anims.forEach(a => a.cancel()); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
+      grow?.disconnect(); gsap.killTweensOf(now); st.kill(); ust.kill(); clearTimeout(swap); anims.forEach(a => a.cancel()); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
       stage.classList.remove("paper", "still", "direct", "sda"); tail?.classList.remove("on"); onPaper(false);
       showAll();
     };

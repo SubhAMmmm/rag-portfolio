@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SKILLS } from "../lib/data.js";
 import { bus, reduceMotion } from "../lib/ui.jsx";
+import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 // list view: a Kubernetes cluster. each group is a node, each tool a pod that gets scheduled and turns Running
@@ -115,13 +116,27 @@ export default function Skills() {
       const vh = innerHeight, h = el.getBoundingClientRect().height, from = Math.round(vh * .97);
       return [`top ${from}px`, `top ${Math.round(Math.min(from - 200, Math.max(0, vh - .86 * h)))}px`];
     };
-    const st = ScrollTrigger.create({ trigger: el, start: () => when()[0], end: () => when()[1], onUpdate: self => go(self.progress), onRefresh: self => go(self.progress) });
-    if (first) go(st.progress);
+    // On a phone the scroll is as tall as the screen: unrolled by the scroll, its roller ran along the screen's foot,
+    // under the nav, out of sight. There it unrolls by itself, all the way, once its top is 40% up from the screen's foot,
+    // and rolls itself back up once the page goes back above that (each from wherever it is, if it was still moving)
+    const phone = direct && innerWidth <= 640;
+    const now = { u: 0 };
+    const roll = open => {
+      const to = open ? 1 : 0; target = to;
+      gsap.to(now, { u: to, duration: .3 + 1.1 * Math.abs(to - now.u), ease: "power2.inOut", overwrite: true, onUpdate: () => put(now.u) });
+    };
+    const st = phone
+      ? ScrollTrigger.create({ trigger: el, start: () => `top ${Math.round(innerHeight * .6)}px`, end: "max",
+          onToggle: self => roll(self.isActive),
+          onRefresh: () => { if (!first) return; first = false; const on = el.getBoundingClientRect().top <= innerHeight * .6;
+            if (on && switchedRef.current) { now.u = 0; still(0); roll(true); } else { now.u = on ? 1 : 0; target = now.u; still(now.u); } } })
+      : ScrollTrigger.create({ trigger: el, start: () => when()[0], end: () => when()[1], onUpdate: self => go(self.progress), onRefresh: self => go(self.progress) });
+    if (first) { if (phone) st.vars.onRefresh(st); else go(st.progress); }
     // the paper grows as the plan is applied: keep it where it is, at its new size
     let h0 = paper.offsetHeight;
-    const ro = new ResizeObserver(() => { const h = paper.offsetHeight; if (h !== h0 && target >= 0) { h0 = h; still(target); } });
+    const ro = new ResizeObserver(() => { const h = paper.offsetHeight; if (h !== h0 && target >= 0) { h0 = h; still(phone ? now.u : target); } });
     ro.observe(paper);
-    return () => { st.kill(); ro.disconnect(); clearTimeout(slow); el.classList.remove("slow", "still", "direct", "open"); for (const x of [win, paper, rod]) x.style.transform = ""; };
+    return () => { st.kill(); gsap.killTweensOf(now); ro.disconnect(); clearTimeout(slow); el.classList.remove("slow", "still", "direct", "open"); for (const x of [win, paper, rod]) x.style.transform = ""; };
   }, [view]);
   const [ind, setInd] = useState(null);           // sliding pill under the active view button
   useLayoutEffect(() => {
