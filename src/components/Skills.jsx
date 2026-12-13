@@ -16,7 +16,7 @@ const ICON = {
 const POD_COUNT = SKILLS.reduce((n, g) => n + g.items.length, 0);
 
 function Cluster({ enter, force, minH }) {
-  // phones: the chests open one at a time, the first one open to begin with (desktop always shows everything).
+  // phones and tablets: the chests open one at a time, the first one open to begin with (desktop always shows everything).
   // force ("open" / "shut"): every chest so, for measuring (Skills)
   const [open, setOpen] = useState(0);
   let n = 0;
@@ -116,25 +116,30 @@ export default function Skills() {
       const vh = innerHeight, h = el.getBoundingClientRect().height, from = Math.round(vh * .97);
       return [`top ${from}px`, `top ${Math.round(Math.min(from - 200, Math.max(0, vh - .86 * h)))}px`];
     };
-    // On a phone the scroll is as tall as the screen: unrolled by the scroll, its roller ran along the screen's foot,
-    // under the nav, out of sight. There it unrolls by itself, all the way, once its top is 40% up from the screen's foot,
-    // and rolls itself back up once the page goes back above that (each from wherever it is, if it was still moving)
-    const phone = direct && innerWidth <= 640;
+    // On a touch screen, unrolled by the scroll, its roller ran along the screen's foot, out of sight. There it unrolls
+    // by itself, all the way, once its top crosses a line, and rolls itself back up once the page goes back above that
+    // (each from wherever it is, if it was still moving). On a phone the line is 40% up from the screen's foot; on a
+    // tablet it is where the whole open scroll is on screen (but no less than 40% up, nor more than 65%)
+    const auto = direct;
+    const line = () => {
+      const vh = innerHeight; if (innerWidth <= 640) return Math.round(vh * .6);
+      return Math.round(Math.max(vh * .35, Math.min(vh * .6, vh - el.offsetHeight - 40)));
+    };
     const now = { u: 0 };
     const roll = open => {
       const to = open ? 1 : 0; target = to;
       gsap.to(now, { u: to, duration: .3 + 1.1 * Math.abs(to - now.u), ease: "power2.inOut", overwrite: true, onUpdate: () => put(now.u) });
     };
-    const st = phone
-      ? ScrollTrigger.create({ trigger: el, start: () => `top ${Math.round(innerHeight * .6)}px`, end: "max",
+    const st = auto
+      ? ScrollTrigger.create({ trigger: el, start: () => `top ${line()}px`, end: "max",
           onToggle: self => roll(self.isActive),
-          onRefresh: () => { if (!first) return; first = false; const on = el.getBoundingClientRect().top <= innerHeight * .6;
+          onRefresh: () => { if (!first) return; first = false; const on = el.getBoundingClientRect().top <= line();
             if (on && switchedRef.current) { now.u = 0; still(0); roll(true); } else { now.u = on ? 1 : 0; target = now.u; still(now.u); } } })
       : ScrollTrigger.create({ trigger: el, start: () => when()[0], end: () => when()[1], onUpdate: self => go(self.progress), onRefresh: self => go(self.progress) });
-    if (first) { if (phone) st.vars.onRefresh(st); else go(st.progress); }
+    if (first) { if (auto) st.vars.onRefresh(st); else go(st.progress); }
     // the paper grows as the plan is applied: keep it where it is, at its new size
     let h0 = paper.offsetHeight;
-    const ro = new ResizeObserver(() => { const h = paper.offsetHeight; if (h !== h0 && target >= 0) { h0 = h; still(phone ? now.u : target); } });
+    const ro = new ResizeObserver(() => { const h = paper.offsetHeight; if (h !== h0 && target >= 0) { h0 = h; still(auto ? now.u : target); } });
     ro.observe(paper);
     return () => { st.kill(); gsap.killTweensOf(now); ro.disconnect(); clearTimeout(slow); el.classList.remove("slow", "still", "direct", "open"); for (const x of [win, paper, rod]) x.style.transform = ""; };
   }, [view]);

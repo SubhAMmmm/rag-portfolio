@@ -358,7 +358,7 @@ img,svg{max-width:100%}
 .kc-node{--c:#4A5578;position:relative;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:center;gap:1.4rem;padding:1rem 1.2rem 1rem 1.4rem;border-radius:10px;background:var(--surface);border:1px solid var(--line);box-shadow:0 1px 0 rgba(10,14,40,.04);overflow:hidden;transition:border-color .3s,box-shadow .3s,transform .3s}
 .kc-node::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c)}
 .kc-side{display:flex;flex-direction:column;gap:.55rem;padding-right:1.2rem;border-right:1px dashed var(--line);align-self:stretch;justify-content:center}
-@media (max-width:760px){.kc-node{grid-template-columns:1fr;gap:.8rem;padding:1rem 1rem 1.1rem 1.2rem}.kc-side{padding-right:0;border-right:0;padding-bottom:.7rem;border-bottom:1px dashed var(--line)}}
+@media (max-width:760px), (hover:none) and (pointer:coarse){.kc-node{grid-template-columns:1fr;gap:.8rem;padding:1rem 1rem 1.1rem 1.2rem}.kc-side{padding-right:0;border-right:0;padding-bottom:.7rem;border-bottom:1px dashed var(--line)}}
 .kc-node:hover{border-color:color-mix(in srgb,var(--c) 60%,var(--line));box-shadow:0 16px 34px -20px color-mix(in srgb,var(--c) 70%,transparent);transform:translateY(-3px)}
 .kc-node-head{display:flex;align-items:center;gap:.7rem}
 .kc-node-ic{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:color-mix(in srgb,var(--c) 14%,transparent)}
@@ -2285,7 +2285,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
   background:radial-gradient(circle at 50% 38%,var(--tb-ink) 3px,transparent 3.6px),linear-gradient(var(--tb-ink),var(--tb-ink)) 50% 64%/2.5px 8px no-repeat,linear-gradient(180deg,#FFE27A,var(--tb-brass) 50%,var(--tb-brass-d));
   box-shadow:2px 2px 0 var(--tb-ink);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 #skills .kc-node:hover .kc-lock{transform:translate(-50%,-50%) rotate(-14deg)}
-@media (max-width:760px){#skills .kc-lock{display:none}#skills .kc-node{padding-left:2rem}#skills .kc-side{border-right:0;border-bottom:2px dashed rgba(255,225,180,.35)}}
+@media (max-width:760px), (hover:none) and (pointer:coarse){#skills .kc-lock{display:none}#skills .kc-node{padding-left:2rem}#skills .kc-side{border-right:0;border-bottom:2px dashed rgba(255,225,180,.35)}}
 /* each tool a gold doubloon with an emerald */
 #skills .kc-pod{color:#3A2410;font-weight:650;border:2px solid var(--tb-ink);border-radius:999px;
   background:linear-gradient(180deg,#FFEB9C,var(--tb-brass) 55%,#D9A030);box-shadow:inset 0 0 0 2px rgba(255,248,215,.55),inset 0 -3px 0 rgba(150,95,20,.45),0 2px 0 var(--tb-ink)}
@@ -2724,7 +2724,9 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
    sits in a window whose foot slides down while the paper in it slides back up by as much (so the paper stays put and
    is uncovered, not moved), the bottom roller riding the window's foot. Every move is a CSS transition of a transform,
    which the compositor plays at the screen's own rate; a new scroll position sends them on from wherever they are */
-#skills .tf-win{position:relative;z-index:1;overflow:hidden}
+#skills .tf-win{position:relative;z-index:1;overflow:hidden;pointer-events:none}
+/* (rolled up, the window's box rides up over the List / terraform plan buttons, empty: taps go through it, and only to the paper where it shows) */
+#skills .tf-paper{pointer-events:auto}
 #skills .tf-win,#skills .tf-paper,#skills .tf-rod.b{will-change:transform;transition:transform .45s cubic-bezier(.25,.46,.45,.94)}
 #skills .tf.slow :is(.tf-win,.tf-paper,.tf-rod.b){transition-duration:1.2s;transition-timing-function:cubic-bezier(.55,.05,.25,1)}
 #skills .tf.still :is(.tf-win,.tf-paper,.tf-rod.b){transition:none!important}
@@ -2738,9 +2740,9 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
 #skills .kc-measure{position:relative;height:0;overflow:hidden;visibility:hidden;pointer-events:none}
 #skills .kc-measure>div{position:absolute;left:0;right:0;top:0}
 #skills .kc-measure .kc-pods{animation:none!important}
-/* toolbox list on phones: the chests are closed (just the label row) and open one at a time, so the whole hold fits on screen */
+/* toolbox list on phones and tablets: the chests are closed (just the label row) and open one at a time, so the whole hold fits on screen */
 .kc-toggle{display:none}
-@media (max-width:760px){
+@media (max-width:760px), (hover:none) and (pointer:coarse){
   #skills .kc{padding:.8rem}
   #skills .kc-head{margin-bottom:.7rem}
   #skills .kc-nodes{gap:.6rem}
