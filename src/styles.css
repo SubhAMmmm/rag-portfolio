@@ -2915,8 +2915,9 @@ html.safari .nav.island .nav-shape,html.safari .nav.island.settled .nav-shape{ba
 /* (the hold-still-while-scrolling part is done in src/lib/scroll.js, syncLoops) */
 
 /* Ask: the write-up on the left, the chatbot beside it on the right (stacked on narrow screens) */
-.ask-split{width:min(1320px,100% - 2.5rem);display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(2rem,calc(4 * var(--vw1, 1vw)),3.5rem);align-items:start}
-.ask-split>.ask-intro{grid-template-columns:1fr;gap:1.1rem;align-items:start;margin:0;position:sticky;top:calc(env(safe-area-inset-top,0px) + 96px)}
+.ask-split{width:min(1320px,100% - 2.5rem);display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr);gap:clamp(2rem,calc(4 * var(--vw1, 1vw)),3.5rem);align-items:center}
+/* (the write-up stays put beside the chatbot, centred on it, and the two scroll as one) */
+.ask-split>.ask-intro{grid-template-columns:1fr;gap:1.1rem;align-items:start;margin:0;position:static}
 .ask-split>.ask-intro p{max-width:46ch}
 .ask-split>.console{min-width:0}
 /* the chatbot keeps one fixed size: the chat area fills what the bar, pipeline, follow-ups and input leave and
