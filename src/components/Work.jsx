@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { WORK } from "../lib/data.js";
 import { reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
-import { gliding, onGlide, scrollState } from "../lib/scroll.js";
+import { scrollState } from "../lib/scroll.js";
 import { toCss, pageZoom } from "../lib/fit.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -467,9 +467,6 @@ export default function Work() {
   useEffect(() => { const off = () => setHotNow(h => h && ""); addEventListener("scroll", off, { passive: true }); return () => removeEventListener("scroll", off); }, []);
   // the hunt starts fresh on every visit (every stop back to "!"); the old saved progress is cleared once
   const [seen, setSeen] = useState([]);
-  // is the page gliding (lib/scroll.js)? The map's roll is tied to the scroll differently then
-  const [glideOn, setGlideOn] = useState(gliding);
-  useEffect(() => onGlide(setGlideOn), []);
   useEffect(() => { try { localStorage.removeItem("map-seen"); } catch { /* private mode */ } }, []);
   const ref = useRef(null), stageRef = useRef(null), mapRef = useRef(null), topRef = useRef(null), trailRef = useRef(null), bakeRef = useRef(null), overRef = useRef(null), rollRef = useRef(null);
   // which layout the paper's pictures are ready for (the map unrolls only once they are)
@@ -515,9 +512,7 @@ export default function Work() {
     // for the live map made the phone draw the whole map's pictures again in one go, and the screen blinked): only
     // the cover over the folded corner fades away
     const sda = direct && typeof ScrollTimeline === "function";
-    // (while the page glides, lib/scroll.js, it is drawn a moment behind the native scroll: the roll then follows the
-    // glide, set from the same frame that moves the page, instead of the scroll itself, which runs ahead of the page)
-    const byScroll = sda && !glideOn;
+    // (Lenis, lib/scroll.js, eases the page's real scroll, so the scroll timeline follows it just as well)
     // where along the route (0..1) the line passes each stop: the nearest of 600 samples to the stop's position
     const L = trail.getTotalLength(), samples = Array.from({ length: 601 }, (_, i) => { const p = trail.getPointAtLength(L * i / 600); return [p.x, p.y]; });
     const along = ([x, y]) => { let best = 0, bd = Infinity; samples.forEach(([sx, sy], i) => { const d = (sx - x) ** 2 + (sy - y) ** 2; if (d < bd) { bd = d; best = i; } }); return best / 600; };
@@ -674,18 +669,8 @@ export default function Work() {
     };
     const put = u => {
       tail?.classList.toggle("on", u >= 1);
-      // (with the scroll moving the roll and uncovering the live map, there is nothing to do here; with the glide, the
-      // same poses are set here, frame by frame)
-      if (sda) {
-        if (byScroll) return;
-        measure();
-        const P = pose(u);
-        cover.style.transform = P.cover; roll.style.transform = P.roll;
-        lines.forEach((el, i) => { el.style.transform = P.lines[i]; });
-        caps.forEach((el, i) => { el.style.transform = P.caps[i]; });
-        turns.forEach(el => { el.style.transform = P.turn; });
-        return;
-      }
+      // (with the scroll moving the roll and uncovering the live map, there is nothing to do here)
+      if (sda) return;
       measure();
       const P = pose(u);
       win.style.transform = P.win; inner.style.transform = P.inner; roll.style.transform = P.roll;
@@ -697,17 +682,29 @@ export default function Work() {
     // the roll and the cover tied to the scroll (sda): every pose from rolled up to open, between the scroll positions
     // the unroll runs between (the same ones as here), for the compositor to move them by; again whenever those or
     // the map's size change
+    // (the range is put in the keyframes, over the page's whole scroll, rolled up before it and open after it: Chrome
+    // takes px rangeStart/rangeEnd on a plain ScrollTimeline its own way, off from the start, and once such an
+    // animation had run to its end it stayed there, open, however far the page went back up. So the page's scroll
+    // length is part of the key, and the roll is tied again whenever the page grows or shrinks.)
     let anims = [], armed = "", ust = null;
     const arm = () => {
-      if (!ust || !byScroll) return;
+      if (!ust || !sda) return;
       measure();
-      const key = `${geo} ${ust.start} ${ust.end}`;
-      if (key === armed || !(ust.end > ust.start)) return;
+      const se = document.scrollingElement, max = se.scrollHeight - se.clientHeight;
+      const key = `${geo} ${ust.start} ${ust.end} ${max}`;
+      if (key === armed || !(ust.end > ust.start) || !(max > 0)) return;
       armed = key; anims.forEach(a => a.cancel()); anims = [];
-      const N = 160, P = Array.from({ length: N + 1 }, (_, i) => pose(i / N));
-      const tl = new ScrollTimeline({ source: document.scrollingElement, axis: "block" });
-      const tie = (el, f) => anims.push(el.animate(P.map((p, i) => ({ transform: f(p), offset: i / N })),
-        { timeline: tl, rangeStart: `${ust.start}px`, rangeEnd: `${ust.end}px`, fill: "both", easing: "linear" }));
+      const r0 = Math.min(1, Math.max(0, ust.start / max)), r1 = Math.min(1, ust.end / max);
+      // (if the page ends before the unroll does, it opens as far as the page lets it)
+      const uEnd = Math.min(1, (max - ust.start) / (ust.end - ust.start));
+      const N = 160, P = Array.from({ length: N + 1 }, (_, i) => pose(i / N * uEnd));
+      const off = P.map((p, i) => r0 + (r1 - r0) * i / N);
+      const tl = new ScrollTimeline({ source: se, axis: "block" });
+      const tie = (el, f) => anims.push(el.animate([
+        { transform: f(P[0]), offset: 0 },
+        ...P.map((p, i) => ({ transform: f(p), offset: off[i] })),
+        { transform: f(P[N]), offset: 1 }
+      ], { timeline: tl, fill: "both", easing: "linear" }));
       tie(cover, p => p.cover); tie(roll, p => p.roll);
       lines.forEach((el, i) => tie(el, p => p.lines[i]));
       caps.forEach((el, i) => tie(el, p => p.caps[i]));
@@ -760,13 +757,16 @@ export default function Work() {
     };
     ust = ScrollTrigger.create({ trigger: svg, start: () => when()[0], end: () => when()[1], onUpdate: self => update(self.progress), onRefresh: self => update(self.progress, true) });
     if (sda) arm();
+    // (the page's length changes as its sections settle: the roll is tied to the scroll again then)
+    const grow = sda ? new ResizeObserver(() => arm()) : null;
+    grow?.observe(document.body);
     if (first) update(ust.progress);
     return () => {
-      st.kill(); ust.kill(); clearTimeout(swap); anims.forEach(a => a.cancel()); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
+      grow?.disconnect(); st.kill(); ust.kill(); clearTimeout(swap); anims.forEach(a => a.cancel()); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
       stage.classList.remove("paper", "still", "direct", "sda"); tail?.classList.remove("on"); onPaper(false);
       showAll();
     };
-  }, [lay, paperOk, hinge, glideOn]);
+  }, [lay, paperOk, hinge]);
   const open = (s, e) => {
     const r = e.currentTarget.getBoundingClientRect();
     setSel({ ...s, ox: e.clientX || r.left + r.width / 2, oy: e.clientY || r.top + r.height / 2 }); setHot("");

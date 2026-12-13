@@ -14,11 +14,14 @@ const ICON = {
 };
 const POD_COUNT = SKILLS.reduce((n, g) => n + g.items.length, 0);
 
-function Cluster({ enter }) {
-  const [open, setOpen] = useState(-1); // phones: chests start closed and open one at a time (desktop always shows everything)
+function Cluster({ enter, force, minH }) {
+  // phones: the chests open one at a time, the first one open to begin with (desktop always shows everything).
+  // force ("open" / "shut"): every chest so, for measuring (Skills)
+  const [open, setOpen] = useState(0);
   let n = 0;
+  const isOpen = r => (force ? force === "open" : open === r);
   return (
-    <div className={"kc" + (enter ? " enter" : "")}>
+    <div className={"kc" + (enter ? " enter" : "")} style={minH ? { minHeight: minH } : undefined}>
       <div className="kc-head">
         <span className="kc-name"><span className="kc-helm" aria-hidden="true">☸</span> cluster/<b>subham-prod</b></span>
         <span className="kc-stat"><i aria-hidden="true" />{SKILLS.length} nodes · {POD_COUNT} pods · all Running</span>
@@ -27,9 +30,9 @@ function Cluster({ enter }) {
         {SKILLS.map((g, r) => {
           const [c, ns] = NODE[g.name] || ["#4A5578", "misc"];
           return (
-            <div className={"kc-node" + (open === r ? " open" : " shut")} key={g.name} style={{ "--c": c, "--i": r }}>
+            <div className={"kc-node" + (isOpen(r) ? " open" : " shut")} key={g.name} style={{ "--c": c, "--i": r }}>
               <span className="kc-lock" aria-hidden="true" />
-              <button type="button" className="kc-toggle" aria-expanded={open === r} aria-label={`${open === r ? "Close" : "Open"} ${g.name}: ${g.items.length} tools`} onClick={() => setOpen(open === r ? -1 : r)}><i aria-hidden="true" /></button>
+              <button type="button" className="kc-toggle" tabIndex={force ? -1 : undefined} aria-expanded={isOpen(r)} aria-label={`${isOpen(r) ? "Close" : "Open"} ${g.name}: ${g.items.length} tools`} onClick={() => setOpen(open === r ? -1 : r)}><i aria-hidden="true" /></button>
               <div className="kc-side">
                 <div className="kc-node-head">
                   <span className="kc-node-ic" aria-hidden="true"><svg viewBox="0 0 24 24">{ICON[ns]}</svg></span>
@@ -123,6 +126,39 @@ export default function Skills() {
     const ro = new ResizeObserver(place); ro.observe(segRef.current);
     return () => ro.disconnect();
   }, [view]);
+  /* Both views are the same size: the list's height sets it (on a phone, its tallest, with the biggest chest open), and
+     the plan's log stretches or shrinks so the whole scroll is exactly that tall. The list is measured in two copies
+     nobody sees (every chest shut, every chest open), so it is known before it is ever shown, and again whenever its
+     width or fonts change it. */
+  const meas = useRef(null);
+  const [boxH, setBoxH] = useState(0);
+  useLayoutEffect(() => {
+    const m = meas.current; if (!m) return;
+    const calc = () => {
+      const [shut, open] = [...m.children].map(c => c.firstElementChild);
+      if (!shut || !open) return;
+      const a = [...shut.querySelectorAll(".kc-node")], b = [...open.querySelectorAll(".kc-node")];
+      const most = Math.max(0, ...b.map((el, i) => el.offsetHeight - (a[i] ? a[i].offsetHeight : 0)));
+      const h = Math.round(shut.offsetHeight + most);
+      setBoxH(o => (Math.abs(o - h) > 1 ? h : o));
+    };
+    calc();
+    const ro = new ResizeObserver(calc); [...m.children].forEach(c => ro.observe(c.firstElementChild));
+    return () => ro.disconnect();
+  }, []);
+  // the plan: its log takes whatever height is left once the rollers, title and buttons are in
+  useLayoutEffect(() => {
+    if (view !== "plan" || !boxH || !tfRef.current || !outRef.current) return;
+    const tf = tfRef.current, out = outRef.current;
+    const fit = () => {
+      const rest = tf.offsetHeight - out.offsetHeight, h = Math.max(260, boxH - rest);
+      if (Math.abs(out.offsetHeight - h) > 1) out.style.height = h + "px";
+    };
+    out.style.maxHeight = "none"; out.style.boxSizing = "border-box";
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(tf);
+    return () => ro.disconnect();
+  }, [view, boxH]);
   const show = v => { if (v !== view) setSwitched(true); setView(v); if (v === "plan") setApplied([]); };
   useEffect(() => bus.on("skills:plan", () => { setView("plan"); setApplied([]); }), []);
   useEffect(() => { if (outRef.current && applied.length) outRef.current.scrollTop = outRef.current.scrollHeight; }, [applied]);
@@ -174,8 +210,12 @@ export default function Skills() {
             <span className="tf-rod b" aria-hidden="true"><i className="tf-wind" /><i className="tf-tassel" /></span>
           </div>
         ) : (
-          <Cluster key="list" enter={switched} />
+          <Cluster key="list" enter={switched} minH={boxH || undefined} />
         )}
+        <div className="kc-measure" ref={meas} aria-hidden="true" inert="" data-noreveal="">
+          <div><Cluster force="shut" /></div>
+          <div><Cluster force="open" /></div>
+        </div>
       </div>
     </section>
   );
