@@ -2729,6 +2729,9 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
 #skills .tf.slow :is(.tf-win,.tf-paper,.tf-rod.b){transition-duration:1.2s;transition-timing-function:cubic-bezier(.55,.05,.25,1)}
 #skills .tf.still :is(.tf-win,.tf-paper,.tf-rod.b){transition:none!important}
 #skills .tf.direct:not(.slow) :is(.tf-win,.tf-paper,.tf-rod.b){transition:none}
+/* (on a touch screen the log scrolls by itself only once the paper lies open: until then a finger on it moves the page,
+   so the paper unrolls, and rolls back up, all the way; Skills.jsx) */
+#skills .tf.direct:not(.open) .tf-out{overflow-y:hidden}
 #skills .tf.enter,#skills .tf.enter .tf-out{animation:none}
 @media print{#skills :is(.tf-win,.tf-paper,.tf-rod.b){transform:none!important}}
 /* the two copies of the list that size the toolbox (Skills.jsx): laid out at the real width, never seen */

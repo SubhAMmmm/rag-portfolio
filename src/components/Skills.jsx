@@ -94,6 +94,10 @@ export default function Skills() {
     const put = u => {
       const ph = paper.offsetHeight, e = 18 + u * (ph - 18), t = `translateY(${(e - ph).toFixed(1)}px)`;
       win.style.transform = t; rod.style.transform = t; paper.style.transform = `translateY(${(ph - e).toFixed(1)}px)`;
+      // (on a touch screen the log only scrolls by itself once the paper lies open: the log fills most of a phone's
+      // screen, and a finger on it scrolled it instead of the page, so the page stopped and the paper stopped unrolling
+      // halfway, or rolling back up)
+      if (direct) el.classList.toggle("open", u >= 1);
     };
     const still = u => { el.classList.add("still"); put(u); void el.offsetWidth; el.classList.remove("still"); };
     const go = prog => {
@@ -117,7 +121,7 @@ export default function Skills() {
     let h0 = paper.offsetHeight;
     const ro = new ResizeObserver(() => { const h = paper.offsetHeight; if (h !== h0 && target >= 0) { h0 = h; still(target); } });
     ro.observe(paper);
-    return () => { st.kill(); ro.disconnect(); clearTimeout(slow); el.classList.remove("slow", "still", "direct"); for (const x of [win, paper, rod]) x.style.transform = ""; };
+    return () => { st.kill(); ro.disconnect(); clearTimeout(slow); el.classList.remove("slow", "still", "direct", "open"); for (const x of [win, paper, rod]) x.style.transform = ""; };
   }, [view]);
   const [ind, setInd] = useState(null);           // sliding pill under the active view button
   useLayoutEffect(() => {
