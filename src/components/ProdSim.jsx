@@ -1,9 +1,12 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { bus, useToast } from "../lib/ui.jsx";
 import { createSim, BASE, HIST } from "../lib/prodsim.js";
 import ShipIt from "./ShipIt.jsx";
 import Detective from "./Detective.jsx";
 import RagTime from "./RagTime.jsx";
+import * as D from "../lib/cases.js";
+import * as R from "../lib/ragtime.js";
+import { glideTo } from "../lib/scroll.js";
 
 /** The live cluster sandbox: break things freely and watch it self-heal. */
 function Sandbox({ killOnMount = false, onKilled }) {
@@ -85,34 +88,64 @@ function Sandbox({ killOnMount = false, onKilled }) {
   );
 }
 
-const TABS = [
-  { id: "sandbox", icon: "🧪", label: "Break the cluster", short: "Break it" },
-  { id: "game", icon: "🐳", label: "Ship It!", tag: "game" },
-  { id: "detective", icon: "🕵️", label: "3AM Detective", short: "Detective", tag: "game" },
-  { id: "rag", icon: "🤖", label: "RAGtime", short: "RAG", tag: "new" }
+/** The four games, each a shipping container in the yard. */
+const GAMES = [
+  { id: "sandbox", icon: "🧪", label: "Break the cluster", tag: "sandbox", code: "CHX 0001",
+    blurb: "Kill pods, flood it with traffic, ship a bad release. Then watch it heal itself.", short: "Break it, watch it heal" },
+  { id: "game", icon: "🐳", label: "Ship It!", tag: "arcade", code: "SHP 0002",
+    blurb: "Carry the containers through the delivery pipeline without letting a bug through.", short: "Dodge the bugs to prod" },
+  { id: "detective", icon: "🕵️", label: "3AM Detective", tag: "puzzle", code: "DET 0003",
+    blurb: "Prod broke at 3am. Read the logs, follow the clues and name what did it.", short: "Find who broke prod" },
+  { id: "rag", icon: "🤖", label: "RAGtime", tag: "new", code: "RAG 0004",
+    blurb: "Teach a pizza bot to stop making things up, one RAG and agent stage at a time.", short: "Build an AI that stops lying" }
 ];
+const YARD = { id: "yard", icon: "⚓", label: "The Lab" };
+const TABS = [...GAMES, YARD];
 
-/** Segmented control with a coloured pill that springs to the active tab. */
-function ModeTabs({ tab, setTab }) {
+const bestScore = () => { try { return +localStorage.getItem("shipit-best") || 0; } catch { return 0; } };
+const progressOf = id => {
+  if (id === "sandbox") return "Live · 4 pods";
+  if (id === "game") { const b = bestScore(); return b ? `Best ${b.toLocaleString()}` : "Not played yet"; }
+  const [L, n] = id === "detective" ? [D, D.CASES.length] : [R, R.LEVELS.length];
+  const got = L.totalStars(L.loadProgress());
+  return got ? `★ ${got} / ${n * 3}` : `${n} ${id === "detective" ? "cases" : "levels"}`;
+};
+
+/** The yard: one container per game. The crates drop into place each time the yard scrolls into view. */
+function Yard({ open }) {
   const box = useRef(null);
-  const [ind, setInd] = useState(null);
-  useLayoutEffect(() => {
-    const place = () => {
-      const b = box.current && box.current.querySelector(`[data-tab="${tab}"]`);
-      if (b) setInd({ x: b.offsetLeft, w: b.offsetWidth });
-    };
-    place();
-    const ro = new ResizeObserver(place); ro.observe(box.current);
-    return () => ro.disconnect();
-  }, [tab]);
+  const [landed, setLanded] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { setLanded(true); io.disconnect(); } }, { threshold: .25 });
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, []);
   return (
-    <div className="mode-tabs" role="tablist" aria-label="Choose a mode" ref={box}>
-      <span className={`mode-ind ${tab}`} aria-hidden="true" style={ind ? { transform: `translateX(${ind.x}px)`, width: ind.w } : { opacity: 0 }} />
-      {TABS.map(t => (
-        <button key={t.id} data-tab={t.id} role="tab" aria-selected={tab === t.id} className={tab === t.id ? "on" : ""} onClick={() => setTab(t.id)}>
-          <span className="tab-ico" aria-hidden="true">{t.icon}</span>{t.short ? <><span className="tab-long">{t.label}</span><span className="tab-short">{t.short}</span></> : t.label}{t.tag && <span className="tab-tag">{t.tag}</span>}
+    <div className={"yard" + (landed ? " landed" : "")} ref={box}>
+      {GAMES.map((g, i) => (
+        <button key={g.id} type="button" className={`crate ${g.id}`} style={{ "--i": i }} onClick={() => open(g.id)}
+          aria-label={`Open ${g.label}. ${g.blurb} ${progressOf(g.id)}.`}>
+          <span className="crate-hook" aria-hidden="true" />
+          <span className="crate-top" aria-hidden="true"><span className="crate-code">{g.code}</span><span className="crate-tag">{g.tag}</span></span>
+          <span className="crate-plate" aria-hidden="true">
+            <span className="crate-ico">{g.icon}</span>
+            <b className="crate-name">{g.label}</b>
+            <span className="crate-blurb">{g.blurb}</span>
+            <span className="crate-short">{g.short}</span>
+          </span>
+          <span className="crate-foot" aria-hidden="true"><span className="crate-prog">{progressOf(g.id)}</span><span className="crate-go">Open <i>→</i></span></span>
+          <span className="crate-bars" aria-hidden="true"><i /><i /></span>
         </button>
       ))}
+    </div>
+  );
+}
+
+/** Above an open game: the way back to the yard. */
+function LabBar({ tab, back }) {
+  return (
+    <div className={`lab-bar ${tab}`}>
+      <button type="button" className="lab-back" onClick={back}><i aria-hidden="true">←</i> All games</button>
     </div>
   );
 }
@@ -156,20 +189,30 @@ function ModeStage({ tab, render }) {
 }
 
 export default function ProdSim() {
-  const [tab, setTab] = useState("sandbox");
+  const [tab, setTab] = useState("yard");
   const [pendingKill, setPendingKill] = useState(false);
   const tabRef = useRef(tab); tabRef.current = tab;
+  const stage = useRef(null);
   useEffect(() => bus.on("sim:kill", () => { if (tabRef.current !== "sandbox") { setTab("sandbox"); setPendingKill(true); } }), []);
+  // opening a game, or going back to the yard from far down a long one: bring the lab's top into view first
+  const open = id => {
+    setTab(id);
+    const el = stage.current; if (el && el.getBoundingClientRect().top < 0) glideTo(el.closest("section"));
+  };
   return (
     <section className="section" id="prod" data-component="ProdSim">
       <div className="wrap">
         <div className="section-head">
           <h2>Chaos Engineering Lab</h2>
-          <p>Break things on purpose, the way chaos engineers do. This is a simulated cluster wired the way I wire real ones: health checks that replace dead pods, an autoscaler that adds capacity under load, and canary releases that roll back on their own when errors climb. Throw anything at it and watch it heal, carry containers through my delivery pipeline in <b>Ship It!</b>, crack the case of who broke prod at 3am in <b>3AM Detective</b>, or build an AI helper that stops making things up, one RAG and agent stage at a time, in <b>RAGtime</b>.</p>
+          <p>Four games about running software in production. Pick a container to open it.</p>
         </div>
-        <ModeTabs tab={tab} setTab={setTab} />
-        <div>
-          <ModeStage tab={tab} render={t => t === "rag" ? <RagTime /> : t === "detective" ? <Detective /> : t === "game" ? <ShipIt /> : <Sandbox killOnMount={t === tab && pendingKill} onKilled={() => setPendingKill(false)} />} />
+        <div ref={stage}>
+          <ModeStage tab={tab} render={t => t === "yard" ? <Yard open={open} /> : (
+            <>
+              <LabBar tab={t} back={() => open("yard")} />
+              {t === "rag" ? <RagTime /> : t === "detective" ? <Detective /> : t === "game" ? <ShipIt /> : <Sandbox killOnMount={t === tab && pendingKill} onKilled={() => setPendingKill(false)} />}
+            </>
+          )} />
         </div>
       </div>
     </section>

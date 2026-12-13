@@ -3125,7 +3125,7 @@ button.dt-clue em{font:800 .6rem ui-monospace,Menlo,monospace;font-style:normal;
 /* ---------- RAGTIME (Chaos Lab): build PizzaPlz an AI helper that stops making things up (RagTime.jsx) ---------- */
 .mode-ind.rag{background:linear-gradient(135deg,#14B8A6,#7C3AED)}
 .doors.rag{--dc:#2A1F55;--dc2:#171034;--dc3:#5EEAD4}
-#prod .rq{position:relative;overflow:clip;min-height:560px;padding:1.2rem 1.3rem 1.4rem;border:2.5px solid #22201D;border-radius:22px;box-shadow:7px 8px 0 #22201D;color:#F1EEFA;
+#prod .rq{position:relative;overflow:clip;min-height:0;padding:1.2rem 1.3rem 1.4rem;border:2.5px solid #22201D;border-radius:22px;box-shadow:7px 8px 0 #22201D;color:#F1EEFA;
   background:radial-gradient(ellipse at 12% -10%,#46307E 0%,#22184A 52%,#130E2A 100%)}
 :root[data-theme="dark"] #prod .rq{border-color:#0B0806;box-shadow:7px 8px 0 #0B0806}
 .rq-grid{position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(circle,rgba(94,234,212,.16) 1px,transparent 1.6px) 0 0/22px 22px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
@@ -3431,3 +3431,170 @@ button.dt-clue em{font:800 .6rem ui-monospace,Menlo,monospace;font-style:normal;
   .rq-praise{right:10px;font-size:.85rem}
 }
 @media (prefers-reduced-motion:reduce){.rq *{animation:none!important;transition:none!important}}
+
+/* ── Chaos Lab: the container yard. Each game is a shipping container (corrugated side, corner castings, locking
+   bars on its doors), drawn in the lab's ink-and-cream cartoon style. Click one: its doors close over the yard in
+   its own colour and open on the game. Motion here is transform/opacity only. */
+#prod{--yd-ink:#22201D;--yd-plate:#FFFDF5;--yd-txt:#22201D;--yd-mut:#6B5A45}
+:root[data-theme="dark"] #prod{--yd-ink:#0B0806;--yd-plate:#30251B;--yd-txt:#F3E6CC;--yd-mut:#B8A585}
+#prod .crate.sandbox,#prod .lab-bar.sandbox{--cc:#FFD54A;--cc2:#E8B92A}
+#prod .crate.game,#prod .lab-bar.game{--cc:#7EC4EC;--cc2:#58A8D6}
+#prod .crate.detective,#prod .lab-bar.detective{--cc:#FFB547;--cc2:#EE9A26}
+#prod .crate.rag,#prod .lab-bar.rag{--cc:#B9A6FF;--cc2:#9A82F2}
+:root[data-theme="dark"] #prod .crate.sandbox,:root[data-theme="dark"] #prod .lab-bar.sandbox{--cc:#E9C344;--cc2:#C99F22}
+:root[data-theme="dark"] #prod .crate.game,:root[data-theme="dark"] #prod .lab-bar.game{--cc:#6AAFD6;--cc2:#4A8FB8}
+:root[data-theme="dark"] #prod .crate.detective,:root[data-theme="dark"] #prod .lab-bar.detective{--cc:#E9A140;--cc2:#C98222}
+:root[data-theme="dark"] #prod .crate.rag,:root[data-theme="dark"] #prod .lab-bar.rag{--cc:#9F8BEA;--cc2:#7F69D2}
+/* the shipping-container doors that close between the yard and a game; the yard's own pair (on the way back) */
+#prod .doors.yard{--dc:#5B6B80;--dc2:#3E4B5C;--dc3:#A9B6C6}
+
+#prod .yard{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1.4rem;padding:2.2rem 8px 12px 0}
+#prod .crate{--i:0;position:relative;display:flex;flex-direction:column;gap:.7rem;min-height:250px;padding:.85rem 2.6rem .9rem .9rem;
+  font:inherit;text-align:left;color:var(--yd-txt);cursor:pointer;border:2.5px solid var(--yd-ink);border-radius:10px;
+  background:
+    linear-gradient(var(--yd-ink),var(--yd-ink)) left 5px top 5px/10px 7px no-repeat,
+    linear-gradient(var(--yd-ink),var(--yd-ink)) right 5px top 5px/10px 7px no-repeat,
+    linear-gradient(var(--yd-ink),var(--yd-ink)) left 5px bottom 5px/10px 7px no-repeat,
+    linear-gradient(var(--yd-ink),var(--yd-ink)) right 5px bottom 5px/10px 7px no-repeat,
+    linear-gradient(180deg,rgba(0,0,0,.16) 0 6px,transparent 6px calc(100% - 6px),rgba(0,0,0,.16) calc(100% - 6px)),
+    repeating-linear-gradient(90deg,transparent 0 10px,rgba(0,0,0,.1) 10px 12px,rgba(255,255,255,.22) 12px 13px,transparent 13px 19px),
+    var(--cc);
+  box-shadow:5px 6px 0 var(--yd-ink);transform-origin:50% 100%;
+  transition:transform .28s cubic-bezier(.3,1.5,.5,1),box-shadow .28s cubic-bezier(.3,1.5,.5,1)}
+#prod .crate:focus-visible{outline:3px solid var(--cc2);outline-offset:4px}
+/* stencilled code and kind across the top rail */
+#prod .crate-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:0 .2rem}
+#prod .crate-code{font:800 .72rem/1 var(--mono);letter-spacing:.16em;color:#22201D;opacity:.62}
+#prod .crate-tag{font:800 .6rem/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;padding:.28rem .5rem;border-radius:999px;
+  background:#22201D;color:#FFF6DF}
+#prod .crate.rag .crate-tag{background:linear-gradient(90deg,#7C3AED,#14B8A6);color:#fff}
+/* the cream label plate riveted to the side */
+#prod .crate-plate{position:relative;flex:1;display:flex;flex-direction:column;gap:.35rem;padding:.8rem .85rem .85rem;border:2px solid var(--yd-ink);
+  border-radius:10px;background:var(--yd-plate);box-shadow:2px 3px 0 rgba(0,0,0,.22)}
+#prod .crate-plate::before,#prod .crate-plate::after{content:"";position:absolute;top:6px;width:5px;height:5px;border-radius:50%;background:var(--cc2);box-shadow:0 0 0 1.5px var(--yd-ink)}
+#prod .crate-plate::before{left:6px}
+#prod .crate-plate::after{right:6px}
+#prod .crate-ico{display:grid;place-items:center;width:2.9rem;height:2.9rem;margin-bottom:.15rem;font-size:1.65rem;line-height:1;border:2px solid var(--yd-ink);
+  border-radius:50%;background:var(--cc);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#prod .crate-name{font-size:1.18rem;font-weight:780;line-height:1.1;letter-spacing:-.01em}
+#prod .crate-blurb{font-size:.86rem;line-height:1.4;color:var(--yd-mut)}
+#prod .crate-short{display:none}
+#prod .crate-foot{display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+#prod .crate-prog{font:700 .74rem/1 var(--mono);padding:.36rem .55rem;border:2px solid var(--yd-ink);border-radius:8px;background:var(--yd-plate);color:var(--yd-txt);white-space:nowrap}
+#prod .crate-go{display:inline-flex;align-items:center;gap:.3rem;font-weight:800;font-size:.88rem;color:#22201D}
+#prod .crate-go i{font-style:normal;display:inline-block;transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
+/* the two locking bars on the container's doors, each with its handle */
+#prod .crate-bars{position:absolute;right:10px;top:14%;bottom:14%;display:flex;gap:7px}
+#prod .crate-bars i{position:relative;width:4px;height:100%;border-radius:3px;background:var(--yd-ink);opacity:.8}
+#prod .crate-bars i::after{content:"";position:absolute;left:-4px;top:54%;width:12px;height:5px;border-radius:2px;background:var(--yd-ink);
+  transform-origin:2px 50%;transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+#prod .crate-bars i:last-child::after{top:40%}
+/* a crane hook that lowers onto the container under the pointer */
+#prod .crate-hook{position:absolute;left:50%;bottom:100%;width:2px;height:2.1rem;margin-left:-1px;background:var(--yd-ink);transform-origin:50% 0;
+  transform:scaleY(0);transition:transform .3s cubic-bezier(.3,1.4,.5,1);pointer-events:none}
+#prod .crate-hook::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:9px;margin-left:-6px;border:2.5px solid var(--yd-ink);border-top:none;border-radius:0 0 8px 8px}
+@media (hover:hover) and (pointer:fine){
+  #prod .crate:hover{transform:translateY(-10px) rotate(-.8deg);box-shadow:8px 15px 0 var(--yd-ink)}
+  #prod .crate:hover .crate-hook{transform:scaleY(1)}
+  #prod .crate:hover .crate-ico{transform:rotate(-12deg) scale(1.12)}
+  #prod .crate:hover .crate-go i{transform:translateX(5px)}
+  #prod .crate:hover .crate-bars i::after{transform:rotate(-70deg)}
+}
+#prod .crate:active{transform:translate(3px,4px);box-shadow:2px 2px 0 var(--yd-ink);transition-duration:.08s}
+/* the first time the yard comes into view, the containers are lowered into place one after another */
+#prod .yard:not(.landed) .crate{opacity:0;transform:translateY(-46px)}
+#prod .yard.landed .crate{animation:crate-drop .7s cubic-bezier(.3,1.35,.45,1) calc(var(--i) * .11s) backwards}
+@keyframes crate-drop{0%{opacity:0;transform:translateY(-46px) rotate(-2deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+#prod .crate.rag .crate-tag{animation:crate-new 2.4s ease-in-out infinite}
+@keyframes crate-new{0%,100%{transform:none}50%{transform:scale(1.1)}}
+
+/* above an open game: just the way back to the yard */
+#prod .lab-bar{display:flex;margin:0 0 1rem}
+#prod .lab-back{display:inline-flex;align-items:center;gap:.4rem;font:inherit;font-weight:750;font-size:.9rem;padding:.5rem 1rem;border:2px solid var(--yd-ink);
+  border-radius:999px;background:var(--cc);color:#22201D;cursor:pointer;transition:transform .15s,box-shadow .15s;box-shadow:3px 3px 0 var(--yd-ink)}
+#prod .lab-back i{font-style:normal;display:inline-block;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+@media (hover:hover){#prod .lab-back:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--yd-ink)}#prod .lab-back:hover i{transform:translateX(-4px)}}
+#prod .lab-back:active{transform:translate(2px,2px);box-shadow:0 0 0 var(--yd-ink)}
+
+@media (max-width:1100px){#prod .yard{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 1.4rem}#prod .crate{min-height:210px}}
+@media (max-width:640px){
+  #prod .yard{gap:1.2rem .9rem;padding:1.4rem 5px 8px 0}
+  #prod .crate{min-height:0;gap:.5rem;padding:.6rem 1.75rem .65rem .6rem;box-shadow:3px 4px 0 var(--yd-ink);border-width:2px}
+  #prod .crate-code{font-size:.56rem;letter-spacing:.08em}
+  #prod .crate-tag{font-size:.5rem;padding:.22rem .38rem}
+  #prod .crate-plate{padding:.6rem .55rem .6rem;gap:.25rem}
+  #prod .crate-ico{width:2.3rem;height:2.3rem;font-size:1.25rem}
+  #prod .crate-name{font-size:.95rem}
+  #prod .crate-blurb{display:none}
+  #prod .crate-short{display:block;font-size:.74rem;line-height:1.3;color:var(--yd-mut)}
+  #prod .crate-foot{flex-direction:column;align-items:flex-start;gap:.35rem}
+  #prod .crate-prog{font-size:.64rem;padding:.28rem .4rem}
+  #prod .crate-go{display:none}
+  #prod .crate-bars{right:6px;gap:5px}
+  #prod .crate-bars i{width:3px}
+  #prod .lab-back{font-size:.84rem;padding:.42rem .85rem}
+}
+@media (prefers-reduced-motion:reduce){
+  #prod .yard .crate,#prod .yard:not(.landed) .crate{animation:none;opacity:1;transform:none}
+  #prod .crate,#prod .crate *,#prod .lab-bar *{transition:none!important;animation:none!important}
+}
+
+/* RAGtime menu, compact: the title and the pitch side by side, the twelve levels as one row of stops along the
+   pipeline, and one card for the stop that's picked (tap a stop to pick it, tap it again or Play to start) */
+.rq-mtop{display:flex;align-items:center;justify-content:space-between;gap:1.6rem}
+.rq-mtop .rq-hero{justify-content:flex-start;flex:none}
+.rq-mtop .rq-logo{margin:.35rem 0 0}
+.rq-mside{flex:1;max-width:33rem;display:flex;flex-direction:column;align-items:flex-end;gap:.55rem;text-align:right}
+.rq-mside .rq-sub{margin:0;font-size:.92rem}
+.rq-mside .rq-rank{margin:0}
+.rq-trail{position:relative;list-style:none;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:1.4rem 0 1.1rem;padding:0}
+.rq-trail::before{content:"";position:absolute;left:4%;right:4%;top:22px;border-top:2.5px dashed #4B3D86}
+.rq-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:.4rem;text-align:center}
+.rq-node button{position:relative;width:46px;height:46px;display:grid;place-items:center;font-size:1.25rem;line-height:1;cursor:pointer;border-radius:50%;
+  background:#EDE7FF;border:2.5px solid #14112A;box-shadow:2px 3px 0 #0A0818;transition:transform .25s cubic-bezier(.3,1.6,.5,1),box-shadow .25s}
+.rq-node small{max-width:7em;font-size:.64rem;font-weight:700;line-height:1.15;color:#B7AEDA}
+.rq-node.done button{background:#5EEAD4}
+.rq-node.locked button{background:#3A3262;border-color:#2E2850;box-shadow:none;cursor:default;font-size:.9rem}
+.rq-node.locked small{opacity:.5}
+.rq-node.sel button{transform:scale(1.14);box-shadow:0 0 0 3px #FFB547,2px 3px 0 #0A0818}
+.rq-node.sel small{color:#fff}
+.rq-node.next button::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2.5px solid #5EEAD4;pointer-events:none;animation:rq-glow 1.6s ease-in-out infinite}
+@media (hover:hover){.rq-node:not(.locked):not(.sel) button:hover{transform:translateY(-3px) scale(1.08)}}
+.rq-pick{display:flex;align-items:center;gap:.9rem;padding:.75rem .9rem;border-radius:16px;background:#FFFDF5;color:#14112A;border:2.5px solid #14112A;box-shadow:4px 4px 0 #0A0818}
+.rq-pi{flex:none;width:46px;height:46px;display:grid;place-items:center;font-size:1.4rem;border-radius:12px;background:#EDE7FF;border:2px solid #14112A}
+.rq-pt{flex:1;min-width:0;display:flex;flex-direction:column;gap:.12rem}
+.rq-pt small{font:800 .66rem ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;color:#6B6290}
+.rq-pt b{font:900 1.1rem/1.2 var(--display)}
+.rq-pick .rq-stars i{color:rgba(0,0,0,.18)}.rq-pick .rq-stars i.on{color:#E08A00}
+.rq-new{font:800 .6rem ui-monospace,Menlo,monospace;font-style:normal;padding:.15rem .5rem;border-radius:99px;background:#14112A;color:#5EEAD4}
+.rq-pbtns{display:flex;gap:.45rem;padding-left:.9rem;border-left:2px dashed #CFC6EA}
+.rq-pick .rq-ghost{padding:.5rem .8rem;font-size:.82rem;color:#14112A;border-color:#B9A6FF}
+.rq-howto{margin:.9rem 0 0;text-align:center;font-size:.8rem;font-weight:700;color:#B7AEDA}
+.rq-howto i{font-style:normal;color:#5EEAD4;margin:0 .3rem}
+@media (max-width:900px){.rq-node small{display:none}.rq-trail{margin:1.2rem 0 1rem}}
+@media (max-width:640px){
+  .rq-mtop{flex-direction:column;gap:.7rem}
+  .rq-mtop .rq-hero{justify-content:center}
+  .rq-mside{align-items:center;text-align:center}
+  .rq-mside .rq-sub{font-size:.86rem}
+  .rq-trail{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:.8rem;margin:1rem 0 .9rem}
+  .rq-trail::before{display:none}
+  .rq-node button{width:40px;height:40px;font-size:1.05rem}
+  .rq-pick{flex-wrap:wrap;gap:.6rem .7rem;padding:.7rem}
+  .rq-pi{width:40px;height:40px;font-size:1.2rem}
+  .rq-pt b{font-size:1rem}
+  .rq-pick .rq-go{flex:1}
+  .rq-pbtns{padding-left:0;border-left:none}
+  .rq-howto{font-size:.72rem}
+}
+@media (prefers-reduced-motion:reduce){.rq-node button,.rq-node button::after{transition:none;animation:none}}
+.rq-node.locked button{opacity:1;background:#4A4270;border-color:#2E2850;color:inherit}
+.rq-node.locked button span{opacity:.75}
+.rq-pick{position:relative}
+@media (max-width:640px){
+  .rq-pt{flex:1 1 calc(100% - 52px);padding-right:3.4rem}
+  .rq-pick>.rq-new,.rq-pick>.rq-stars{position:absolute;top:.75rem;right:.75rem}
+  .rq-pick .rq-go{flex:1}
+}
+.rq-mtop .rq-hero{padding-left:.5rem}
+

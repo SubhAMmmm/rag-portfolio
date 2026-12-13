@@ -107,6 +107,11 @@ export default function Wheel() {
       const t = e.touches[0], r = svg.getBoundingClientRect();
       const d = Math.hypot(t.clientX - (r.left + r.width / 2), t.clientY - (r.top + r.height / 2)) / (r.width / 2);
       grab = d > .42 && d < .97;
+      // Lenis scrolls the page under a finger itself (syncTouch), so the touch must be kept from it too, not only
+      // from the browser: it reads this mark on every touch event that passes through the wheel (on an HTML element:
+      // Lenis skips SVG ones, so it goes on the wheel's box)
+      const box = svg.parentElement;
+      if (grab) box.setAttribute("data-lenis-prevent-touch", ""); else box.removeAttribute("data-lenis-prevent-touch");
     };
     const tm = e => { if (grab && e.cancelable) e.preventDefault(); };
     svg.addEventListener("touchstart", ts, { passive: true });

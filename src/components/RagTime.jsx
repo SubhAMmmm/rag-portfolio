@@ -242,6 +242,7 @@ export default function RagTime() {
   const [li, setLi] = useState(0), [ti, setTi] = useState(0);
   const [slips, setSlips] = useState(0), [solved, setSolved] = useState(false), [hint, setHint] = useState(false);
   const [peek, setPeek] = useState(null);
+  const [pick, setPick] = useState(null);        // the level picked on the menu (default: the next one to play)
   const [sound, setSoundUi] = useState(soundOn);
   const [bump, setBump] = useState(null);
   // Slice's face, the run of clean solves, and the cheer when a puzzle is solved
@@ -283,37 +284,45 @@ export default function RagTime() {
   const soundBtn = <button type="button" className="rq-sq" onClick={() => { setSoundUi(setSound(!sound)); if (!sound) blip(880, .06, .08); }} aria-pressed={sound} aria-label={sound ? "Turn sound off" : "Turn sound on"}>{sound ? "🔊" : "🔇"}</button>;
 
   // ---------- screens ----------
+  // the menu: one row of twelve stops (the pipeline you build), and a card for the stop that's picked
+  const firstOpen = R.LEVELS.findIndex((x, i) => R.unlocked(prog, i) && !prog[x.id]);
+  const nextI = firstOpen < 0 ? R.LEVELS.length - 1 : firstOpen;
+  const pi = pick != null && R.unlocked(prog, pick) ? pick : nextI, pk = R.LEVELS[pi], ps = prog[pk.id] || 0;
   const menu = (
     <div className="rq-menu">
-      <div className="rq-head">
-        <span className="rq-tag">Chaos Lab · Build an AI</span>
-        <div className="rq-hero"><Bot size="big" mood="wave" /><h3 className="rq-logo">RAG<span>time</span></h3></div>
-        <p className="rq-sub">{R.APP}’s new AI helper, <b>{R.BOT}</b> 🤖, keeps making things up. Fix it one stage at a time. Twelve levels later you’ll have built the whole <b>RAG &amp; agentic AI</b> pipeline.</p>
-        <ol className="rq-how">
-          <li><b>💬</b>See what went wrong</li>
-          <li><b>🧩</b>Solve the puzzle</li>
-          <li><b>🏗️</b>Add the stage</li>
-        </ol>
+      <div className="rq-mtop">
+        <div className="rq-hero"><Bot size="big" mood="wave" /><div><span className="rq-tag">Chaos Lab · Build an AI</span><h3 className="rq-logo">RAG<span>time</span></h3></div></div>
+        <div className="rq-mside">
+          <p className="rq-sub"><b>{R.BOT}</b>, {R.APP}’s new AI helper, keeps making things up. Fix it level by level and you’ll have built a whole <b>RAG &amp; agentic AI</b> pipeline.</p>
+          <div className="rq-rank"><span>⭐ {total}/{R.LEVELS.length * 3}</span><b>{R.rankOf(total)}</b>{soundBtn}</div>
+        </div>
       </div>
-      <div className="rq-rank"><span>⭐ {total}/{R.LEVELS.length * 3}</span><b>{R.rankOf(total)}</b>{soundBtn}</div>
-      <div className="rq-pipe" aria-label={`${built} of ${R.LEVELS.length} stages built`}>
-        {R.LEVELS.map(x => <span key={x.id} className={prog[x.id] ? "on" : ""} title={x.stage.name}><i aria-hidden="true">{x.stage.icon}</i><small>{x.stage.name}</small></span>)}
-      </div>
-      <div className="rq-levels">
+      <ol className="rq-trail" aria-label={`${built} of ${R.LEVELS.length} stages built`}>
         {R.LEVELS.map((x, i) => {
           const ok = R.unlocked(prog, i), s = prog[x.id] || 0;
           return (
-            <button key={x.id} type="button" className={"rq-level" + (ok ? "" : " locked") + (s ? " done" : "") + (ok && !s ? " next" : "")} disabled={!ok} onClick={() => open(i)}>
-              <span className="rq-ln">{String(i + 1).padStart(2, "0")}</span>
-              <span className="rq-li" aria-hidden="true">{ok ? x.stage.icon : "🔒"}</span>
-              <b>{ok ? x.title : "Locked"}</b>
-              <small>{ok ? x.stage.name : `finish level ${i} first`}</small>
-              {ok && (s ? <Stars n={s} /> : <em>NEW</em>)}
-            </button>
+            <li key={x.id} className={"rq-node" + (ok ? "" : " locked") + (s ? " done" : "") + (i === nextI && !s ? " next" : "") + (i === pi ? " sel" : "")}>
+              <button type="button" disabled={!ok} aria-pressed={i === pi} title={ok ? `${i + 1}. ${x.title}` : `Finish level ${i} first`}
+                aria-label={ok ? `Level ${i + 1}, ${x.title}, adds ${x.stage.name}${s ? `, ${s} stars` : ""}` : `Level ${i + 1}, locked`}
+                onClick={() => (i === pi ? open(i) : setPick(i))}>
+                <span aria-hidden="true">{ok ? x.stage.icon : "🔒"}</span>
+              </button>
+              <small aria-hidden="true">{x.stage.name}</small>
+            </li>
           );
         })}
+      </ol>
+      <div className="rq-pick">
+        <span className="rq-pi" aria-hidden="true">{pk.stage.icon}</span>
+        <div className="rq-pt"><small>Level {pi + 1} · adds {pk.stage.name}</small><b>{pk.title}</b></div>
+        {ps ? <Stars n={ps} /> : <em className="rq-new">NEW</em>}
+        <button type="button" className="rq-go sm" onClick={() => open(pi)}>{ps ? "Replay" : "Play"} ▸</button>
+        <span className="rq-pbtns">
+          <button type="button" className="rq-ghost" onClick={() => { setPeek(null); go("map"); }}>🗺️ Pipeline</button>
+          {total > 0 && <button type="button" className="rq-ghost" onClick={share}>Share</button>}
+        </span>
       </div>
-      <div className="rq-row"><button type="button" className="rq-ghost" onClick={() => { setPeek(null); go("map"); }}>🗺️ The whole pipeline</button>{total > 0 && <button type="button" className="rq-ghost" onClick={share}>Share</button>}</div>
+      <p className="rq-howto">💬 See what went wrong <i>→</i> 🧩 Solve the puzzle <i>→</i> 🏗️ Add the stage</p>
     </div>
   );
 
