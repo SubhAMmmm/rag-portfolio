@@ -2766,6 +2766,21 @@ main>.hero .sky{-webkit-mask-image:none;mask-image:none}
   #skills .kc-toggle:focus-visible{outline:3px solid var(--tb-brass);outline-offset:-4px;border-radius:12px}
 }
 @keyframes tb-spill{from{opacity:0;transform:translateY(-6px)}}
+/* tablets: the same one-at-a-time hold, at a tablet's size (roomier chests, full-size tools), so the toolbox fills more of the screen */
+@media (min-width:761px) and (hover:none) and (pointer:coarse){
+  #skills .kc{padding:1.3rem}
+  #skills .kc-head{margin-bottom:1.1rem}
+  #skills .kc-nodes{gap:.85rem}
+  #skills .kc-node{padding:1rem 1.2rem 1rem 2.3rem}
+  #skills .kc-node.open .kc-side{padding-bottom:.85rem;margin-bottom:1rem}
+  #skills .kc-node h3{font-size:1.2rem}
+  #skills .kc-pods{gap:.5rem}
+  #skills .kc-pod{font-size:.88rem;padding:.32rem .8rem .32rem .6rem;gap:.45rem;border-width:2px}
+  #skills .kc-pod i{width:8px;height:8px}
+  #skills .kc-toggle{height:4.9rem}
+  #skills .kc-toggle i{top:2.45rem;right:1rem;width:30px;height:30px;margin-top:-15px}
+}
+
 @media (prefers-reduced-motion:reduce){#skills .kc-node.open .kc-pods{animation:none}#skills .kc-toggle i{transition:none}}
 /* Break the cluster on phones: smaller, tighter action buttons */
 @media (max-width:640px){
