@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { bus, useToast } from "../lib/ui.jsx";
 import { createSim, BASE, HIST } from "../lib/prodsim.js";
 import ShipIt from "./ShipIt.jsx";
-import ZeroDay from "./ZeroDay.jsx";
+import Detective from "./Detective.jsx";
 
 /** The live cluster sandbox: break things freely and watch it self-heal. */
 function Sandbox({ killOnMount = false, onKilled }) {
@@ -87,7 +87,7 @@ function Sandbox({ killOnMount = false, onKilled }) {
 const TABS = [
   { id: "sandbox", icon: "🧪", label: "Break the cluster", short: "Break it" },
   { id: "game", icon: "🐳", label: "Ship It!", tag: "game" },
-  { id: "zeroday", icon: "👾", label: "Zero Day", tag: "new" }
+  { id: "detective", icon: "🕵️", label: "3AM Detective", short: "Detective", tag: "new" }
 ];
 
 /** Segmented control with a coloured pill that springs to the active tab. */
@@ -163,11 +163,11 @@ export default function ProdSim() {
       <div className="wrap">
         <div className="section-head">
           <h2>Chaos Engineering Lab</h2>
-          <p>Break things on purpose, the way chaos engineers do. This is a simulated cluster wired the way I wire real ones: health checks that replace dead pods, an autoscaler that adds capacity under load, and canary releases that roll back on their own when errors climb. Throw anything at it and watch it heal, carry containers through my delivery pipeline in <b>Ship It!</b>, or defend prod from waves of attacks in <b>Zero Day</b>.</p>
+          <p>Break things on purpose, the way chaos engineers do. This is a simulated cluster wired the way I wire real ones: health checks that replace dead pods, an autoscaler that adds capacity under load, and canary releases that roll back on their own when errors climb. Throw anything at it and watch it heal, carry containers through my delivery pipeline in <b>Ship It!</b>, or crack the case of who broke prod at 3am in <b>3AM Detective</b>.</p>
         </div>
         <ModeTabs tab={tab} setTab={setTab} />
         <div>
-          <ModeStage tab={tab} render={t => t === "zeroday" ? <ZeroDay /> : t === "game" ? <ShipIt /> : <Sandbox killOnMount={t === tab && pendingKill} onKilled={() => setPendingKill(false)} />} />
+          <ModeStage tab={tab} render={t => t === "detective" ? <Detective /> : t === "game" ? <ShipIt /> : <Sandbox killOnMount={t === tab && pendingKill} onKilled={() => setPendingKill(false)} />} />
         </div>
       </div>
     </section>

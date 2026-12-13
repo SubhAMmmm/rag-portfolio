@@ -5,14 +5,19 @@ import { toCss, toScreen } from "./fit.js";
 
 gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
 
-/* Scrolling. On a desktop that draws at full speed the page glides: a slow, smooth, Lenis-style ease after the real
-   scroll (below). Anywhere else, the browser's own scrolling, which never drops frames. ScrollTrigger runs the reveals
+/* Scrolling. Wherever the browser draws at full speed (desktop, iPad, phone) the page glides: a slow, smooth,
+   Lenis-style ease after the real scroll (below). Held back to 30fps (Low Power Mode), the browser's own scrolling,
+   which never drops frames. ScrollTrigger runs the reveals
    and the map's trail either way. scrollState says whether the page is moving and how fast, for the bits that hold
    still during a scroll. */
 const reduce = typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const scrollState = { scrolling: false, velocity: 0 };   // velocity: px per 60fps frame, + is down
 const glide = { on: false, y: 0 };                                // is the glide on, and where the page is drawn
+// whether the page glides right now, and a way to hear when that changes (bits tied to the native scroll need to know)
+const glideSubs = new Set();
+export const gliding = () => glide.on;
+export function onGlide(fn) { glideSubs.add(fn); return () => glideSubs.delete(fn); }
 
 /* Looping decorations drawn inside SVGs (the map's river, flags, boat and "!" bubbles, the hero wheel's swell and
    cubes, the margin drawings) hold still while the page scrolls: each of their frames repaints its whole drawing,
@@ -64,7 +69,10 @@ if (typeof window !== "undefined") {
      in 30fps steps: on the detailed map that read as flicker. The browser's own scrolling isn't held back like that.
      So the glide is only on while the browser draws at full speed: a few frames are timed every few seconds and the
      page switches between the glide and native scrolling, only while it stands still, so the switch never shows. */
-  const LAG = 213;   // ms: the glide's time constant (Lenis' lerp ~0.075 per 60fps frame): slow and smooth
+  // ms: the glide's time constant. With a mouse or trackpad 260 (Lenis' lerp ~0.062 per 60fps frame): slow and soft.
+  // Under a finger a bit less, 200 (Lenis' touch lerp ~0.08), so the page still feels held by the finger
+  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const LAG = fine ? 260 : 200;
   let ticking = false;
   // (the scroll is in screen px, the content moved in its own: they differ while the page is zoomed to fit, fit.js)
   const draw = () => { const d = devicePixelRatio || 1; content.style.transform = `translate3d(0,${-toCss(Math.round(glide.y * d) / d)}px,0)`; };
@@ -99,6 +107,7 @@ if (typeof window !== "undefined") {
     draw(); fit(); ro.observe(content);
     if (window.scrollY !== y) window.scrollTo(0, y);
     ScrollTrigger.update();
+    glideSubs.forEach(f => f(true));
   };
   const glideOff = () => {
     if (!glide.on) return;
@@ -109,6 +118,7 @@ if (typeof window !== "undefined") {
     content.style.transform = ""; body.style.height = "";
     if (window.scrollY !== y) window.scrollTo(0, y);
     ScrollTrigger.update();
+    glideSubs.forEach(f => f(false));
   };
   // the browser may scroll the wrapper itself to show a focused field or a #link target: hand that to the page scroll
   if (wrapper) wrapper.addEventListener("scroll", () => {
@@ -116,8 +126,11 @@ if (typeof window !== "undefined") {
     wrapper.scrollTop = 0; if (glide.on) window.scrollTo(0, window.scrollY + s);
   });
 
-  const fine = matchMedia("(hover: hover) and (pointer: fine)").matches;
-  if (!reduce && fine && wrapper && content) {
+  // on a touch screen, typing in a field hands the page back to the browser's own scrolling, so the on-screen keyboard
+  // can push the field into view the way it always does
+  const TEXT = "input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]):not([type=range]),textarea,[contenteditable=true]";
+  const typing = () => { const a = document.activeElement; return !fine && !!a && !!a.matches && a.matches(TEXT); };
+  if (!reduce && wrapper && content) {
     // time 16 frames: at full speed some come ~16ms (or ~8ms) apart; held back to 30fps, none comes under ~33ms
     const sample = () => new Promise(done => {
       const gaps = []; let last = 0, over = false;
@@ -133,11 +146,14 @@ if (typeof window !== "undefined") {
     });
     let want = null, prev = null, busy = false;
     const apply = () => {
-      if (!want || (want === "fast") === glide.on) return;
+      const on = want === "fast" && !typing();
+      if (!want || on === glide.on) return;
       // switch only while the page stands still (no scroll, no glide, no open dialog): it never jumps under the reader
       if (scrollState.scrolling || ticking || gsap.isTweening(window) || root.style.overflow === "hidden" || body.style.overflow === "hidden") { setTimeout(apply, 400); return; }
-      if (want === "fast") glideOn(); else glideOff();
+      if (on) glideOn(); else glideOff();
     };
+    document.addEventListener("focusin", apply);
+    document.addEventListener("focusout", () => setTimeout(apply, 350));
     const check = async () => {
       if (busy || document.hidden) return;
       busy = true; const v = await sample(); busy = false;

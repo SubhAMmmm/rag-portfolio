@@ -153,9 +153,17 @@ export default function Skills() {
         </div>
         {view === "plan" ? (
           <div className={"tf" + (switched ? " enter" : "") + (applied.length && !applying ? " done" : "")} key="plan" ref={tfRef}>
-            <span className="tf-rod" aria-hidden="true" />
+            <span className="tf-rod" aria-hidden="true"><i className="tf-wind" /></span>
             <div className="tf-win"><div className="tf-paper">
-              <div className="tf-title"><span aria-hidden="true">🏴‍☠️</span> Captain’s orders <small>· skills.tf</small></div>
+              <svg className="tf-rose" viewBox="-50 -50 100 100" aria-hidden="true">
+                <circle r="44" /><circle r="36" /><circle r="9" />
+                <path d="M0-47L6-6 0 0-6-6zM0 47L6 6 0 0-6 6zM-47 0L-6-6 0 0-6 6zM47 0L6-6 0 0 6 6z" />
+                <path className="tf-rose-d" d="M-27-27L-3-5 0 0-5-3zM27 27L3 5 0 0 5 3zM27-27L5-3 0 0 3-5zM-27 27L-5 3 0 0-3 5z" />
+              </svg>
+              <div className="tf-title">
+                <span className="tf-ribbon"><span aria-hidden="true">🏴‍☠️</span> Captain’s orders</span>
+                <small>skills.tf · {SKILLS.length} chests · {POD_COUNT} tools</small>
+              </div>
               <pre className="tf-out" ref={outRef} tabIndex={0}><Plan />{applied.map((l, i) => <React.Fragment key={i}>{"\n"}<span className={l.c || ""}>{l.t}</span></React.Fragment>)}</pre>
               <div className="tf-actions">
                 <button className="btn btn-solid tf-seal" type="button" onClick={apply} disabled={applying || applied.length > 0}><i aria-hidden="true">⚓</i>terraform apply</button>
@@ -163,7 +171,7 @@ export default function Skills() {
                 <span className="tf-stamp" aria-hidden="true">Provisioned<small>⚓ seal of the crew ⚓</small></span>
               </div>
             </div></div>
-            <span className="tf-rod b" aria-hidden="true" />
+            <span className="tf-rod b" aria-hidden="true"><i className="tf-wind" /><i className="tf-tassel" /></span>
           </div>
         ) : (
           <Cluster key="list" enter={switched} />

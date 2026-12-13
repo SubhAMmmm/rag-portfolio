@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { WORK } from "../lib/data.js";
 import { reduceMotion } from "../lib/ui.jsx";
 import { blip } from "../lib/sound.js";
-import { scrollState } from "../lib/scroll.js";
+import { gliding, onGlide, scrollState } from "../lib/scroll.js";
 import { toCss, pageZoom } from "../lib/fit.js";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -467,6 +467,9 @@ export default function Work() {
   useEffect(() => { const off = () => setHotNow(h => h && ""); addEventListener("scroll", off, { passive: true }); return () => removeEventListener("scroll", off); }, []);
   // the hunt starts fresh on every visit (every stop back to "!"); the old saved progress is cleared once
   const [seen, setSeen] = useState([]);
+  // is the page gliding (lib/scroll.js)? The map's roll is tied to the scroll differently then
+  const [glideOn, setGlideOn] = useState(gliding);
+  useEffect(() => onGlide(setGlideOn), []);
   useEffect(() => { try { localStorage.removeItem("map-seen"); } catch { /* private mode */ } }, []);
   const ref = useRef(null), stageRef = useRef(null), mapRef = useRef(null), topRef = useRef(null), trailRef = useRef(null), bakeRef = useRef(null), overRef = useRef(null), rollRef = useRef(null);
   // which layout the paper's pictures are ready for (the map unrolls only once they are)
@@ -512,6 +515,9 @@ export default function Work() {
     // for the live map made the phone draw the whole map's pictures again in one go, and the screen blinked): only
     // the cover over the folded corner fades away
     const sda = direct && typeof ScrollTimeline === "function";
+    // (while the page glides, lib/scroll.js, it is drawn a moment behind the native scroll: the roll then follows the
+    // glide, set from the same frame that moves the page, instead of the scroll itself, which runs ahead of the page)
+    const byScroll = sda && !glideOn;
     // where along the route (0..1) the line passes each stop: the nearest of 600 samples to the stop's position
     const L = trail.getTotalLength(), samples = Array.from({ length: 601 }, (_, i) => { const p = trail.getPointAtLength(L * i / 600); return [p.x, p.y]; });
     const along = ([x, y]) => { let best = 0, bd = Infinity; samples.forEach(([sx, sy], i) => { const d = (sx - x) ** 2 + (sy - y) ** 2; if (d < bd) { bd = d; best = i; } }); return best / 600; };
@@ -668,8 +674,18 @@ export default function Work() {
     };
     const put = u => {
       tail?.classList.toggle("on", u >= 1);
-      // (with the scroll moving the roll and uncovering the live map, there is nothing to do here)
-      if (sda) return;
+      // (with the scroll moving the roll and uncovering the live map, there is nothing to do here; with the glide, the
+      // same poses are set here, frame by frame)
+      if (sda) {
+        if (byScroll) return;
+        measure();
+        const P = pose(u);
+        cover.style.transform = P.cover; roll.style.transform = P.roll;
+        lines.forEach((el, i) => { el.style.transform = P.lines[i]; });
+        caps.forEach((el, i) => { el.style.transform = P.caps[i]; });
+        turns.forEach(el => { el.style.transform = P.turn; });
+        return;
+      }
       measure();
       const P = pose(u);
       win.style.transform = P.win; inner.style.transform = P.inner; roll.style.transform = P.roll;
@@ -683,7 +699,7 @@ export default function Work() {
     // the map's size change
     let anims = [], armed = "", ust = null;
     const arm = () => {
-      if (!ust) return;
+      if (!ust || !byScroll) return;
       measure();
       const key = `${geo} ${ust.start} ${ust.end}`;
       if (key === armed || !(ust.end > ust.start)) return;
@@ -750,7 +766,7 @@ export default function Work() {
       stage.classList.remove("paper", "still", "direct", "sda"); tail?.classList.remove("on"); onPaper(false);
       showAll();
     };
-  }, [lay, paperOk, hinge]);
+  }, [lay, paperOk, hinge, glideOn]);
   const open = (s, e) => {
     const r = e.currentTarget.getBoundingClientRect();
     setSel({ ...s, ox: e.clientX || r.left + r.width / 2, oy: e.clientY || r.top + r.height / 2 }); setHot("");
