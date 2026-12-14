@@ -84,6 +84,19 @@ if (typeof window !== "undefined") {
     gsap.ticker.remove(raf);
     lenis.destroy(); lenis = null;
   };
+  /* a tap is a tap. Under a finger Lenis takes the touchend's last little move as a flick and cancels the touchend,
+     and a cancelled touchend gets no click. iOS reports every pixel a resting finger wobbles as a touchmove (Android
+     Chrome holds them back until the finger has moved ~15px), so on an iPhone a slightly unsteady tap on a link or a
+     button was swallowed and had to be tapped again. A touch that ends within a few px of where it began is left to
+     the browser: marked before Lenis sees it (document, capture phase; Lenis listens on window). */
+  if (!fine) {
+    let sx = 0, sy = 0;
+    document.addEventListener("touchstart", e => { const t = e.touches[0]; if (t) { sx = t.clientX; sy = t.clientY; } }, { capture: true, passive: true });
+    document.addEventListener("touchend", e => {
+      const t = e.changedTouches[0];
+      if (t && Math.hypot(t.clientX - sx, t.clientY - sy) < 10) e.lenisStopPropagation = true;
+    }, { capture: true, passive: true });
+  }
   gsap.ticker.lagSmoothing(0);
   // an open dialog holds the page still (overflow: hidden on <html>): Lenis stops with it, else it would scroll the
   // page behind the dialog
