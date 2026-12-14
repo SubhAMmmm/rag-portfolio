@@ -20,6 +20,7 @@ import Cursor from "./components/Cursor.jsx";
 import PrintShow from "./components/PrintShow.jsx";
 import DayNight from "./components/DayNight.jsx";
 import Backdrop from "./components/Backdrop.jsx";
+import Intro from "./components/Intro.jsx";
 import { TimeProvider } from "./lib/time.jsx";
 import { ToastProvider, useToast, bus, reduceMotion } from "./lib/ui.jsx";
 
@@ -183,6 +184,7 @@ export default function App() {
       <PrintShow />
       <Tldr />
       <Cursor />
+      <Intro />
       </TimeProvider>
     </ToastProvider>
   );

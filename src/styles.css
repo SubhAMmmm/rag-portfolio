@@ -3598,3 +3598,68 @@ button.dt-clue em{font:800 .6rem ui-monospace,Menlo,monospace;font-style:normal;
 }
 .rq-mtop .rq-hero{padding-left:.5rem}
 
+
+/* ── Welcome (Intro.jsx): a quiet screen in the site's paper and ink. A still gold helm, "Welcome" rising letter by
+   letter out of a gold sea line that wipes in beneath it; then a porthole opens at the helm's hub and widens, rimmed
+   in gold, until the portfolio fills it. Every animation here is transform/opacity on its own layer, so the
+   compositor runs all of it, whatever the page is doing. */
+.welcome{position:fixed;inset:0;z-index:2147482000;display:grid;place-items:center;cursor:pointer;color:var(--ink);background:var(--bg);
+  overflow:hidden;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.welcome::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.5;
+  background:radial-gradient(circle at 1px 1px,color-mix(in srgb,var(--ink) 14%,transparent) 1.2px,transparent 0) 0 0/22px 22px}
+/* the porthole: a sheet of the page's paper with a small round hole under the helm's hub (Intro.jsx places it and
+   scales it up); the screen's own paper gives way to it as it opens. And its gold rim, drawn full size and scaled
+   down to the hole, so it stays crisp as it grows */
+.wl-iris,.wl-ring{position:absolute;z-index:0;pointer-events:none;will-change:transform}
+.welcome.wait .wl-iris,.welcome.wait .wl-ring{display:none}
+.wl-iris{left:calc(var(--cx) - var(--far));top:calc(var(--cy) - var(--far));width:calc(var(--far) * 2);height:calc(var(--far) * 2);
+  background:radial-gradient(circle at 50% 50%,transparent 18px,var(--bg) 20px)}
+.wl-ring{z-index:2;left:calc(var(--cx) - var(--ring));top:calc(var(--cy) - var(--ring));width:calc(var(--ring) * 2);height:calc(var(--ring) * 2);
+  border-radius:50%;border:3px solid var(--gold);box-shadow:0 0 0 7px color-mix(in srgb,var(--gold) 22%,transparent);opacity:0}
+.welcome .wl-card,.welcome .wl-by{z-index:3}
+.wl-card{position:relative;display:flex;flex-direction:column;align-items:center}
+/* everything waits, unseen, until the fonts are in and the page's first render is over */
+.welcome.wait .wl-card *,.welcome.wait .wl-by{animation-play-state:paused}
+.wl-helm{width:54px;height:54px;margin-bottom:1.1rem;will-change:transform,opacity;animation:wl-emblem 1s cubic-bezier(.2,.8,.2,1) both}
+.wl-helm svg{display:block;width:100%;height:100%;max-width:none;overflow:visible}
+.wl-helm path{stroke:var(--gold);stroke-width:5;stroke-linecap:round}
+.wl-helm circle{fill:var(--gold)}
+.wl-helm .rim{fill:none;stroke:var(--gold);stroke-width:6}
+.wl-helm .rim2{fill:none;stroke:var(--gold);stroke-width:1.6;opacity:.55}
+@keyframes wl-emblem{from{opacity:0;transform:translate3d(0,12px,0) scale(.88)}}
+/* the word: each letter rises out from under the sea line, one after another */
+.wl-word{display:flex;overflow:hidden;padding:0 .08em;font:700 clamp(3.4rem,13vw,7.2rem)/1.12 var(--display);letter-spacing:-.03em;
+  font-variation-settings:"wdth" 85,"opsz" 96;white-space:nowrap}
+.wl-word span{display:block;will-change:transform,opacity;animation:wl-letter 1s cubic-bezier(.16,.84,.24,1) calc(.2s + var(--k) * 60ms) both}
+@keyframes wl-letter{from{opacity:0;transform:translate3d(0,105%,0)}}
+/* the sea line wipes in left to right: the frame slides in from the left as the line inside slides the other way,
+   so the line holds still while more of it shows (two transforms, no repaint) */
+.wl-sea{width:min(17rem,68vw);height:16px;margin-top:.2rem;overflow:hidden}
+.wl-sea>div{height:100%;overflow:hidden;will-change:transform;animation:wl-wipe 1.1s cubic-bezier(.65,0,.25,1) .35s both}
+.wl-sea>div>div{height:100%;will-change:transform;animation:wl-wipe-in 1.1s cubic-bezier(.65,0,.25,1) .35s both}
+.wl-sea svg{display:block;width:100%;height:100%;max-width:none;overflow:visible}
+.wl-sea path{fill:none;stroke:var(--gold);stroke-width:1.8;stroke-linecap:round;vector-effect:non-scaling-stroke}
+@keyframes wl-wipe{from{transform:translate3d(-100%,0,0)}}
+@keyframes wl-wipe-in{from{transform:translate3d(100%,0,0)}}
+.wl-by{position:absolute;left:0;right:0;bottom:max(2rem,env(safe-area-inset-bottom));display:flex;justify-content:center;gap:.8em;margin:0;
+  font:500 .72rem var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);animation:wl-fade .9s .7s both}
+.wl-by i{font-style:normal;color:var(--gold)}
+@keyframes wl-fade{from{opacity:0}}
+/* opening: the word, the sea line and the dots fade off, the helm swells and fades into the hole it opens */
+.welcome.lift{pointer-events:none;background:transparent}
+.welcome.lift::before,.welcome.lift .wl-by{animation:wl-out .35s ease-out forwards}
+.welcome.lift .wl-word,.welcome.lift .wl-sea{will-change:transform,opacity;animation:wl-gone .22s ease-out forwards}
+.welcome.lift .wl-helm{animation:wl-helm-open .45s cubic-bezier(.4,0,.7,.2) forwards}
+@keyframes wl-out{to{opacity:0}}
+@keyframes wl-gone{to{opacity:0;transform:scale(1.05)}}
+@keyframes wl-helm-open{to{opacity:0;transform:scale(2.6)}}
+@media (max-width:520px){
+  .wl-helm{width:44px;height:44px;margin-bottom:.9rem}
+  .wl-by{font-size:.62rem;letter-spacing:.16em;gap:.6em}
+}
+html[data-intro] .nav{visibility:hidden}
+/* the page's own loops (waves, ship, parrot, flags…) hold still under the welcome, so its frames carry no repaints
+   beneath; they pick up where they were once it has gone */
+html[data-intro] body :not(.welcome,.welcome *),html[data-intro] body :not(.welcome,.welcome *)::before,
+html[data-intro] body :not(.welcome,.welcome *)::after{animation-play-state:paused!important}
+@media print{.welcome{display:none}}

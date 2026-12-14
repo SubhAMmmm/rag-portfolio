@@ -6,6 +6,7 @@ import { blip } from "../lib/sound.js";
 import { bus, reduceMotion, useToast } from "../lib/ui.jsx";
 import { PirateBack, PirateFront, ShipSea, pirateTurn, LITE } from "./Pirate.jsx";
 import { glideTo } from "../lib/scroll.js";
+import { introOn } from "./Intro.jsx";
 
 const pt = (deg, r) => { const a = deg * Math.PI / 180; return [+(r * Math.sin(a)).toFixed(2), +(-r * Math.cos(a)).toFixed(2)]; };
 const BOLTS = Array.from({ length: 16 }, (_, i) => pt(i * 22.5 + 11.25, 136));
@@ -74,14 +75,17 @@ export default function Wheel() {
 
   // opening turn, auto-advance, clock
   useEffect(() => {
-    if (reduceMotion) apply(0); else { apply(225); requestAnimationFrame(() => animateTo(0, 1900)); }
+    // the opening turn; behind the welcome intro it waits until the welcome screen has lifted away
+    const turn = () => { if (reduceMotion) apply(0); else { apply(225); requestAnimationFrame(() => animateTo(0, 1900)); } };
+    let offIntro = () => {};
+    if (introOn) { apply(225); pausedUntil.current = Date.now() + 7000; offIntro = bus.on("intro:open", () => { pausedUntil.current = Date.now() + 2600; turn(); }); } else turn();
     if (!reduceMotion) auto.current = setInterval(() => { if (inView.current && !document.hidden && !drag.current.on && Date.now() > pausedUntil.current) goTo(activeRef.current + 1); }, 3500);
     // phones/tablets: hold the auto-turn while the page is scrolling, so the wheel and pirate don't repaint mid-scroll
     const onScroll = () => { pausedUntil.current = Math.max(pausedUntil.current, Date.now() + 1200); };
     if (LITE) addEventListener("scroll", onScroll, { passive: true });
     const io = new IntersectionObserver(es => { inView.current = es[0].isIntersecting; }, { threshold: .15 });
     io.observe(svgRef.current);
-    return () => { clearInterval(auto.current); io.disconnect(); cancelAnimationFrame(anim.current); removeEventListener("scroll", onScroll); };
+    return () => { offIntro(); clearInterval(auto.current); io.disconnect(); cancelAnimationFrame(anim.current); removeEventListener("scroll", onScroll); };
   }, [apply, animateTo, goTo]);
 
   // loop + spin requested from elsewhere
