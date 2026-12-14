@@ -51,7 +51,7 @@ export default function Palette() {
         }}>
         <ul role="listbox">
           {shown.map((c, i) => (
-            <li key={c.t} role="option" aria-selected={i === sel} aria-label={c.t + ", " + c.h} style={{ "--i": i }} onMouseEnter={() => setSel(i)} onClick={() => run(i)}>
+            <li key={c.t} role="option" aria-selected={i === sel} aria-label={c.t + ", " + c.h} style={{ "--i": i }} onPointerEnter={e => { if (e.pointerType === "mouse") setSel(i); }} onClick={() => run(i)}>
               <Flag k={COMMANDS.indexOf(c)} /><span aria-hidden="true">{c.t}</span><small aria-hidden="true">{c.h}</small>
             </li>
           ))}

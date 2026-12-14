@@ -162,7 +162,7 @@ function Stop({ s, x, y, i, seen, open, hot, setHot }) {
     <g className={"mk mk-" + s.kind + (hot === s.id ? " hot" : "") + (hot && hot !== s.id ? " dim" : "") + (seen ? " seen" : "")} transform={`translate(${x} ${y})`} style={{ "--i": i }}
       role="button" tabIndex={0} aria-label={`${name}: explore`} onClick={e => open(s, e)}
       onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(s, e); } }}
-      onMouseEnter={() => setHot(s.id, true)} onMouseLeave={() => setHot("")} onFocus={() => setHot(s.id)} onBlur={() => setHot("")}>
+      onPointerEnter={e => { if (e.pointerType === "mouse") setHot(s.id, true); }} onPointerLeave={e => { if (e.pointerType === "mouse") setHot(""); }} onFocus={() => setHot(s.id)} onBlur={() => setHot("")}>
       <circle r={small ? 30 : s.kind === "fort" ? 58 : 46} cy={small ? 4 : s.kind === "fort" ? -26 : -10} className="mk-hit" />
       {/* fixed hover area from the speech bubble down to the glyph, so the hover can't flicker as the marker lifts */}
       <rect className="mk-hit" x={small ? -34 : s.kind === "fort" ? -62 : -46} y={QY[s.kind] - ({ fort: 24, camp: 14 }[s.kind] || 6) - 22} width={small ? 68 : s.kind === "fort" ? 124 : 92} height={-(QY[s.kind] - ({ fort: 24, camp: 14 }[s.kind] || 6) - 22) + (small ? 18 : 22)} />

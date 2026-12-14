@@ -1104,7 +1104,10 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .rib[data-state="done"] .rib-arrow{opacity:0}
 .rib[data-state="done"] .rib-check{stroke-dashoffset:0}
 .rib-tip{position:absolute;top:calc(100% + 8px);left:50%;transform:translate(-50%,-4px);padding:.3rem .6rem;border-radius:8px;background:var(--ink);color:var(--bg);font-size:.75rem;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
-.rib:hover .rib-tip,.rib:focus-visible .rib-tip,.rib[data-state="done"] .rib-tip{opacity:1;transform:translate(-50%,0)}
+.rib:focus-visible .rib-tip,.rib[data-state="done"] .rib-tip{opacity:1;transform:translate(-50%,0)}
+/* hover reveals only under a real pointer: on an iPhone a tap that makes something appear on hover is taken as the
+   hover alone, and the click needs a second tap */
+@media (hover:hover){.rib:hover .rib-tip{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){.rib-ring,.rib:hover .rib-arrow,.rib[data-state="loading"] .rib-arrow{animation:none}}
 
 /* resume button, pill variant: matches the .btn pills in the contact links row */
@@ -1486,10 +1489,16 @@ button.src:hover{border-color:var(--sea);color:var(--ink);background:var(--sea-s
 .steer-s1{stop-color:var(--k8s-hi,#6E9BF5)}
 .steer-head{fill:var(--k8s-hi,#6E9BF5)}
 .steer:hover .steer-s1,.steer:focus-visible .steer-s1{stop-color:var(--gold)}
-.steer:hover .steer-head,.steer:focus-visible .steer-head{fill:var(--gold)}
-.steer.prev:hover svg,.steer.prev:focus-visible svg{transform:rotate(14deg)}
-.steer.next:hover svg,.steer.next:focus-visible svg{transform:rotate(-14deg)}
-.steer:hover .steer-flow,.steer:focus-visible .steer-flow{opacity:.9;animation:steer-flow .6s linear infinite}
+.steer:focus-visible .steer-head{fill:var(--gold)}
+.steer.prev:focus-visible svg{transform:rotate(14deg)}
+.steer.next:focus-visible svg{transform:rotate(-14deg)}
+.steer:focus-visible .steer-flow{opacity:.9;animation:steer-flow .6s linear infinite}
+@media (hover:hover){   /* (see .rib-tip: a hover reveal under a finger costs the tap) */
+  .steer:hover .steer-head{fill:var(--gold)}
+  .steer.prev:hover svg{transform:rotate(14deg)}
+  .steer.next:hover svg{transform:rotate(-14deg)}
+  .steer:hover .steer-flow{opacity:.9;animation:steer-flow .6s linear infinite}
+}
 .steer.prev:active svg{transform:rotate(24deg) scale(.94)}
 .steer.next:active svg{transform:rotate(-24deg) scale(.94)}
 .steer:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
