@@ -2607,11 +2607,14 @@ html.preload *,html.preload *::before,html.preload *::after{transition:none!impo
    (no half-second morph from pill to bar, which read as buffering/flicker) */
 @media (max-width:640px){
   .nav .wrap{transition:none}
-  .nav.island.undock .wrap{animation:dock-down .18s cubic-bezier(.5,0,.75,0) forwards}
+  /* the slide away is the dock's own style for those 180ms, eased in by a transition, not an animation's held last
+     frame: iOS WebKit can keep a removed animation's last frame on screen, which left the bar invisible (though still
+     tappable) for good once it had docked and come back */
+  .nav.island.undock .wrap{animation:none;transform:translateY(calc(100% + 40px));opacity:0;
+    transition:transform .18s cubic-bezier(.5,0,.75,0),opacity .18s cubic-bezier(.5,0,.75,0)}
   .nav.back .wrap{animation:bar-in .38s cubic-bezier(.2,.9,.3,1) both}
   .nav.back .wrap *,.nav.back .mk-rest,.nav.back .mk-div{transition:none!important}
 }
-@keyframes dock-down{to{transform:translateY(calc(100% + 40px));opacity:0}}
 @keyframes bar-in{from{transform:translateY(-70%);opacity:0}}
 @media (prefers-reduced-motion:reduce){.nav.undock .wrap,.nav.back .wrap{animation:none!important}}
 @media (max-width:700px){.bx-i *{animation:none!important}}
