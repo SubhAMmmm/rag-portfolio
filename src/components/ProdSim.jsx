@@ -111,19 +111,26 @@ const progressOf = id => {
   return got ? `★ ${got} / ${n * 3}` : `${n} ${id === "detective" ? "cases" : "levels"}`;
 };
 
-/** The yard: one container per game. The crates drop into place each time the yard scrolls into view. */
+/** The yard: one container per game. A crane lowers them into place, one after another, whenever the yard comes into
+    view from above: once the page has gone back up past it (the yard below the screen, out of sight), they are lifted
+    away again, ready to be lowered the next time. */
 function Yard({ open }) {
   const box = useRef(null);
   const [landed, setLanded] = useState(false);
   useEffect(() => {
-    const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { setLanded(true); io.disconnect(); } }, { threshold: .25 });
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { if (e.intersectionRatio >= .25) setLanded(true); }
+      else if (e.boundingClientRect.top > 0) setLanded(false);   // gone off the screen's foot: the page went back up
+    }, { threshold: [0, .25] });
     io.observe(box.current);
     return () => io.disconnect();
   }, []);
   return (
     <div className={"yard" + (landed ? " landed" : "")} ref={box}>
       {GAMES.map((g, i) => (
-        <button key={g.id} type="button" className={`crate ${g.id}`} style={{ "--i": i }} onClick={() => open(g.id)}
+        <div key={g.id} className="crate-rig" style={{ "--i": i }}>
+        <span className="rig-line" aria-hidden="true" />
+        <button type="button" className={`crate ${g.id}`} onClick={() => open(g.id)}
           aria-label={`Open ${g.label}. ${g.blurb} ${progressOf(g.id)}.`}>
           <span className="crate-hook" aria-hidden="true" />
           <span className="crate-top" aria-hidden="true"><span className="crate-code">{g.code}</span><span className="crate-tag">{g.tag}</span></span>
@@ -136,6 +143,7 @@ function Yard({ open }) {
           <span className="crate-foot" aria-hidden="true"><span className="crate-prog">{progressOf(g.id)}</span><span className="crate-go">Open <i>→</i></span></span>
           <span className="crate-bars" aria-hidden="true"><i /><i /></span>
         </button>
+        </div>
       ))}
     </div>
   );

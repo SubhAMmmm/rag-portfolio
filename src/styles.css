@@ -3454,8 +3454,8 @@ button.dt-clue em{font:800 .6rem ui-monospace,Menlo,monospace;font-style:normal;
 /* ── Chaos Lab: the container yard. Each game is a shipping container (corrugated side, corner castings, locking
    bars on its doors), drawn in the lab's ink-and-cream cartoon style. Click one: its doors close over the yard in
    its own colour and open on the game. Motion here is transform/opacity only. */
-#prod{--yd-ink:#22201D;--yd-plate:#FFFDF5;--yd-txt:#22201D;--yd-mut:#6B5A45}
-:root[data-theme="dark"] #prod{--yd-ink:#0B0806;--yd-plate:#30251B;--yd-txt:#F3E6CC;--yd-mut:#B8A585}
+#prod{--yd-ink:#22201D;--yd-plate:#FFFDF5;--yd-txt:#22201D;--yd-mut:#6B5A45;--yd-rope:#22201D}
+:root[data-theme="dark"] #prod{--yd-ink:#0B0806;--yd-plate:#30251B;--yd-txt:#F3E6CC;--yd-mut:#B8A585;--yd-rope:#B8A585}
 #prod .crate.sandbox,#prod .lab-bar.sandbox{--cc:#FFD54A;--cc2:#E8B92A}
 #prod .crate.game,#prod .lab-bar.game{--cc:#7EC4EC;--cc2:#58A8D6}
 #prod .crate.detective,#prod .lab-bar.detective{--cc:#FFB547;--cc2:#EE9A26}
@@ -3520,10 +3520,31 @@ button.dt-clue em{font:800 .6rem ui-monospace,Menlo,monospace;font-style:normal;
   #prod .crate:hover .crate-bars i::after{transform:rotate(-70deg)}
 }
 #prod .crate:active{transform:translate(3px,4px);box-shadow:2px 2px 0 var(--yd-ink);transition-duration:.08s}
-/* the first time the yard comes into view, the containers are lowered into place one after another */
-#prod .yard:not(.landed) .crate{opacity:0;transform:translateY(-46px)}
-#prod .yard.landed .crate{animation:crate-drop .7s cubic-bezier(.3,1.35,.45,1) calc(var(--i) * .11s) backwards}
-@keyframes crate-drop{0%{opacity:0;transform:translateY(-46px) rotate(-2deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+/* coming into view, a crane lowers the containers into place one after another (ProdSim.jsx, Yard): each hangs from a
+   cable, swinging a little as it comes down (turning about the cable's top), sets down with a puff of dust, and the
+   cable lets go and is drawn back up. Transforms and opacity only. Its rig carries it, so its own hover lift is free */
+#prod .crate-rig{--i:0;position:relative;z-index:calc(5 - var(--i));display:flex;min-width:0;transform-origin:50% -150px}
+/* (stacked in two rows the first row lies over the second's cables, which hang down behind it) */
+#prod .crate-rig>.crate{flex:1;min-width:0}
+#prod .rig-line{position:absolute;left:50%;bottom:100%;width:2px;height:150px;margin-left:-1px;pointer-events:none;opacity:0;
+  background:linear-gradient(transparent,var(--yd-rope) 45%)}
+#prod .rig-line::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:9px;margin-left:-6px;border:2.5px solid var(--yd-rope);border-top:none;border-radius:0 0 8px 8px}
+#prod .crate-rig::after{content:"";position:absolute;left:8%;right:8%;bottom:-8px;height:16px;border-radius:50%;pointer-events:none;opacity:0;
+  background:radial-gradient(closest-side,rgba(150,120,80,.45),rgba(150,120,80,0))}
+#prod .yard:not(.landed) .crate-rig{opacity:0;transform:translateY(-120px)}
+#prod .yard.landed .crate-rig{animation:rig-lower 1.15s cubic-bezier(.33,.9,.4,1) calc(var(--i) * .15s) backwards}
+#prod .yard.landed .rig-line{animation:rig-let-go 1.5s ease calc(var(--i) * .15s) backwards}
+#prod .yard.landed .crate-rig::after{animation:rig-dust .7s ease-out calc(var(--i) * .15s + .5s) backwards}
+@keyframes rig-lower{
+  0%{opacity:0;transform:translateY(-120px) rotate(4deg)}
+  14%{opacity:1}
+  48%{transform:translateY(3px) rotate(-2.4deg)}
+  62%{transform:translateY(-3px) rotate(1.3deg)}
+  76%{transform:translateY(0) rotate(-.6deg)}
+  88%{transform:rotate(.2deg)}
+  100%{opacity:1;transform:none}}
+@keyframes rig-let-go{0%{opacity:0}10%,62%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-70px)}}
+@keyframes rig-dust{0%{opacity:0;transform:scale(.5)}30%{opacity:1}100%{opacity:0;transform:scale(1.35)}}
 #prod .crate.rag .crate-tag{animation:crate-new 2.4s ease-in-out infinite}
 @keyframes crate-new{0%,100%{transform:none}50%{transform:scale(1.1)}}
 
@@ -3538,6 +3559,8 @@ button.dt-clue em{font:800 .6rem ui-monospace,Menlo,monospace;font-style:normal;
 @media (max-width:1100px){#prod .yard{grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6rem 1.4rem}#prod .crate{min-height:210px}}
 @media (max-width:640px){
   #prod .yard{gap:1.2rem .9rem;padding:1.4rem 5px 8px 0}
+  #prod .rig-line{height:72px}
+  #prod .crate-rig{transform-origin:50% -72px}
   #prod .crate{min-height:0;gap:.5rem;padding:.6rem 1.75rem .65rem .6rem;box-shadow:3px 4px 0 var(--yd-ink);border-width:2px}
   #prod .crate-code{font-size:.56rem;letter-spacing:.08em}
   #prod .crate-tag{font-size:.5rem;padding:.22rem .38rem}
@@ -3554,7 +3577,8 @@ button.dt-clue em{font:800 .6rem ui-monospace,Menlo,monospace;font-style:normal;
   #prod .lab-back{font-size:.84rem;padding:.42rem .85rem}
 }
 @media (prefers-reduced-motion:reduce){
-  #prod .yard .crate,#prod .yard:not(.landed) .crate{animation:none;opacity:1;transform:none}
+  #prod .yard .crate-rig,#prod .yard:not(.landed) .crate-rig{animation:none;opacity:1;transform:none}
+  #prod .rig-line,#prod .crate-rig::after{display:none}
   #prod .crate,#prod .crate *,#prod .lab-bar *{transition:none!important;animation:none!important}
 }
 
