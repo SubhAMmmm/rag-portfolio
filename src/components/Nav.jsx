@@ -75,6 +75,15 @@ function useWrite() {
   return { run, replay, chars, locked };
 }
 
+/* "deploying page · stage · n%": its own little component, told the numbers by the nav's scroll handler (setPill), so a
+   new percent redraws this one line and not the whole nav, many times over a scroll */
+function DeployPill({ setPill }) {
+  const [v, setV] = useState({ pct: 0, stage: "plan" });
+  useLayoutEffect(() => { setPill.current = (pct, stage) => setV(o => o.pct === pct && o.stage === stage ? o : { pct, stage }); return () => { setPill.current = null; }; }, []);
+  const { pct, stage } = v;
+  return <div className={"deploy-pill" + (pct >= 99 ? " done" : "")} aria-hidden="true"><span className="dp-dot" /><span>{pct >= 99 ? "deployed ✓ thanks for reading" : `deploying page · ${stage} · ${pct}%`}</span></div>;
+}
+
 function Mark() {
   const write = useWrite();
   return (
@@ -142,14 +151,16 @@ export default function Nav() {
     const t = setTimeout(() => setSettled(true), L ? 1000 : 520);
     return () => clearTimeout(t);
   }, [island, L]);
-  const [pct, setPct] = useState(0);
-  const [stage, setStage] = useState("plan");
+  // how far down the page (0..100) and which deploy stage: kept out of React state, so the scroll doesn't redraw the nav
+  // for every percent. The helm icon's turn is set on it directly, the pill told through setPill
+  const pct = useRef(0), helmRef = useRef(null), setPill = useRef(null);
   const [active, setActive] = useState("");
   const [hover, setHover] = useState("");
   const [blob, setBlob] = useState(null);
   const [pos, setPos] = useState({});
   const [mx, setMx] = useState(0);
   const [open, setOpen] = useState(false);   // phone: floating section dropdown
+  const openRef = useRef(false); openRef.current = open;
   const dropRef = useRef(null), openY = useRef(0);
   const ulRef = useRef(null);
   const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -192,9 +203,10 @@ export default function Nav() {
       // the progress lines follow every frame of the scroll as a GPU scale, without re-rendering React
       if (barRef.current) barRef.current.style.transform = `scaleX(${prog})`;
       if (progRef.current) progRef.current.style.transform = `scaleX(${prog})`;
-      setPct(Math.round(prog * 100));
+      const p = Math.round(prog * 100);
       let st = "plan"; for (const [id, s] of STEPS) if (geo.tops[id] - scrollY < geo.vh * .5) st = s;
-      setStage(st);
+      if (p !== pct.current) { pct.current = p; if (helmRef.current) helmRef.current.style.setProperty("--rot", (p * 7.2 + (openRef.current ? 180 : 0)) + "deg"); }
+      if (setPill.current) setPill.current(p, st);
       let a = ""; for (const [id] of LINKS) if (geo.tops[id] - scrollY < geo.vh * .45) a = id;
       setActive(a);
       if (Math.abs(scrollY - openY.current) > 40) setOpen(false);
@@ -296,7 +308,7 @@ export default function Nav() {
           </ul>
           <div className={"nav-drop" + (open ? " open" : "")} ref={dropRef}>
             <button type="button" className="helm-btn" aria-expanded={open} aria-haspopup="true" aria-label={"Jump to section" + (cur ? ", now on " + cur[1] : "")} onClick={() => { openY.current = scrollY; setOpen(o => !o); }}>
-              <span className="helm-ic" style={{ "--rot": (pct * 7.2 + (open ? 180 : 0)) + "deg" }} aria-hidden="true">
+              <span className="helm-ic" ref={helmRef} style={{ "--rot": (pct.current * 7.2 + (open ? 180 : 0)) + "deg" }} aria-hidden="true">
                 <svg viewBox="0 0 32 32">
                   {[0, 45, 90, 135, 180, 225, 270, 315].map(d => <g key={d} transform={`rotate(${d} 16 16)`}><path className="hs" d="M16 16V3.6" /><circle className="hk" cx="16" cy="3" r="1.9" /></g>)}
                   <circle className="hr" cx="16" cy="16" r="8.5" />
@@ -326,7 +338,7 @@ export default function Nav() {
         </div>
         <div className="deploy-bar" aria-hidden="true"><i ref={barRef} /></div>
       </header>
-      <div className={"deploy-pill" + (pct >= 99 ? " done" : "")} aria-hidden="true"><span className="dp-dot" /><span>{pct >= 99 ? "deployed ✓ thanks for reading" : `deploying page · ${stage} · ${pct}%`}</span></div>
+      <DeployPill setPill={setPill} />
     </>
   );
 }

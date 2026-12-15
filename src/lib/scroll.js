@@ -75,6 +75,13 @@ if (typeof window !== "undefined") {
       allowNestedScroll: true,
       autoRaf: false, stopInertiaOnNavigate: true
     });
+    /* under a mouse or trackpad the page is moved by whole px. Lenis eases by fractions of a px, and at a fraction the
+       browser puts each layer of the page on the screen's pixel grid its own way: on a 1.25x Windows screen, with the
+       page zoomed to fit (fit.js), the toolbox's paper landed a pixel apart from the page around it from one frame to
+       the next, and shook against it all through a scroll (the flicker on a PC). Steps of a
+       device px (0.8px there) still shook; whole px held still. Lenis still eases by its own exact position; only where
+       it puts the page is rounded. (Under a finger the page goes where the finger has it, as before.) */
+    if (fine) { const set = lenis.setScroll.bind(lenis); lenis.setScroll = s => set(Math.round(s)); }
     lenis.on("scroll", ScrollTrigger.update);
     if (locked()) lenis.stop();
     gsap.ticker.add(raf);

@@ -685,7 +685,11 @@ export default function Work() {
         turns.forEach(el => { el.style.transform = P.turn; });
         return;
       }
-      measure();
+      // (on a computer the map is measured only when it is set up or changes size (update, below), not on every step of
+      // the scroll: reading its place on the page there, after the frame's other scroll effects had written their
+      // styles, made the browser lay the page out again in the middle of every frame; on a zoomed page (fit.js) the
+      // reading also wavered by a fraction of a px as the page moved, and the map's window was sized again each time)
+      if (direct) measure();
       const P = pose(u);
       win.style.transform = P.win; inner.style.transform = P.inner; roll.style.transform = P.roll;
       lines.forEach((el, i) => { el.style.transform = P.lines[i]; });
@@ -765,8 +769,10 @@ export default function Work() {
     const update = (prog, refresh) => {
       const u = Math.round(prog * (direct ? 4000 : 240)) / (direct ? 4000 : 240);
       if (sda && refresh) arm();
+      const was = W;
+      if (first || refresh) measure();
       // (a re-measure that changed nothing on the map, after the page grew elsewhere, lets a glide carry on)
-      if (first || (refresh && parseFloat(getComputedStyle(pic).width) !== W)) { first = false; jump(u); return; }
+      if (first || (refresh && W !== was)) { first = false; jump(u); return; }
       glide(u);
     };
     const now = { u: 0 };

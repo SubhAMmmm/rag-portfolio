@@ -90,10 +90,14 @@ export default function Skills() {
     const direct = matchMedia("(hover: none), (pointer: coarse)").matches;
     el.classList.toggle("direct", direct);
     let target = -1, first = true, slow = 0;
+    // the paper's height: read when it changes (the ResizeObserver, below), never on a step of the
+    // scroll, where reading it after the frame's other scroll effects had written their styles made the browser lay the
+    // page out again in the middle of the frame
+    let h0 = paper.offsetHeight;
     // u (0..1): how far open. The window's bottom edge (and the roller on it) runs from just under the top roller to the
     // paper's foot; the paper slides back by as much, so it stays put
     const put = u => {
-      const ph = paper.offsetHeight, e = 18 + u * (ph - 18), t = `translateY(${(e - ph).toFixed(1)}px)`;
+      const ph = h0, e = 18 + u * (ph - 18), t = `translateY(${(e - ph).toFixed(1)}px)`;
       win.style.transform = t; rod.style.transform = t; paper.style.transform = `translateY(${(ph - e).toFixed(1)}px)`;
       // (on a touch screen the log only scrolls by itself once the paper lies open: the log fills most of a phone's
       // screen, and a finger on it scrolled it instead of the page, so the page stopped and the paper stopped unrolling
@@ -138,8 +142,7 @@ export default function Skills() {
       : ScrollTrigger.create({ trigger: el, start: () => when()[0], end: () => when()[1], onUpdate: self => go(self.progress), onRefresh: self => go(self.progress) });
     if (first) { if (auto) st.vars.onRefresh(st); else go(st.progress); }
     // the paper grows as the plan is applied: keep it where it is, at its new size
-    let h0 = paper.offsetHeight;
-    const ro = new ResizeObserver(() => { const h = paper.offsetHeight; if (h !== h0 && target >= 0) { h0 = h; still(auto ? now.u : target); } });
+    const ro = new ResizeObserver(() => { const h = paper.offsetHeight; if (h !== h0) { h0 = h; if (target >= 0) still(auto ? now.u : target); } });
     ro.observe(paper);
     return () => { st.kill(); gsap.killTweensOf(now); ro.disconnect(); clearTimeout(slow); el.classList.remove("slow", "still", "direct", "open"); for (const x of [win, paper, rod]) x.style.transform = ""; };
   }, [view]);
