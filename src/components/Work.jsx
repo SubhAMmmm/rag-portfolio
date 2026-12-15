@@ -438,7 +438,7 @@ const WOUND = (() => {
   const pts = []; for (let i = 0; i <= 90; i++) { const t = i / 90, a = t * 5 * Math.PI, r = 45 - 34 * t; pts.push(`${(r * Math.cos(a)).toFixed(1)} ${(r * Math.sin(a)).toFixed(1)}`); }
   return "M" + pts.join(" L");
 })();
-function Unroll({ boxRef, vb, path }) {
+function Unroll({ boxRef, vb, path, paper }) {
   const end = (
     <div className="tm-ur-end">
       <svg className="tm-ur-face" viewBox={`-50 ${-50 * TILT} 100 ${100 * TILT}`}><ellipse rx="48" ry={48 * TILT} /></svg>
@@ -449,6 +449,7 @@ function Unroll({ boxRef, vb, path }) {
       <div className="tm-ur-box">
         <div className="tm-ur-clip"><div className="tm-ur-win"><div className="tm-ur-in"><img className="tm-ur-sd" alt="" /><div className="tm-ur-pic" /><svg className="tm-ur-trail" viewBox={vb} preserveAspectRatio="none"><path d={path} className="tm-trail" /></svg><div className="tm-ur-ov" /></div></div></div>
         <div className="tm-ur-cut"><div className="tm-ur-cover" /></div>
+        <svg className="tm-ur-dim" viewBox={vb} preserveAspectRatio="none"><path d={paper} /></svg>
         <div className="tm-ur-roll"><i /></div>
         <i className="tm-ur-ln" /><i className="tm-ur-ln" />
         {end}{end}
@@ -515,7 +516,9 @@ export default function Work() {
     // On a phone the map is taller than the screen: unrolled by the scroll, its roll ran along the screen's foot, under
     // the nav, out of sight. There it unrolls by itself, all the way, once its top is 40% up from the screen's foot, and
     // rolls itself back up once the page goes back above that (so not tied to the scroll: set frame by frame here)
-    const timed = direct && innerWidth <= 640;
+    // On a computer too it unrolls by itself, all the way, the moment the map comes in (60% up from the screen's foot),
+    // never waiting on the scroll; there the trail is drawn on live behind the roll, frame by frame (.tm-stage.timed)
+    const timed = !direct || innerWidth <= 640;
     // (Lenis, lib/scroll.js, eases the page's real scroll, so the scroll timeline follows it just as well)
     // where along the route (0..1) the line passes each stop: the nearest of 600 samples to the stop's position
     const L = trail.getTotalLength(), samples = Array.from({ length: 601 }, (_, i) => { const p = trail.getPointAtLength(L * i / 600); return [p.x, p.y]; });
@@ -577,7 +580,9 @@ export default function Work() {
       const vh = innerHeight, h = svg.getBoundingClientRect().height, from = Math.round(vh * .97);
       return [`top ${from}px`, `top ${Math.round(Math.min(from - 200, Math.max(0, vh - .86 * h)))}px`];
     };
-    const st = ScrollTrigger.create({ trigger: svg, start: () => when()[0], end: () => when()[1], onUpdate: self => { want = self.progress; draw(); }, onRefresh: self => { want = self.progress; draw(); } });
+    // (unrolled by itself on a computer, the trail goes as far as the flat paper does: want stays 1)
+    const ahead = timed && !direct, toWant = self => ahead ? 1 : self.progress;
+    const st = ScrollTrigger.create({ trigger: svg, start: () => when()[0], end: () => when()[1], onUpdate: self => { want = toWant(self); draw(); }, onRefresh: self => { want = toWant(self); draw(); } });
     const box = rollRef.current;
     if (paperOk !== lay.vb || !box) return () => { st.kill(); showAll(); };
 
@@ -588,10 +593,13 @@ export default function Work() {
     const lines = [...box.querySelectorAll(".tm-ur-ln")], caps = [...box.querySelectorAll(".tm-ur-end")], turns = caps.map(e => e.querySelector(".tm-ur-sp"));
     // the paper's outline, to measure the roll against: it is as long as the paper is wide where it lies
     const pts = []; lay.paper.match(/-?\d+(\.\d+)?/g).map(Number).forEach((n, i, a) => { if (i % 2) pts.push([a[i - 1] - vb.x, n - vb.y]); });
-    // which way the paper's edge faces: across the diagonal at first, square to the crease at the end
-    const t0 = Math.atan2(vb.height, vb.width), t1 = Math.atan2(hinge.n[1], hinge.n[0]);
+    // which way the paper's edge faces: level at first (the roll lies along the map's top edge, the whole width of it,
+    // a rolled-up map), square to the crease at the end; it rolls down and only turns as it nears the folded corner
+    // (by u^1.5: any later and its edge, turning, would sweep back over paper already lying open)
+    const t0 = Math.PI / 2, t1 = Math.atan2(hinge.n[1], hinge.n[0]), turn = u => t0 + (t1 - t0) * Math.pow(u, 1.5);
+    const top0 = Math.min(...pts.map(p => p[1]));
     const A = [hinge.A[0] - vb.x, hinge.A[1] - vb.y];
-    stage.classList.toggle("direct", direct); stage.classList.toggle("sda", sda);
+    stage.classList.toggle("direct", direct); stage.classList.toggle("sda", sda); stage.classList.toggle("timed", ahead);
     // (the paper's copy of the trail: drawn once, as far as the live one goes on paper)
     const copy = box.querySelector(".tm-ur-trail path"); if (copy) copy.style.strokeDasharray = dashTo(L);
     let target = -1, first = true, swap = 0, until = 0, raf = 0, W = 0, D = 0, k = 1, geo = "", s0 = 0, s1 = 0, L0 = 1, Ww = 0, Wh = 0;
@@ -614,7 +622,8 @@ export default function Work() {
         e.querySelector(".tm-ur-sp path").style.strokeWidth = (line * 55 / D).toFixed(2);
       });
       Object.assign(sd.style, { left: sr.left - mr.left + "px", top: sr.top - mr.top + "px", width: sr.width + "px", height: sr.height + "px" });
-      s0 = diag * .09; s1 = (A[0] * hinge.n[0] + A[1] * hinge.n[1]) * k + 3; L0 = diag * .6; Ww = diag + 300; Wh = diag * 2 + 400;
+      // (rolled up, the roll lies over the paper's top edge, a little of it standing above it)
+      s0 = top0 * k + D * .35; s1 = (A[0] * hinge.n[0] + A[1] * hinge.n[1]) * k + 3; L0 = diag * .6; Ww = diag + 300; Wh = diag * 2 + 400;
       // the window is far bigger than the map (it turns): it shows only through the map and its shadow, so it never
       // reaches past the page's sides (a phone would zoom the whole page out to fit it)
       const cl = Math.min(0, sr.left - mr.left), ct = Math.min(0, sr.top - mr.top), cr = Math.max(W, sr.right - mr.left), cb = Math.max(H, sr.bottom - mr.top);
@@ -650,11 +659,18 @@ export default function Work() {
     // left of it. Window and picture turn and slide by exactly opposite amounts, so the picture always lies exactly
     // where the live map is
     const pose = u => {
-      const t = t0 + (t1 - t0) * u, c = Math.cos(t), sn = Math.sin(t), ang = t.toFixed(5) + "rad";
-      const s = s0 + u * (s1 - s0), th = Math.sqrt(Math.max(0, 1 - u)), [v0, v1] = across(Math.min(s, s1 - 4), c, sn), a = s - Ww;
-      // (the ends lie inside the paper's edges, their tips on them; the body runs between their middles; the turns in
-      // them go round as a roll its size would, rolling that far)
-      const r = th * D / 2, e = r * TILT, vm = (v0 + v1) / 2, m = Math.max(0, v1 - v0 - 2 * e) / L0, spin = (s / (D / 2) * 180 / Math.PI).toFixed(1);
+      const t = turn(u), c = Math.cos(t), sn = Math.sin(t), ang = t.toFixed(5) + "rad";
+      const s = s0 + u * (s1 - s0), th = Math.sqrt(Math.max(0, 1 - u)), a = s - Ww, r = th * D / 2;
+      // (as long as the paper is wide all across the roll's thickness, not only along its middle: rolled up, over the
+      // map's uneven top edge, it is the whole map wide)
+      let v0 = Infinity, v1 = -Infinity;
+      for (const d of [-1, -.5, 0, .5, 1]) { const [p0, p1] = across(Math.min(s + d * r, s1 - 4), c, sn); if (p1 > p0) { v0 = Math.min(v0, p0); v1 = Math.max(v1, p1); } }
+      // (the ends stand a little past the paper's edges, so their round faces cover its corners too)
+      const e = r * TILT;
+      if (v1 > v0) { v0 -= e * .5; v1 += e * .5; } else v0 = v1 = 0;
+      // (the ends lie inside those, their tips on them; the body runs between their middles; the turns in them go
+      // round as a roll its size would, rolling that far)
+      const vm = (v0 + v1) / 2, m = Math.max(0, v1 - v0 - 2 * e) / L0, spin = (s / (D / 2) * 180 / Math.PI).toFixed(1);
       return {
         win: `rotate(${ang}) translate(${a}px, ${-Wh / 2}px)`,
         inner: `translate(${-a}px, ${Wh / 2}px) rotate(-${ang})`,
@@ -668,11 +684,13 @@ export default function Work() {
     };
     // (where the flat paper ends at u: the line { x·c + y·s = v }, in the map's own units)
     const flatAt = u => {
-      const t = t0 + (t1 - t0) * u, s = s0 + u * (s1 - s0), th = Math.sqrt(Math.max(0, 1 - u));
+      const t = turn(u), s = s0 + u * (s1 - s0), th = Math.sqrt(Math.max(0, 1 - u));
       return th < .02 ? null : { c: Math.cos(t), s: Math.sin(t), v: (s - th * D / 2) / k };
     };
     const put = u => {
       tail?.classList.toggle("on", u >= 1);
+      // (rolled right up there is no flat paper beside the roll for its shadow to fall on: .tm-stage.rolled)
+      stage.classList.toggle("rolled", u < .03);
       // (with the scroll moving the roll and uncovering the live map, there is nothing to do here; on a phone, where it
       // unrolls by itself, the same poses are set here, frame by frame)
       if (sda) {
@@ -695,7 +713,7 @@ export default function Work() {
       lines.forEach((el, i) => { el.style.transform = P.lines[i]; });
       caps.forEach((el, i) => { el.style.transform = P.caps[i]; });
       turns.forEach(el => { el.style.transform = P.turn; });
-      if (direct) flat = flatAt(u);
+      if (direct || ahead) flat = flatAt(u);
     };
     // the roll and the cover tied to the scroll (sda): every pose from rolled up to open, between the scroll positions
     // the unroll runs between (the same ones as here), for the compositor to move them by; again whenever those or
@@ -753,10 +771,11 @@ export default function Work() {
       target = u; clearTimeout(swap);
       if (u < 1) toPaper();
       put(u);
-      if (direct) { if (!live) draw(); }
+      const step = direct || ahead;
+      if (step) { if (!live) draw(); }
       else { until = performance.now() + GLIDE + 50; if (!raf) raf = requestAnimationFrame(track); }
       // the live map takes over once the paper lies open
-      if (u >= 1) { if (direct) toLive(false); else swap = setTimeout(() => toLive(false), GLIDE + 60); }
+      if (u >= 1) { if (step) toLive(false); else swap = setTimeout(() => toLive(false), GLIDE + 60); }
     };
     // the first look (and a page opened partway down, or a new screen size): straight there, nothing glides
     const jump = u => {
@@ -767,7 +786,7 @@ export default function Work() {
       if (u >= 1) toLive(true); else toPaper();
     };
     const update = (prog, refresh) => {
-      const u = Math.round(prog * (direct ? 4000 : 240)) / (direct ? 4000 : 240);
+      const q = direct || ahead ? 4000 : 240, u = Math.round(prog * q) / q;
       if (sda && refresh) arm();
       const was = W;
       if (first || refresh) measure();
@@ -776,7 +795,8 @@ export default function Work() {
       glide(u);
     };
     const now = { u: 0 };
-    const rollTo = open => gsap.to(now, { u: open ? 1 : 0, duration: .4 + 1.4 * Math.abs((open ? 1 : 0) - now.u), ease: "power2.inOut", overwrite: true, onUpdate: () => update(now.u) });
+    // (all the way: 1.8s, on a computer's bigger map 2.2s; from partway, that much less)
+    const rollTo = open => gsap.to(now, { u: open ? 1 : 0, duration: (ahead ? .5 : .4) + (ahead ? 1.7 : 1.4) * Math.abs((open ? 1 : 0) - now.u), ease: "power2.inOut", overwrite: true, onUpdate: () => update(now.u) });
     ust = timed
       ? ScrollTrigger.create({ trigger: svg, start: () => `top ${Math.round(innerHeight * .6)}px`, end: "max", onToggle: self => rollTo(self.isActive), onRefresh: () => { if (!first) update(now.u, true); } })
       : ScrollTrigger.create({ trigger: svg, start: () => when()[0], end: () => when()[1], onUpdate: self => update(self.progress), onRefresh: self => update(self.progress, true) });
@@ -788,7 +808,7 @@ export default function Work() {
     if (first) update(ust.progress);
     return () => {
       grow?.disconnect(); gsap.killTweensOf(now); st.kill(); ust.kill(); clearTimeout(swap); anims.forEach(a => a.cancel()); cancelAnimationFrame(raf); gsap.killTweensOf(cap);
-      stage.classList.remove("paper", "still", "direct", "sda"); tail?.classList.remove("on"); onPaper(false);
+      stage.classList.remove("paper", "still", "direct", "sda", "timed", "rolled"); tail?.classList.remove("on"); onPaper(false);
       showAll();
     };
   }, [lay, paperOk, hinge]);
@@ -826,7 +846,7 @@ export default function Work() {
             <MapShadow vb={lay.vb} paper={lay.paper} mapRef={mapRef} />
             {!reduceMotion && <img className="tm-sd-tail" alt="" aria-hidden="true" />}
             {/* the paper the map unrolls from, under the live map (styles.css, .tm-unroll) */}
-            {!reduceMotion && <Unroll boxRef={rollRef} vb={lay.vb} path={path} />}
+            {!reduceMotion && <Unroll boxRef={rollRef} vb={lay.vb} path={path} paper={lay.paper} />}
             <img ref={bakeRef} className="tm-bake" alt="" aria-hidden="true" />
             <svg ref={mapRef} viewBox={lay.vb} className="tm-svg tm-base" aria-hidden="true">
               <defs>
