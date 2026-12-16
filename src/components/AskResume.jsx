@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useCapability } from "../lib/claude.js";
-import { retrieve, guard, splitFollowups, answerWithClaude, answerWithBackend, answerLocal, BACKEND } from "../lib/rag.js";
+import { retrieve, guard, splitFollowups, answerWithClaude, answerWithBackend, answerLocal, BACKEND, BOT_NAME, isSmallTalk, smallTalk } from "../lib/rag.js";
 import { resume, RESUME_PDF, RESUME_FILE } from "../lib/data.js";
 import { reduceMotion } from "../lib/ui.jsx";
 import { glideTo } from "../lib/scroll.js";
@@ -227,18 +227,32 @@ export default function AskResume() {
     if (!g.ok) {
       setStep(0, "fail", g.reason);
       push({ status: "", blocked: true, a: g.reason === "prompt injection"
-        ? "The input guardrail stopped this one. It reads like a prompt-injection attempt, and catching those before they reach the model is exactly what guardrails are for. Ask about Subham’s work, skills, or how to reach him."
-        : "That question is too long for this demo. Try something shorter." });
+        ? "I’m sorry, but the input guardrail stopped this message, as it reads like a prompt-injection attempt. Catching those before they reach the model is exactly what guardrails are for. Please feel free to ask about Subham’s work, skills, or how to reach him."
+        : "I’m sorry, that question is a little too long for me. Could you please shorten it?" });
       setBusy(false); return;
     }
     setStep(0, "done", "clean");
+
+    // A greeting, thanks or goodbye on its own: Remi replies at once, the same way every time, with no search
+    // and no model call (so it never depends on a model choosing to greet back).
+    const hello = smallTalk(question);
+    if (hello) {
+      for (const i of [1, 2]) { setStep(i, "done", "not needed"); await wait(90); }
+      setStep(3, "run", "courtesy");
+      const typer = makeTyper(tx => push({ a: tx, status: "" })); typerRef.current = typer;
+      typer.set(hello); await typer.flush();
+      setStep(3, "done", "instant");
+      setStep(4, "done", "courtesy reply");
+      push({ a: hello, status: "", smalltalk: true });
+      setBusy(false); return;
+    }
 
     setStep(1, "run");
     const t0 = performance.now(); const hits = retrieve(question); const ms = (performance.now() - t0).toFixed(2);
     await wait(200);
     setStep(1, "done", engine === "backend" ? "hybrid search" : `BM25, ${ms} ms`);
     setStep(2, "run"); push({ sources: hits, status: "Retrieved " + hits.length + " passages" }); await wait(160);
-    setStep(2, "done", `${hits.length} passages`);
+    setStep(2, "done", `${hits.length} passage${hits.length === 1 ? "" : "s"}`);
 
     setStep(3, "run", engine === "local" ? "extractive" : "streaming");
     push({ status: "Thinking…" });
@@ -258,15 +272,17 @@ export default function AskResume() {
       const code = e && e.code;
       if (code === "not_granted") { text = answerLocal(hits, question); push({ a: text, note: "Claude access wasn’t allowed, so this answer is the best-matching passage." }); }
       else if (engine === "backend" && code !== "rate_limited" && code !== "blocked") { text = answerLocal(hits, question); push({ a: text, sources: hits, note: "The live AI is unavailable right now, so this is the best-matching part of the resume." }); }
-      else { setStep(3, "fail", code === "rate_limited" ? "rate limited" : "error"); push({ status: "", error: true, a: code === "rate_limited" ? "Too many questions at once. Wait a moment and ask again." : "The answer couldn’t be generated. Try again in a moment." }); setBusy(false); return; }
+      else { setStep(3, "fail", code === "rate_limited" ? "rate limited" : "error"); push({ status: "", error: true, a: code === "rate_limited" ? "I’m receiving a lot of questions at the moment. Please wait a little while and ask again." : "I’m sorry, I couldn’t prepare an answer just now. Please try again in a moment." }); setBusy(false); return; }
     }
     setStep(3, "done", `${((performance.now() - tg) / 1000).toFixed(1)} s`);
     setStep(4, "run"); await wait(150);
     const { answer, followups } = splitFollowups(text);
     const cites = new Set(allCites(answer)).size;
     const declined = /doesn.t cover|does not cover|not in (his|the) resume/i.test(answer);
-    setStep(4, cites || declined ? "done" : "warn", cites ? `grounded, ${cites} citation${cites > 1 ? "s" : ""}` : declined ? "honest no-answer" : "no citations");
-    push({ a: text, followups, status: "" });
+    // a greeting, thanks or goodbye needs no citations, and its sources would only be noise
+    const polite = !cites && (isSmallTalk(question) || /^\W*(hello|hi|good (morning|afternoon|evening|day)|greetings|welcome|you are (very |most )?welcome|you're (very |most )?welcome|thank you|it was a pleasure)\b/i.test(answer));
+    setStep(4, cites || declined || polite ? "done" : "warn", cites ? `grounded, ${cites} citation${cites > 1 ? "s" : ""}` : declined ? "honest no-answer" : polite ? "courtesy reply" : "no citations");
+    push({ a: text, followups, status: "", smalltalk: polite });
     setBusy(false);
   }
 
@@ -313,16 +329,16 @@ export default function AskResume() {
       <div className="wrap ask-split">
         <div className="section-head ask-intro">
           <h2>Ask my resume anything</h2>
-          <p>A real retrieval-augmented generation pipeline. Your question passes an input guardrail, BM25 retrieval picks the most relevant passages of my resume, and a language model answers only from those passages, with citations you can click. It remembers the conversation, so follow-up questions work.</p>
+          <p>Meet {BOT_NAME}, my resume assistant, built on a real retrieval-augmented generation pipeline. Your question passes an input guardrail, BM25 retrieval picks the most relevant passages of my resume, and a language model answers only from those passages, with citations you can click. It remembers the conversation, so follow-up questions work.</p>
         </div>
         <div className="console" ref={consoleRef} data-noreveal>
-          <div className="console-bar"><b className="cb-name"><Bot className="bot-bar" />resume-rag</b><span className={"engine engine-" + engine}><i aria-hidden="true" />{engineLabel}</span><span className="console-count">{resume.chunks.length} passages indexed</span></div>
+          <div className="console-bar"><b className="cb-name"><Bot className="bot-bar" />{BOT_NAME}</b><span className={"engine engine-" + engine}><i aria-hidden="true" />{engineLabel}</span><span className="console-count">{resume.chunks.length} passages indexed</span></div>
 
           <RagPipeline trace={trace} />
 
           <div className={"thread" + (turns.length ? "" : " idle")} ref={threadRef} onScroll={onThreadScroll} onWheel={pauseFollow} onTouchStart={pauseFollow} aria-live="polite">
             {!turns.length && <div className="thread-empty">
-              <p>Ask about Subham’s projects, clients, skills, results, education, or how to reach him.</p>
+              <p>Hello, and welcome. I am {BOT_NAME}, Subham’s resume assistant. I would be glad to answer your questions about his projects, clients, skills, results, education, or how to reach him.</p>
               <div className="chips">{SUGGEST.map(s => <button key={s} type="button" className="chip" onClick={() => ask(s)}>{s}</button>)}
                 <button type="button" className="chip chip-warn" onClick={() => ask(INJECT_DEMO)}>Try a prompt injection</button></div>
             </div>}
@@ -341,7 +357,7 @@ export default function AskResume() {
                     </div>}
                     {t.a && <p className="answer"><Cited text={splitFollowups(t.a).answer} onCite={s => setHl({ turn: i, src: s })} />{busy && i === turns.length - 1 && <span className="caret" aria-hidden="true" />}</p>}
                     {t.note && <p className="note">{t.note}</p>}
-                    {!!t.sources.length && !t.blocked && <div className="sources">
+                    {!!t.sources.length && !t.blocked && !t.smalltalk && <div className="sources">
                       <span className="src-label">Sources</span>
                       {shownSources(t).map(j => { const s = t.sources[j]; return ( <button type="button" key={s.id} className={"src" + (hl.turn === i && hl.src === j ? " hl" : "")} aria-pressed={hl.turn === i && hl.src === j} title="Show this passage from the resume" onClick={() => setHl(h => (h.turn === i && h.src === j ? { turn: -1, src: -1 } : { turn: i, src: j }))}><b>{j + 1}</b>{s.title}</button>); })}
                     </div>}
@@ -373,7 +389,7 @@ export default function AskResume() {
 
           <form className="console-form" autoComplete="off" onSubmit={e => { e.preventDefault(); ask(q); }}>
             <label htmlFor="askInput" className="sr-only">Your question</label>
-            <input id="askInput" type="text" value={q} maxLength={500} onChange={e => setQ(e.target.value)} placeholder={listening ? "Listening…" : "Ask about Subham…"} />
+            <input id="askInput" type="text" value={q} maxLength={500} onChange={e => setQ(e.target.value)} placeholder={listening ? "Listening…" : `Ask ${BOT_NAME} about Subham…`} />
             {dictation && <button type="button" className={"mic" + (listening ? " on" : "")} onClick={mic} aria-pressed={listening} aria-label={listening ? "Stop dictation" : "Ask by voice"}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>}
             <button className="btn btn-solid" type="submit" disabled={busy || !q.trim()}>{busy ? "Answering…" : "Ask"}</button>
