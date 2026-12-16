@@ -2129,7 +2129,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 #ask .rp-rail i{background:linear-gradient(90deg,var(--ok),#2A87A0)}
 #ask .rp-step.done .rp-node{background:#DDF3E5;color:#2F9E5B;border-color:#22201D}
 #ask .rp-step.run .rp-node{background:#FFF3C4;border-color:#22201D;box-shadow:2px 2px 0 #22201D,0 0 0 6px rgba(255,213,74,.45)}
-#ask .rp-step.fail .rp-node{border-color:#22201D}
+#ask .rp-step.fail .rp-node{background:#F7DCD6;color:#C2412D;border-color:#22201D;box-shadow:2px 2px 0 #22201D,0 0 0 6px rgba(194,65,45,.22)}
 #ask .rp-label{color:#4A3B2A}
 /* thread: map paper with a faint dotted grid */
 #ask .thread{background:radial-gradient(circle at 1px 1px,rgba(120,90,50,.22) 1.2px,transparent 0) 0 0/20px 20px,linear-gradient(#FFF9EA,#FFF4DA);border-top:2.5px solid #22201D}
@@ -2385,7 +2385,7 @@ html.has-cursor input:not([type=button]):not([type=submit]):not([type=checkbox])
 :root[data-theme="dark"] #ask .rp-rail i{background:linear-gradient(90deg,var(--ok),#5BB8D4)}
 :root[data-theme="dark"] #ask .rp-step.done .rp-node{background:#1F3A2A;color:#5CC88A;border-color:#0B0806}
 :root[data-theme="dark"] #ask .rp-step.run .rp-node{background:#4A3A1C;border-color:#0B0806;box-shadow:2px 2px 0 #0B0806,0 0 0 6px rgba(255,213,74,.45)}
-:root[data-theme="dark"] #ask .rp-step.fail .rp-node{border-color:#0B0806}
+:root[data-theme="dark"] #ask .rp-step.fail .rp-node{background:#4A2620;color:#FF7A66;border-color:#0B0806;box-shadow:2px 2px 0 #0B0806,0 0 0 6px rgba(255,122,102,.25)}
 :root[data-theme="dark"] #ask .rp-label{color:#CDB997}
 :root[data-theme="dark"] #ask .thread{background:radial-gradient(circle at 1px 1px,rgba(255,220,160,.07) 1.2px,transparent 0) 0 0/20px 20px,linear-gradient(#2C2219,#251C14);border-top:2.5px solid #0B0806}
 :root[data-theme="dark"] #ask .thread-empty p{color:#CDB997}
