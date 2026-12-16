@@ -233,7 +233,7 @@ export default function AskResume() {
     }
     setStep(0, "done", "clean");
 
-    // A greeting, thanks or goodbye on its own: Remi replies at once, the same way every time, with no search
+    // A greeting, thanks or goodbye on its own: Daemon replies at once, the same way every time, with no search
     // and no model call (so it never depends on a model choosing to greet back).
     const hello = smallTalk(question);
     if (hello) {

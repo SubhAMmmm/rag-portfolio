@@ -43,7 +43,7 @@ EMBED_BASE_URL = (os.getenv("EMBED_BASE_URL", "https://api.openai.com/v1") if _C
 EMBED_MODEL = os.getenv("EMBED_MODEL", "text-embedding-3-small") if _CUSTOM_EMBED else "gemini-embedding-001"
 ALLOWED_ORIGINS = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "http://localhost:5173").split(",") if o.strip()]
 RATE_LIMIT = int(os.getenv("RATE_LIMIT_PER_5MIN", "20"))
-BOT_NAME = "Remi"  # the resume assistant's name, shown in the chat and used in its replies
+BOT_NAME = "Daemon"  # the resume assistant's name, shown in the chat and used in its replies
 
 # ---------------------------------------------------------------- text + BM25
 STOP = set("a an the where is are was were be been of to in on for with and or does do did has have had he his him subham what which who whom how much many any can could would tell me about at by from it its this that there as you your i my us we our".split())
@@ -188,7 +188,7 @@ OUT_OF_SCOPE = (f"I'm sorry, Subham's resume doesn't cover that. You are welcome
 SMALL_TALK = re.compile(r"^\s*(?:(?P<hi>hi+|hello+|hey+|hiya|howdy|greetings|namaste|good (?:morning|afternoon|evening|day)|how are you(?: doing)?|how'?s it going)"
                         r"|(?P<thanks>thanks?(?: you)?(?: so much| a lot| very much)?|thank you(?: so much| very much)?|thx|ty|much appreciated)"
                         r"|(?P<bye>bye+|goodbye|good ?bye|see you|take care|have a (?:good|nice|great) day))"
-                        r"(?:[\s,!.]+(?:there|all|everyone|remi|bot))*[\s!.?]*$", re.I)
+                        r"(?:[\s,!.]+(?:there|all|everyone|daemon|bot))*[\s!.?]*$", re.I)
 
 
 def small_talk(q: str) -> str | None:

@@ -57,12 +57,12 @@ export const retriever = new BM25(resume.chunks.map(c => `${c.title} ${c.text}`)
 /** Reply for the keyword-only fallback when nothing in the resume matches. With a language model, the model decides. */
 export const OUT_OF_SCOPE = `I'm sorry, Subham's resume doesn't cover that. You are welcome to ask him directly at ${resume.email} or on LinkedIn (${resume.linkedin}).`;
 /** The resume assistant's name, shown in the chat and used in its replies. */
-export const BOT_NAME = "Remi";
+export const BOT_NAME = "Daemon";
 
 /** A greeting, thanks or goodbye on its own (no question about Subham in it). */
-const SMALL_TALK = /^\s*(?:(hi+|hello+|hey+|hiya|howdy|greetings|namaste|good (?:morning|afternoon|evening|day)|how are you(?: doing)?|how'?s it going)|(thanks?(?: you)?(?: so much| a lot| very much)?|thank you(?: so much| very much)?|thx|ty|much appreciated)|(bye+|goodbye|good ?bye|see you|take care|have a (?:good|nice|great) day))(?:[\s,!.]+(?:there|all|everyone|remi|bot))*[\s!.?]*$/i;
+const SMALL_TALK = /^\s*(?:(hi+|hello+|hey+|hiya|howdy|greetings|namaste|good (?:morning|afternoon|evening|day)|how are you(?: doing)?|how'?s it going)|(thanks?(?: you)?(?: so much| a lot| very much)?|thank you(?: so much| very much)?|thx|ty|much appreciated)|(bye+|goodbye|good ?bye|see you|take care|have a (?:good|nice|great) day))(?:[\s,!.]+(?:there|all|everyone|daemon|bot))*[\s!.?]*$/i;
 export const isSmallTalk = q => SMALL_TALK.test(q);
-/** Remi's fixed, polite reply to small talk (answered without the model). */
+/** Daemon's fixed, polite reply to small talk (answered without the model). */
 export function smallTalk(q) {
   const m = q.match(SMALL_TALK); if (!m) return null;
   if (m[2]) return "You are very welcome. Please let me know if there is anything else you would like to know about Subham.";
